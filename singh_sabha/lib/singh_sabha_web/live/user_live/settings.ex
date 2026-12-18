@@ -8,10 +8,10 @@ defmodule SinghSabhaWeb.UserLive.Settings do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="max-w-lg mx-auto mt-8 p-6 space-y-6">
-      <div>
-        <h2 class="text-lg font-semibold">Account Settings</h2>
-        <p class="text-sm text-base-content/70">
+    <div class="mx-auto max-w-lg space-y-6">
+      <div class="space-y-1">
+        <h1 class="text-2xl font-bold">Account Settings</h1>
+        <p class="text-sm text-base-content/60">
           Manage your account email address and password settings.
         </p>
       </div>
@@ -70,6 +70,7 @@ defmodule SinghSabhaWeb.UserLive.Settings do
             autocomplete="new-password"
             required
           />
+          <p class="-mt-2 text-xs text-base-content/60">Use at least 12 characters.</p>
           <.input
             field={@password_form[:password_confirmation]}
             type="password"

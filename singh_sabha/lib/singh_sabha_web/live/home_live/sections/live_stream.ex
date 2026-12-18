@@ -10,28 +10,23 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
 
   def section(assigns) do
     ~H"""
-    <section class="space-y-4" id="live-stream">
-      <div class="flex justify-center items-center gap-2">
-        <%= if @live_stream do %>
+    <section class="space-y-8" id="live-stream">
+      <.section_header
+        title={if @live_stream, do: "Currently Live", else: "Live Stream"}
+        description="Join us virtually for our live services and events."
+      >
+        <:leading :if={@live_stream}>
           <div class="inline-grid *:[grid-area:1/1]">
             <div class={["status animate-ping", Colour.dot_colour(:red)]}></div>
             <div class={["status", Colour.dot_colour(:red)]}></div>
           </div>
-          <h3 class="text-lg font-semibold">Currently Live</h3>
-        <% else %>
-          <h3 class="text-lg font-semibold">Live Stream</h3>
-        <% end %>
-      </div>
-      <p class="text-sm text-base-content/60 text-center">
-        Join us virtually for our live services and events.
-      </p>
+        </:leading>
+      </.section_header>
 
       <%= if @live_stream do %>
-        <div class="pt-8">
-          <.live_stream_card live_stream={@live_stream} />
-        </div>
+        <.live_stream_card live_stream={@live_stream} />
       <% else %>
-        <div class="flex flex-col items-center justify-center gap-2 rounded-box pt-8">
+        <div class="flex flex-col items-center justify-center gap-2 rounded-box">
           <.icon name="hero-video-camera-slash" class="size-10 text-base-content/70" />
           <p class="text-sm text-base-content/60">No live stream currently</p>
           <p class="text-sm">

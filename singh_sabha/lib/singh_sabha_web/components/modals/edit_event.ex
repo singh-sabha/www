@@ -1,5 +1,5 @@
 defmodule SinghSabhaWeb.Components.Modals.EditEvent do
-  alias SinghSabhaWeb.Helpers.Timezone
+  alias SinghSabhaWeb.Helpers.{Timezone, EventForm}
   use SinghSabhaWeb, :live_component
 
   alias SinghSabha.Events
@@ -39,10 +39,7 @@ defmodule SinghSabhaWeb.Components.Modals.EditEvent do
           required
         />
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-0">
-          <.input field={@form[:start]} type="datetime-local" label="Start Time" required />
-          <.input field={@form[:end]} type="datetime-local" label="End Time" required />
-        </div>
+        <.event_time_fields form={@form} />
 
         <.input
           field={@form[:type]}
@@ -82,7 +79,7 @@ defmodule SinghSabhaWeb.Components.Modals.EditEvent do
   def handle_event("validate_event", %{"edit_event" => params}, socket) do
     form =
       socket.assigns.selected_event
-      |> Events.change_event(params)
+      |> Events.change_event(EventForm.cast_params(params))
       |> to_form(action: :validate, as: :edit_event)
 
     {:noreply, assign(socket, form: form)}

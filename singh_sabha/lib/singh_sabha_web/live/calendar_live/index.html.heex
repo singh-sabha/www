@@ -1,4 +1,7 @@
-<div class="h-[calc(100vh-8.1rem)]">
+<div class={[
+  "min-h-[calc(100vh-8.1rem)] lg:h-[calc(100vh-8.1rem)]",
+  @view_mode != :agenda && "h-[calc(100vh-8.1rem)]"
+]}>
   <div class="border border-base-300 rounded-md h-full flex flex-col">
     <div class="p-4 space-y-4 lg:space-y-0 shrink-0">
       <div class="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center">
@@ -19,12 +22,30 @@
               <span class="text-md lg:text-lg font-semibold shrink-0">
                 {Event.get_month_label(@current_date, :full)} {@current_date.year}
               </span>
-              <div class="badge badge-sm lg:badge-md badge-primary text-[10px] lg:text-md shrink-0">
+              <div class={[
+                "badge badge-sm lg:badge-md text-[10px] lg:text-md shrink-0",
+                Colour.neutral_colour()
+              ]}>
                 <% period_events_total =
                   Event.get_total_events(@events, @current_date, @view_mode) %>
                 {"#{period_events_total} event#{if period_events_total == 1, do: "", else: "s"}"}
               </div>
-              <div class="badge badge-sm badge-soft gap-1 lg:hidden text-[10px] lg:text-md shrink-0">
+              <.link
+                :if={User.privileged?(@current_scope) && @pending_count > 0}
+                id="pending-requests-chip"
+                navigate={~p"/users/notifications"}
+                class={[
+                  "badge badge-sm lg:badge-md gap-1.5 text-[10px] lg:text-md shrink-0 hover:bg-base-200",
+                  Colour.neutral_colour()
+                ]}
+              >
+                <span class={["size-1.5 rounded-full", Colour.dot_colour(:red)]}></span>
+                {@pending_count} pending
+              </.link>
+              <div class={[
+                "badge badge-sm gap-1 lg:hidden text-[10px] lg:text-md shrink-0",
+                Colour.neutral_colour()
+              ]}>
                 <span class={[
                   "size-1.5 rounded-full inline-block",
                   Colour.dot_colour(:green)
@@ -51,16 +72,12 @@
         <div class="hidden lg:flex items-center gap-2">
           <div class="flex -space-x-2">
             <%= for user <- Enum.take(@live_users, 5) do %>
-              <div
-                tabindex="0"
-                class="avatar tooltip tooltip-bottom"
-                data-tip={user.display_name}
-              >
-                <div
-                  class="size-8 rounded-full flex items-center justify-center border-2 border-base-100"
-                  style={"background: linear-gradient(135deg, #{User.generate_gradient_colours(user.user_id)})"}
-                >
-                </div>
+              <div tabindex="0" class="tooltip tooltip-bottom" data-tip={user.display_name}>
+                <.animal_avatar
+                  name={user.display_name}
+                  seed={user.user_id}
+                  class="size-8 border-2 border-base-100"
+                />
               </div>
             <% end %>
             <%= if length(@live_users) > 5 do %>
@@ -75,35 +92,62 @@
         <div class="space-y-2 lg:space-y-0 lg:space-x-4 lg:flex lg:items-center">
           <div class="join w-full lg:w-auto">
             <.link patch={Path.calendar(@origin_path, view: "agenda")} class="flex-1 lg:flex-none">
-              <.button class={[
-                "btn join-item w-full",
-                @view_mode == :agenda && "btn-active"
-              ]}>
+              <.button
+                class={[
+                  "btn join-item w-full",
+                  @view_mode == :agenda && "btn-active"
+                ]}
+                aria-label="Agenda view"
+                title="Agenda"
+                aria-pressed={to_string(@view_mode == :agenda)}
+              >
                 <.icon name="hero-list-bullet" class="size-4" />
+                <span class="hidden lg:inline">Agenda</span>
               </.button>
             </.link>
             <.link patch={Path.calendar(@origin_path, view: "month")} class="flex-1 lg:flex-none">
-              <.button class={[
-                "btn join-item w-full",
-                @view_mode == :month && "btn-active"
-              ]}>
+              <.button
+                class={[
+                  "btn join-item w-full",
+                  @view_mode == :month && "btn-active"
+                ]}
+                aria-label="Month view"
+                title="Month"
+                aria-pressed={to_string(@view_mode == :month)}
+              >
                 <.icon name="hero-calendar-days" class="size-4" />
+                <span class="hidden lg:inline">Month</span>
               </.button>
             </.link>
-            <.link patch={Path.calendar(@origin_path, view: "week")} class="flex-1 lg:flex-none">
-              <.button class={[
-                "btn join-item w-full",
-                @view_mode == :week && "btn-active"
-              ]}>
+            <.link
+              patch={Path.calendar(@origin_path, view: "week")}
+              class="hidden flex-1 sm:block lg:flex-none"
+            >
+              <.button
+                class={[
+                  "btn join-item w-full",
+                  @view_mode == :week && "btn-active"
+                ]}
+                aria-label="Week view"
+                title="Week"
+                aria-pressed={to_string(@view_mode == :week)}
+              >
                 <.icon name="hero-calendar-date-range" class="size-4" />
+                <span class="hidden lg:inline">Week</span>
               </.button>
             </.link>
             <.link patch={Path.calendar(@origin_path, view: "day")} class="flex-1 lg:flex-none">
-              <.button class={[
-                "btn join-item w-full",
-                @view_mode == :day && "btn-active"
-              ]}>
+              <.button
+                class={[
+                  "btn join-item w-full",
+                  @view_mode == :day && "btn-active"
+                ]}
+                aria-label="Day view"
+                title="Day"
+                aria-pressed={to_string(@view_mode == :day)}
+              >
                 <.icon name="hero-calendar" class="size-4" />
+                <span class="hidden lg:inline">Day</span>
               </.button>
             </.link>
           </div>
@@ -112,14 +156,14 @@
             <div class="join w-full lg:w-auto">
               <.link patch={Path.calendar(@origin_path, action: :new)} class="flex-1 lg:flex-none">
                 <.button
-                  type=".button"
+                  type="button"
                   class="btn btn-primary join-item w-full lg:w-auto flex items-center gap-1"
                 >
                   <.icon name="hero-plus-circle" class="size-4" /> Create Event
                 </.button>
               </.link>
               <div class="dropdown dropdown-end">
-                <div tabindex="0" role=".button" class="btn btn-primary join-item px-2">
+                <div tabindex="0" role="button" class="btn btn-primary join-item px-2">
                   <.icon name="hero-chevron-down" class="size-4" />
                 </div>
                 <ul
@@ -192,7 +236,13 @@
     </div>
   </div>
 
-  <dialog :if={@live_action == :new} class="modal modal-open overflow-y-auto">
+  <dialog
+    :if={@live_action == :new}
+    phx-mounted={JS.focus_first(to: ".modal-box")}
+    phx-window-keydown={JS.patch(Path.calendar(@origin_path))}
+    phx-key="escape"
+    class="modal modal-open overflow-y-auto"
+  >
     <.live_component
       :if={User.privileged?(@current_scope)}
       module={CreateEvent}
@@ -211,7 +261,13 @@
     />
   </dialog>
 
-  <dialog :if={@live_action == :show} class="modal modal-open">
+  <dialog
+    :if={@live_action == :show}
+    phx-mounted={JS.focus_first(to: ".modal-box")}
+    phx-window-keydown={JS.patch(Path.calendar(@origin_path))}
+    phx-key="escape"
+    class="modal modal-open"
+  >
     <.live_component
       module={ViewEvent}
       id="view_event_modal"
@@ -221,7 +277,13 @@
     />
   </dialog>
 
-  <dialog :if={@live_action == :edit} class="modal modal-open">
+  <dialog
+    :if={@live_action == :edit}
+    phx-mounted={JS.focus_first(to: ".modal-box")}
+    phx-window-keydown={JS.patch(Path.calendar(@origin_path))}
+    phx-key="escape"
+    class="modal modal-open"
+  >
     <.live_component
       :if={@selected_event}
       module={EditEvent}

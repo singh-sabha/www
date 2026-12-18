@@ -3,13 +3,26 @@ defmodule SinghSabhaWeb.EmailView do
     root: "lib/singh_sabha_web/templates",
     namespace: SinghSabhaWeb
 
+  alias SinghSabhaWeb.Helpers.Timezone
+
+  # Events are stored in UTC; emails always show the Gurdwara's local time.
+  # Plain dates (e.g. an event's `requested` day) have no zone and pass through.
+  defp local(%DateTime{} = datetime), do: Timezone.utc_to_local(datetime)
+  defp local(other), do: other
+
   def format_date(date) do
-    Calendar.strftime(date, "%B %-d, %Y")
+    Calendar.strftime(local(date), "%B %-d, %Y")
   end
 
   def format_time(time) do
-    Calendar.strftime(time, "%I:%M %p")
+    Calendar.strftime(local(time), "%I:%M %p")
   end
+
+  @doc "Time range for an event, or \"All day\"."
+  def format_event_time(%{all_day: true}), do: "All day"
+
+  def format_event_time(%{start: start, end: finish}),
+    do: "#{format_time(start)} - #{format_time(finish)}"
 
   def format_date_range(start_date, end_date) do
     start_str = format_date(start_date)

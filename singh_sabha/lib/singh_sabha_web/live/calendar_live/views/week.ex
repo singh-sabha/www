@@ -39,6 +39,10 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
       |> assign(:single_day_events, single_day_events)
       |> assign(:multi_day_events, multi_day_events)
       |> assign(:hours, hours)
+      |> assign(
+        :scroll_hour,
+        Event.initial_scroll_hour(single_day_events, assigns.working_hours)
+      )
 
     ~H"""
     <div class="flex h-full flex-col items-center justify-center gap-2 border-t border-base-300 text-base-content/60 sm:hidden">
@@ -70,7 +74,13 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
         </div>
       </div>
 
-      <div class="flex-1 min-h-0 overflow-auto hide-scrollbar">
+      <div
+        id="week-scroll"
+        phx-hook="ScrollToHour"
+        data-scroll-key={Date.to_iso8601(@current_date)}
+        data-scroll-offset={max((@scroll_hour - List.first(@hours)) * 96 - 16, 0)}
+        class="flex-1 min-h-0 overflow-auto hide-scrollbar"
+      >
         <div class="flex">
           <div class="relative w-18 flex-shrink-0">
             <%= for {hour, index} <- Enum.with_index(@hours) do %>
@@ -134,11 +144,17 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
     ~H"""
     <div class="relative border-r border-base-300 last:border-r-0">
       <%= for {hour, index} <- Enum.with_index(@hours) do %>
-        <% working? = Event.working_hour?(@day, hour, @working_hours) %>
+        <% disabled = Event.disabled_portion(@day, hour, @working_hours) %>
         <div class={[
           "relative h-[96px]",
-          !working? && "bg-calendar-disabled-hour"
+          disabled == :all && "bg-calendar-disabled-hour"
         ]}>
+          <div
+            :if={is_tuple(disabled)}
+            class="pointer-events-none absolute inset-x-0 bg-calendar-disabled-hour"
+            style={Event.disabled_style(disabled)}
+          >
+          </div>
           <%= if index != 0 do %>
             <div class="pointer-events-none absolute inset-x-0 top-0 border-b border-base-300"></div>
           <% end %>
@@ -184,9 +200,12 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
               "h-full rounded-md border px-2 py-1 text-xs overflow-hidden cursor-pointer pointer-events-auto",
               User.privileged?(@current_scope) &&
                 EventType.event_status_colour(event.is_verified, event.is_deposit_paid),
-              Colour.badge_colour(colour)
+              Colour.event_colour()
             ]}>
-              <div class="font-medium truncate">{event.occasion}</div>
+              <div class="flex items-center gap-1.5 font-medium">
+                <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}></span>
+                <span class="truncate">{event.occasion}</span>
+              </div>
               {Timezone.format_time(event.start)} - {Timezone.format_time(event.end)}
             </div>
           </.link>
@@ -266,7 +285,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
     <.link patch={Path.calendar(@origin_path, action: {:show, @event.id})}>
       <div class={[
         "h-6.5 text-xs font-medium flex items-center border -mx-px cursor-pointer",
-        Colour.badge_colour(colour),
+        Colour.event_colour(),
         User.privileged?(@current_scope) && @starts &&
           EventType.event_status_colour(@event.is_verified, @event.is_deposit_paid),
         @starts && "rounded-l-md ml-1",
@@ -275,9 +294,12 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
         !@ends && "rounded-r-none border-r-0"
       ]}>
         <%= if @starts do %>
-          <div class="flex w-full items-center justify-between px-2 overflow-hidden whitespace-nowrap">
-            <span class="truncate">{@event.occasion}</span>
-            <span>{Timezone.format_time(@event.start)}</span>
+          <div class="flex w-full items-center justify-between gap-1.5 px-2 overflow-hidden whitespace-nowrap">
+            <span class="flex min-w-0 items-center gap-1.5">
+              <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}></span>
+              <span class="truncate">{@event.occasion}</span>
+            </span>
+            <span>{Timezone.time_label(@event)}</span>
           </div>
         <% end %>
       </div>

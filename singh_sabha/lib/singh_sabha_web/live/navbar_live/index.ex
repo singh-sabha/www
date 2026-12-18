@@ -15,7 +15,7 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
           </div>
           <ul
             tabindex="0"
-            class="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
+            class="menu menu-md dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
           >
             <li><.link navigate={~p"/calendar"}>Calendar</.link></li>
             <li><.link navigate={~p"/about"}>About</.link></li>
@@ -28,6 +28,7 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
             width="24"
             height="24"
             viewBox="0 0 24 24"
+            fill="currentColor"
             stroke="currentColor"
             stroke-width="2"
             stroke-linecap="round"
@@ -45,16 +46,17 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
           <li><.link navigate={~p"/gallery"}>Gallery</.link></li>
         </ul>
       </div>
-      <div class="navbar-end">
+      <div class="navbar-end gap-1">
+        <SinghSabhaWeb.Layouts.theme_toggle />
         <%= if @current_scope do %>
           <div class="dropdown dropdown-end">
             <div class="relative w-fit">
               <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
-                <div
-                  class="w-10 h-10 rounded-full flex items-center justify-center"
-                  style={"background: linear-gradient(135deg, #{User.generate_gradient_colours("user:#{@current_scope.user.id}")})"}
-                >
-                </div>
+                <.animal_avatar
+                  name={@current_scope.user.full_name}
+                  seed={"user:#{@current_scope.user.id}"}
+                  class="size-10"
+                />
               </div>
               <%= if User.privileged?(@current_scope) && length(@pending_events) > 0 do %>
                 <span class="absolute top-0 right-0 size-3 rounded-full bg-red-500 border-2 border-base-100">
@@ -74,6 +76,12 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
                     name={if length(@pending_events) > 0, do: "hero-bell-alert", else: "hero-bell"}
                     class={["size-4", length(@pending_events) > 0]}
                   /> Notifications
+                  <span
+                    :if={User.privileged?(@current_scope) && length(@pending_events) > 0}
+                    class="badge badge-sm ml-auto border-base-300 bg-base-100"
+                  >
+                    {length(@pending_events)}
+                  </span>
                 </.link>
               </li>
               <li>

@@ -31,6 +31,21 @@ const csrfToken = document
 
 let Hooks = {};
 
+// Scrolls a calendar grid to a given offset on mount, and again whenever the
+// displayed date changes (but not on every re-render, so user scrolling sticks).
+Hooks.ScrollToHour = {
+  mounted() {
+    this.scroll();
+  },
+  updated() {
+    if (this.el.dataset.scrollKey !== this.key) this.scroll();
+  },
+  scroll() {
+    this.key = this.el.dataset.scrollKey;
+    this.el.scrollTop = parseInt(this.el.dataset.scrollOffset || "0", 10);
+  },
+};
+
 Hooks.AutoCarousel = {
   mounted() {
     this.index = 0;

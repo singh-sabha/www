@@ -9,13 +9,13 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Services do
 
   def section(assigns) do
     ~H"""
-    <section class="space-y-4" id="services">
-      <h3 class="text-lg font-semibold flex justify-center items-center">Our Services</h3>
-      <p class="text-sm text-base-content/60 text-center">
-        Explore or book any of the various services we offer.
-      </p>
+    <section class="space-y-8" id="services">
+      <.section_header
+        title="Our Services"
+        description="Explore or book any of the various services we offer."
+      />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 container mx-auto pt-8">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <%= for event_type <- @event_types do %>
           <.event_type_card event_type={event_type} />
         <% end %>
@@ -33,21 +33,27 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Services do
     assigns = assign(assigns, :colour, colour)
 
     ~H"""
-    <div class={[
-      "flex flex-col gap-3 rounded-md border p-4",
-      Colour.card_colour(@colour)
-    ]}>
-      <h4 class={[
-        "font-semibold leading-tight",
-        Colour.text_colour(@colour)
-      ]}>
+    <.link
+      id={"service-#{@event_type.id}"}
+      navigate={~p"/calendar/new?#{[type: @event_type.id]}"}
+      class={[
+        "flex flex-col gap-3 rounded-md border p-4 transition-colors hover:bg-base-300",
+        Colour.event_colour()
+      ]}
+    >
+      <h4 class="flex items-center gap-2 font-semibold leading-tight">
+        <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(@colour)]}></span>
         {@event_type.display_name}
       </h4>
 
       <p class="text-sm opacity-80 leading-relaxed">
         {@event_type.description}
       </p>
-    </div>
+
+      <span class="mt-auto inline-flex items-center gap-1 pt-1 text-xs font-medium text-base-content/60">
+        Book this service <.icon name="hero-arrow-right" class="size-3" />
+      </span>
+    </.link>
     """
   end
 end

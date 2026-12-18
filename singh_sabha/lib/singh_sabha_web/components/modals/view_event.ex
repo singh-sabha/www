@@ -29,10 +29,12 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
 
       <div class="space-y-4 mt-4">
         <%= if @selected_event.is_verified && !@selected_event.is_deposit_paid do %>
-          <div class={["mt-4 alert", Colour.badge_colour(:yellow)]}>
+          <div class={["mt-4 alert", Colour.alert_colour(:yellow)]}>
             <.icon name="hero-currency-dollar" class="size-5" />
             <span>
-              Awaiting payment from organizer. Payment link sent to {@selected_event.registrant_email}
+              Awaiting payment from organizer.<%= if @selected_event.registrant_email do %>
+                Payment link sent to {@selected_event.registrant_email}
+              <% end %>
             </span>
           </div>
         <% end %>
@@ -68,9 +70,7 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
           <div>
             <p class="text-sm font-medium">Time</p>
             <p class="text-sm text-base-content/70">
-              {Timezone.format_datetime(@selected_event.start)} - {Timezone.format_datetime(
-                @selected_event.end
-              )}
+              {Timezone.datetime_range(@selected_event)}
             </p>
           </div>
         </div>
@@ -88,25 +88,61 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
         <% end %>
 
         <%= if User.privileged?(@current_scope) do %>
+          <div class="flex items-start gap-2">
+            <.icon name="hero-flag" class="mt-1 size-4 shrink-0" />
+            <div>
+              <p class="text-sm font-medium">Status</p>
+              <p class="text-sm text-base-content/70">
+                <%= cond do %>
+                  <% !@selected_event.is_verified -> %>
+                    Pending approval
+                  <% !@selected_event.is_deposit_paid -> %>
+                    Awaiting payment
+                  <% true -> %>
+                    Confirmed
+                <% end %>
+                · {if @selected_event.is_public, do: "Public", else: "Private"}
+              </p>
+            </div>
+          </div>
+
+          <div
+            :if={@selected_event.registrant_email || @selected_event.registrant_phone_number}
+            class="flex items-start gap-2"
+          >
+            <.icon name="hero-envelope" class="mt-1 size-4 shrink-0" />
+            <div>
+              <p class="text-sm font-medium">Contact</p>
+              <p class="text-sm text-base-content/70">
+                {Enum.join(
+                  Enum.reject(
+                    [@selected_event.registrant_email, @selected_event.registrant_phone_number],
+                    &is_nil/1
+                  ),
+                  " · "
+                )}
+              </p>
+            </div>
+          </div>
+
           <div class="modal-action">
-            <%= if @selected_event.is_deposit_paid do %>
-              <.link patch={Path.calendar(@origin_path, action: {:edit, @selected_event.id})}>
-                <.button
-                  type="button"
-                  class="btn"
-                >
-                  Edit
-                </.button>
-              </.link>
+            <.link patch={Path.calendar(@origin_path, action: {:edit, @selected_event.id})}>
               <.button
                 type="button"
-                class="btn btn-error"
-                phx-click="delete_event"
-                phx-value-event-id={@selected_event.id}
+                class="btn"
               >
-                Delete
+                Edit
               </.button>
-            <% end %>
+            </.link>
+            <.button
+              type="button"
+              class="btn btn-error"
+              data-confirm={"Delete \"#{@selected_event.occasion}\"? This can't be undone."}
+              phx-click="delete_event"
+              phx-value-event-id={@selected_event.id}
+            >
+              Delete
+            </.button>
           </div>
         <% end %>
       </div>

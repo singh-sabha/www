@@ -1,7 +1,7 @@
 defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
   use SinghSabhaWeb, :live_component
 
-  alias SinghSabhaWeb.Helpers.Timezone
+  alias SinghSabhaWeb.Helpers.{Timezone, EventForm}
   alias SinghSabha.Events.{Event}
   alias SinghSabha.Events
 
@@ -26,7 +26,7 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
         Create Event
       </h3>
       <p class="text-base-content/70 text-sm">
-        Fill out the form based on your request. Click submit when you're done.
+        Add an event straight to the calendar. It is published as soon as you create it.
       </p>
       <.form
         for={@form}
@@ -45,20 +45,7 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
               required
             />
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <.input
-                field={@form[:start]}
-                type="datetime-local"
-                label="Start Time"
-                required
-              />
-              <.input
-                field={@form[:end]}
-                type="datetime-local"
-                label="End Time"
-                required
-              />
-            </div>
+            <.event_time_fields form={@form} />
 
             <.input
               field={@form[:type]}
@@ -108,22 +95,30 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
           %{}
       end
 
-    {:ok,
-     socket
-     |> assign(assigns)
-     |> assign(
-       form:
-         to_form(
-           Events.change_event(%Event{}, init_params),
-           as: :create_event
-         )
-     )}
+    init_params =
+      case Map.get(assigns, :selected_type) do
+        nil -> init_params
+        type -> Map.put(init_params, "type", type)
+      end
+
+    socket = assign(socket, assigns)
+
+    # Only (re)build the form on first render or when opened with new defaults,
+    # so parent re-renders don't wipe what the user has typed.
+    if is_nil(socket.assigns[:form]) or Map.has_key?(assigns, :selected_type) do
+      {:ok,
+       assign(socket,
+         form: to_form(Events.change_event(%Event{}, init_params), as: :create_event)
+       )}
+    else
+      {:ok, socket}
+    end
   end
 
   def handle_event("validate_event", %{"create_event" => params}, socket) do
     form =
       %Event{}
-      |> Events.change_event(params)
+      |> Events.change_event(EventForm.cast_params(params))
       |> to_form(action: :validate, as: :create_event)
 
     {:noreply, assign(socket, form: form)}

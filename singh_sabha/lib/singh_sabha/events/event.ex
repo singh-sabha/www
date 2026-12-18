@@ -16,6 +16,7 @@ defmodule SinghSabha.Events.Event do
     field :is_verified, :boolean, default: false
     field :is_public, :boolean, default: false
     field :is_deposit_paid, :boolean, default: false
+    field :all_day, :boolean, default: false
 
     belongs_to :event_type, SinghSabha.Events.EventType, foreign_key: :type
     belongs_to :draft, SinghSabha.Drafts.Draft
@@ -30,6 +31,7 @@ defmodule SinghSabha.Events.Event do
       :type,
       :start,
       :end,
+      :all_day,
       :occasion,
       :note,
       :is_verified,
@@ -57,6 +59,7 @@ defmodule SinghSabha.Events.Event do
       :is_public,
       :is_deposit_paid
     ])
+    |> update_change(:registrant_phone_number, &normalize_phone/1)
     |> validate_required([:type, :requested, :occasion])
     |> validate_future_event()
     |> validate_phone_number()
@@ -66,6 +69,12 @@ defmodule SinghSabha.Events.Event do
     |> validate_length(:note, max: 1000)
     |> foreign_key_constraint(:type)
   end
+
+  # Accept "+1 (250) 475-2280" style input; store digits only.
+  defp normalize_phone(phone) when is_binary(phone),
+    do: String.replace(phone, ~r/[\s\-\(\)\+\.]/, "")
+
+  defp normalize_phone(phone), do: phone
 
   def validate_future_event(changeset) do
     requested_date = get_field(changeset, :requested)
@@ -88,10 +97,21 @@ defmodule SinghSabha.Events.Event do
     start_time = get_field(changeset, :start)
     end_time = get_field(changeset, :end)
 
-    if start_time && end_time && DateTime.compare(end_time, start_time) == :lt do
-      add_error(changeset, :end, "must be after the start time")
-    else
-      changeset
+    all_day? = get_field(changeset, :all_day)
+
+    cond do
+      is_nil(start_time) or is_nil(end_time) ->
+        changeset
+
+      # All-day events span whole days, so ending on the start day is fine.
+      all_day? and DateTime.compare(end_time, start_time) == :lt ->
+        add_error(changeset, :end, "must be on or after the start date")
+
+      not all_day? and DateTime.compare(end_time, start_time) != :gt ->
+        add_error(changeset, :end, "must be after the start time")
+
+      true ->
+        changeset
     end
   end
 

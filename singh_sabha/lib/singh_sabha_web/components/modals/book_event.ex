@@ -8,6 +8,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
   attr :id, :string, required: true
   attr :event_types, :list, required: true
   attr :requested_date, :string, default: nil
+  attr :current_scope, :map, default: nil
 
   def render(assigns) do
     ~H"""
@@ -76,6 +77,9 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
               label="Date"
               required
             />
+            <p class="-mt-2 mb-2 text-xs text-base-content/60">
+              Our team will review your request and confirm the exact time by email.
+            </p>
 
             <.input
               field={@form[:type]}
@@ -97,7 +101,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
             <.input
               field={@form[:is_public]}
               type="checkbox"
-              label="Public event"
+              label="Public event (show on the public calendar)"
               class="checkbox"
             />
           </div>
@@ -119,16 +123,27 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
         :error -> %{}
       end
 
-    {:ok,
-     socket
-     |> assign(assigns)
-     |> assign(
-       form:
-         to_form(
-           Events.change_event(%Event{}, init_params),
-           as: :book_event
-         )
-     )}
+    init_params =
+      case Map.get(assigns, :selected_type) do
+        nil -> init_params
+        type -> Map.put(init_params, "type", type)
+      end
+
+    init_params =
+      prefill_registrant(init_params, socket.assigns[:current_scope] || assigns[:current_scope])
+
+    socket = assign(socket, assigns)
+
+    # Only (re)build the form on first render or when opened with new defaults,
+    # so parent re-renders don't wipe what the user has typed.
+    if is_nil(socket.assigns[:form]) or Map.has_key?(assigns, :selected_type) do
+      {:ok,
+       assign(socket,
+         form: to_form(Events.change_event(%Event{}, init_params), as: :book_event)
+       )}
+    else
+      {:ok, socket}
+    end
   end
 
   def handle_event("validate_event", %{"book_event" => params}, socket) do
@@ -158,10 +173,22 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
            "Event booking submitted successfully! Please check your email for confirmation."}
         )
 
-        {:noreply, push_patch(socket, to: socket.assigns.origin_path)}
+        # land on the month that was booked so the request isn't "lost"
+        booked_month = ~p"/calendar?#{[view: "month", date: Date.to_iso8601(event.requested)]}"
+
+        {:noreply, push_patch(socket, to: booked_month)}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, form: to_form(changeset, as: :book_event))}
     end
   end
+
+  # Logged-in users shouldn't have to retype their name and email.
+  defp prefill_registrant(params, %{user: user}) when not is_nil(user) do
+    params
+    |> Map.put_new("registrant_full_name", user.full_name)
+    |> Map.put_new("registrant_email", user.email)
+  end
+
+  defp prefill_registrant(params, _scope), do: params
 end

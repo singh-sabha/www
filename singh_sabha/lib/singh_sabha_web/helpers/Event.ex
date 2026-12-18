@@ -15,7 +15,8 @@ defmodule SinghSabhaWeb.Helpers.Event do
     Enum.split_with(events, fn event ->
       start_date = DateTime.to_date(event.start)
       end_date = DateTime.to_date(event.end)
-      Date.compare(start_date, end_date) == :eq
+      # All-day events never sit on the hourly grid; they render as banners.
+      not event.all_day and Date.compare(start_date, end_date) == :eq
     end)
   end
 
@@ -65,8 +66,19 @@ defmodule SinghSabhaWeb.Helpers.Event do
     end)
   end
 
+  @doc """
+  Hour the week/day views should scroll to on load: just before the first event,
+  or the start of working hours when there are none.
+  """
+  def initial_scroll_hour(events, working_hours) do
+    case events |> Enum.map(& &1.start.hour) |> Enum.min(fn -> nil end) do
+      nil -> trunc(working_hours.start)
+      hour -> max(hour - 1, 0)
+    end
+  end
+
   def get_visible_hours(:working_hours, working_hours),
-    do: Enum.to_list(working_hours.start..working_hours.end)
+    do: Enum.to_list(trunc(working_hours.start)..ceil(working_hours.end))
 
   def get_visible_hours(:all_hours, _working_hours), do: Enum.to_list(0..23)
 
@@ -116,13 +128,29 @@ defmodule SinghSabhaWeb.Helpers.Event do
       DateTime.compare(event1.end, event2.start) == :gt
   end
 
-  def working_hour?(day, hour, working_hours) do
-    day_of_week = Date.day_of_week(day)
+  @doc """
+  Which part of the hour cell starting at `hour` falls outside working hours.
 
-    weekday? = day_of_week >= 1 and day_of_week <= 5
+  Working hours may start/end on a half hour (e.g. `start: 4.5`), so a cell can
+  be partly shaded. Returns `:all`, `:none`, `{:top, fraction}` or
+  `{:bottom, fraction}`.
+  """
+  def disabled_portion(day, hour, working_hours) do
+    weekday? = Date.day_of_week(day) in 1..5
+    %{start: work_start, end: work_end} = working_hours
 
-    weekday? and hour >= working_hours.start and hour < working_hours.end
+    cond do
+      not weekday? -> :all
+      hour + 1 <= work_start or hour >= work_end -> :all
+      hour < work_start -> {:top, work_start - hour}
+      hour + 1 > work_end -> {:bottom, hour + 1 - work_end}
+      true -> :none
+    end
   end
+
+  @doc "Inline style for the shaded overlay of a partly-working hour cell."
+  def disabled_style({:top, fraction}), do: "top: 0; height: #{fraction * 100}%"
+  def disabled_style({:bottom, fraction}), do: "bottom: 0; height: #{fraction * 100}%"
 
   def get_event_style(event, relative_position, total_overlapping, hours) do
     first_hour = List.first(hours)

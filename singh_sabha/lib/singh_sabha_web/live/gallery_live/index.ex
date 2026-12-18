@@ -3,6 +3,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
   use SinghSabhaWeb, :html
 
   alias SinghSabhaWeb.Components.Modals.ViewImage
+  alias SinghSabhaWeb.Helpers.Colour
 
   # TODO: use S3
   @images "priv/static/images/construction/gurdwara_construction_*.jpeg"
@@ -13,7 +14,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
             %{
               id: i,
               src: "/images/construction/#{Path.basename(path)}",
-              alt: "Construction photo #{i}"
+              alt: "Gurdwara construction photo #{i}"
             }
           end)
 
@@ -24,7 +25,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
       <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4">
         <div class="flex items-center gap-2">
           <h2 class="font-semibold">Construction and Growth</h2>
-          <span class="badge badge-sm lg:badge-md badge-primary text-xs lg:text-md">
+          <span class={["badge badge-sm lg:badge-md text-xs lg:text-md", Colour.neutral_colour()]}>
             {length(@images)} photos
           </span>
         </div>
@@ -49,7 +50,12 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
         </.link>
       </div>
 
-      <dialog :if={@live_action == :show} class="modal modal-open">
+      <dialog
+        :if={@live_action == :show}
+        phx-window-keydown={JS.patch(~p"/gallery")}
+        phx-key="escape"
+        class="modal modal-open"
+      >
         <.live_component
           module={ViewImage}
           id="view_image_modal"

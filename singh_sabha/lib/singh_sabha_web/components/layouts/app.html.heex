@@ -7,15 +7,15 @@
 
 <%= case assigns[:page_layout] do %>
   <% :full_width -> %>
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
       {@inner_content}
     </main>
   <% :empty -> %>
-    <main class="flex-1 flex items-center justify-center">
+    <main id="main-content" class="flex-1 flex items-center justify-center">
       {@inner_content}
     </main>
   <% _ -> %>
-    <main class="flex-1 container mx-auto px-4 py-8">
+    <main id="main-content" class="flex-1 container mx-auto px-4 py-8">
       {@inner_content}
     </main>
 <% end %>

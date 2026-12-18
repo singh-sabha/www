@@ -9,20 +9,21 @@ defmodule SinghSabhaWeb.HomeLive.Sections.UpcomingEvents do
 
   def section(assigns) do
     ~H"""
-    <section class="space-y-4" id="upcoming-events">
-      <div class="flex justify-center items-center gap-2">
-        <h3 class="text-lg font-semibold">Upcoming This Week</h3>
-        <%= if length(@upcoming) > 0 do %>
-          <span class="badge badge-primary">{length(@upcoming)} events</span>
-        <% end %>
-      </div>
-      <p class="text-sm text-base-content/60 text-center">
-        Join us for this week's upcoming events.
-      </p>
+    <section class="space-y-8" id="upcoming-events">
+      <.section_header
+        title="Upcoming This Week"
+        description="Join us for this week's upcoming events."
+      >
+        <:badge :if={length(@upcoming) > 0}>
+          <span class={["badge badge-sm", Colour.neutral_colour()]}>
+            {length(@upcoming)} {if length(@upcoming) == 1, do: "event", else: "events"}
+          </span>
+        </:badge>
+      </.section_header>
 
       <%= if length(@upcoming) > 0 do %>
         <div
-          class="carousel w-full rounded-box snap-x snap-mandatory overflow-x-hidden pt-8"
+          class="carousel w-full rounded-box snap-x snap-mandatory overflow-x-hidden"
           phx-hook="AutoCarousel"
           id="auto-carousel"
         >
@@ -36,7 +37,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.UpcomingEvents do
           <% end %>
         </div>
       <% else %>
-        <div class="flex flex-col items-center justify-center gap-2 rounded-box pt-8">
+        <div class="flex flex-col items-center justify-center gap-2 rounded-box">
           <.icon name="hero-calendar-days" class="size-10 text-base-content/70" />
           <p class="text-sm text-base-content/60">No upcoming events this week</p>
         </div>
@@ -81,21 +82,28 @@ defmodule SinghSabhaWeb.HomeLive.Sections.UpcomingEvents do
     ~H"""
     <div class={[
       "w-full max-w-md flex flex-col gap-3 rounded-md border p-4",
-      Colour.card_colour(@colour)
+      Colour.event_colour()
     ]}>
-      <div class={[
-        "badge badge-sm gap-1",
-        if(@time_label == "Happening Now", do: "badge-error", else: "badge-neutral")
-      ]}>
-        <.icon name="hero-clock" class="size-3 shrink-0" />
+      <div class={["badge badge-sm gap-1.5 w-fit", Colour.neutral_colour()]}>
+        <%= if @time_label == "Happening Now" do %>
+          <span class="relative flex size-2 shrink-0">
+            <span class={[
+              "absolute inline-flex h-full w-full animate-ping rounded-full opacity-75",
+              Colour.dot_colour(:red)
+            ]}>
+            </span>
+            <span class={["relative inline-flex size-2 rounded-full", Colour.dot_colour(:red)]}>
+            </span>
+          </span>
+        <% else %>
+          <.icon name="hero-clock" class="size-3 shrink-0" />
+        <% end %>
         {@time_label}
       </div>
 
-      <h4 class={[
-        "font-semibold leading-tight line-clamp-2",
-        Colour.text_colour(@colour)
-      ]}>
-        {@event.occasion}
+      <h4 class="flex items-start gap-2 font-semibold leading-tight">
+        <span class={["mt-1.5 size-2 shrink-0 rounded-full", Colour.dot_colour(@colour)]}></span>
+        <span class="line-clamp-2">{@event.occasion}</span>
       </h4>
 
       <div class="flex items-center gap-1.5">
@@ -119,7 +127,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.UpcomingEvents do
       <div class="flex items-center gap-1.5">
         <.icon name="hero-calendar" class="size-3 shrink-0 text-base-content/70" />
         <p class="text-xs">
-          {Timezone.format_datetime(@event.start)} - {Timezone.format_datetime(@event.end)}
+          {Timezone.datetime_range(@event)}
         </p>
       </div>
     </div>

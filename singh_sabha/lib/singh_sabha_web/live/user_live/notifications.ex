@@ -10,8 +10,8 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="container mx-auto px-4 py-8 max-w-2xl">
-      <h1 class="text-xl font-semibold mb-6">Notifications</h1>
+    <div class="mx-auto max-w-2xl space-y-6">
+      <h1 class="text-2xl font-bold">Notifications</h1>
 
       <%= if length(@pending_events) == 0 do %>
         <div class="flex flex-col items-center justify-center gap-2 rounded-box pt-8">
@@ -19,18 +19,31 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
           <p class="text-sm text-base-content/60">No pending notifications</p>
         </div>
       <% else %>
-        <div class="grid grid-flow-rows space-y-2">
+        <div class="space-y-2">
           <%= for event <- @pending_events do %>
             <% colour = EventType.event_type_to_colour(event.event_type.display_name) %>
-            <.link patch={~p"/users/notifications/#{event.id}"}>
+            <.link patch={~p"/users/notifications/#{event.id}"} class="block">
               <div class={[
                 "flex select-none items-center justify-between gap-3 rounded-md border p-3 text-sm transition-colors cursor-pointer",
-                Colour.card_colour(colour)
+                Colour.event_colour()
               ]}>
                 <div class="flex flex-col gap-1 min-w-0">
                   <p class="font-medium truncate">
-                    <span class={Colour.text_colour(colour)}>{event.occasion}</span>
+                    <span class="inline-flex max-w-full items-center gap-1.5">
+                      <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}>
+                      </span>
+                      {event.occasion}
+                    </span>
                   </p>
+                  <div class="flex items-center gap-1.5">
+                    <.icon name="hero-calendar" class="size-3 shrink-0 text-base-content/70" />
+                    <p class="text-xs text-base-content/60 truncate">
+                      {Calendar.strftime(event.requested, "%a, %b %-d, %Y")}
+                      <span :if={event.registrant_full_name}>
+                        · {event.registrant_full_name}
+                      </span>
+                    </p>
+                  </div>
                   <div class="flex items-center gap-1.5">
                     <.icon name="hero-tag" class="size-3 shrink-0 text-base-content/70" />
                     <p class="text-xs text-base-content/60 truncate">
@@ -45,7 +58,12 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
         </div>
       <% end %>
 
-      <dialog :if={@live_action == :review} class="modal modal-open overflow-y-auto">
+      <dialog
+        :if={@live_action == :review}
+        phx-window-keydown={JS.patch(~p"/users/notifications")}
+        phx-key="escape"
+        class="modal modal-open overflow-y-auto"
+      >
         <.live_component
           module={ReviewEvent}
           id="review_event_modal"
@@ -104,12 +122,20 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
     case Events.update_event(event, params) do
       {:ok, updated_event} ->
         Phoenix.PubSub.broadcast(SinghSabha.PubSub, "events", {:event_updated, updated_event})
-        EventNotifier.event_approved(updated_event)
+        socket = push_patch(socket, to: ~p"/users/notifications")
 
-        {:noreply,
-         socket
-         |> push_patch(to: ~p"/users/notifications")
-         |> put_flash(:success, "Event approved successfully!")}
+        case EventNotifier.event_approved(updated_event) do
+          {:error, _reason} ->
+            {:noreply,
+             put_flash(
+               socket,
+               :warning,
+               "Event approved, but the payment link email could not be sent."
+             )}
+
+          _ ->
+            {:noreply, put_flash(socket, :success, "Event approved successfully!")}
+        end
 
       {:error, _} ->
         {:noreply,
