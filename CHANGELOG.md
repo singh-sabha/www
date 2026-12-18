@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.1.0](https://github.com/singh-sabha/www/compare/v3.0.1...v3.1.0) (2026-12-18)
+
+
+### Features
+
+* dot-style events, dark mode, all-day events and UI polish ([ad15a8a](https://github.com/singh-sabha/www/commit/ad15a8a2b4feb7cbf3c1637fbba1288922e80e7b))
+
+
+### Bug Fixes
+
+* formatting ([b4dd36d](https://github.com/singh-sabha/www/commit/b4dd36d47c7bd04488cb740bd33726323a8a6264))
+
 ## [3.0.1](https://github.com/singh-sabha/www/compare/v3.0.0...v3.0.1) (2026-09-19)
 
 
