@@ -17,7 +17,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
   attr :origin_path, :map, required: true
 
   def month(assigns) do
-    max_visible_events = 4
+    max_visible_events = 3
     {dates, first_display, last_display} = dates(assigns.current_date)
 
     event_positions =
@@ -33,6 +33,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
       |> assign(:dates, dates)
       |> assign(:event_positions, event_positions)
       |> assign(:max_visible_events, max_visible_events)
+      |> assign(:month_events, month_events(assigns.events, assigns.current_date))
 
     ~H"""
     <div class="border-t border-base-300 h-full flex flex-col">
@@ -42,7 +43,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
         <% end %>
       </div>
 
-      <div class="grid grid-cols-7 flex-1 grid-rows-[repeat(auto-fit,minmax(0,1fr))]">
+      <div class="grid min-h-[24rem] flex-1 grid-cols-7 grid-rows-[repeat(auto-fit,minmax(0,1fr))] lg:min-h-0">
         <%= for date <- @dates do %>
           <.day_cell
             date={date}
@@ -56,8 +57,46 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
           />
         <% end %>
       </div>
+
+      <%!-- On small screens the grid only has room for dots, so list the events too --%>
+      <div
+        :if={@month_events != []}
+        id="month-event-list"
+        class="shrink-0 border-t border-base-300 p-4 lg:hidden"
+      >
+        <h4 class="mb-3 text-sm font-semibold">Events this month</h4>
+        <ul class="space-y-2">
+          <li :for={event <- @month_events}>
+            <.link
+              patch={Path.calendar(@origin_path, action: {:show, event.id})}
+              class={[
+                "flex items-center gap-3 rounded-md border p-3 text-sm",
+                Colour.event_colour()
+              ]}
+            >
+              <span class={[
+                "size-2 shrink-0 rounded-full",
+                Colour.dot_colour(EventType.event_type_to_colour(event.event_type.display_name))
+              ]}>
+              </span>
+              <span class="min-w-0 flex-1 truncate font-medium">{event.occasion}</span>
+              <span class="shrink-0 text-xs text-base-content/60">
+                {Calendar.strftime(event.start, "%b %-d")} · {Timezone.time_label(event)}
+              </span>
+            </.link>
+          </li>
+        </ul>
+      </div>
     </div>
     """
+  end
+
+  defp month_events(events, current_date) do
+    events
+    |> Enum.filter(fn event ->
+      event.start.year == current_date.year and event.start.month == current_date.month
+    end)
+    |> Enum.sort_by(& &1.start, DateTime)
   end
 
   attr :date, :any, required: true
@@ -88,7 +127,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
 
     ~H"""
     <div class={[
-      "flex h-full flex-col border-t border-base-300 py-1.5 lg:py-1",
+      "flex h-full min-h-0 flex-col overflow-hidden border-t border-base-300 py-1.5 lg:py-1",
       !@saturday? && "border-r"
     ]}>
       <.link patch={Path.calendar(%{@origin_path | view: "day", date: @date})}>
@@ -128,7 +167,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
               }>
                 <div class={[
                   "hidden lg:flex h-6.5 items-center text-xs font-medium border cursor-pointer",
-                  Colour.badge_colour(colour),
+                  Colour.event_colour(),
                   User.privileged?(@current_scope) && segment.starts? &&
                     EventType.event_status_colour(
                       segment.event.is_verified,
@@ -142,9 +181,15 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
                   !@saturday? && "-mr-px"
                 ]}>
                   <%= if segment.starts? do %>
-                    <div class="flex w-full items-center justify-between px-2 overflow-hidden whitespace-nowrap">
-                      <span class="truncate">{segment.event.occasion}</span>
-                      <span>{Timezone.format_time(segment.event.start)}</span>
+                    <div class="flex w-full items-center justify-between gap-1.5 px-2 overflow-hidden whitespace-nowrap">
+                      <span class="flex min-w-0 items-center gap-1.5">
+                        <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}>
+                        </span>
+                        <span class="truncate">{segment.event.occasion}</span>
+                      </span>
+                      <span :if={!segment.event.all_day}>
+                        {Timezone.format_time(segment.event.start)}
+                      </span>
                     </div>
                   <% end %>
                 </div>

@@ -43,6 +43,10 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
       |> assign(:day_events, day_events)
       |> assign(:events_with_overlap_info, events_with_overlap_info)
       |> assign(:hours, hours)
+      |> assign(
+        :scroll_hour,
+        Event.initial_scroll_hour(day_events, assigns.working_hours)
+      )
 
     ~H"""
     <div class="flex flex-row h-full">
@@ -66,7 +70,13 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
           </div>
         </div>
 
-        <div class="flex-1 min-h-0 overflow-auto hide-scrollbar">
+        <div
+          id="day-scroll"
+          phx-hook="ScrollToHour"
+          data-scroll-key={Date.to_iso8601(@current_date)}
+          data-scroll-offset={max((@scroll_hour - List.first(@hours)) * 96 - 16, 0)}
+          class="flex-1 min-h-0 overflow-auto hide-scrollbar"
+        >
           <div class="flex">
             <div class="relative w-18 flex-shrink-0">
               <%= for {hour, index} <- Enum.with_index(@hours) do %>
@@ -85,9 +95,15 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
             <div class="relative flex-1 border-l border-base-300">
               <div class="relative">
                 <%= for {hour, index} <- Enum.with_index(@hours) do %>
-                  <% working? = Event.working_hour?(@current_date, hour, @working_hours) %>
+                  <% disabled = Event.disabled_portion(@current_date, hour, @working_hours) %>
 
-                  <div class={["relative h-[96px]", !working? && "bg-calendar-disabled-hour"]}>
+                  <div class={["relative h-[96px]", disabled == :all && "bg-calendar-disabled-hour"]}>
+                    <div
+                      :if={is_tuple(disabled)}
+                      class="pointer-events-none absolute inset-x-0 bg-calendar-disabled-hour"
+                      style={Event.disabled_style(disabled)}
+                    >
+                    </div>
                     <%= if index != 0 do %>
                       <div class="pointer-events-none absolute inset-x-0 top-0 border-b border-base-300">
                       </div>
@@ -140,9 +156,13 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
                             event.is_verified,
                             event.is_deposit_paid
                           ),
-                        Colour.badge_colour(colour)
+                        Colour.event_colour()
                       ]}>
-                        <div class="font-medium truncate">{event.occasion}</div>
+                        <div class="flex items-center gap-1.5 font-medium">
+                          <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}>
+                          </span>
+                          <span class="truncate">{event.occasion}</span>
+                        </div>
                         {Timezone.format_time(event.start)} - {Timezone.format_time(event.end)}
                       </div>
                     </.link>
@@ -161,7 +181,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
           id="day-view-mini-calendar"
           phx-hook=".CalendarDate"
           class="cally border-b border-base-300"
-          first-day-of-week="0"
+          first-day-of-week="7"
           show-outside-days="true"
           locale="en-CA"
           value={Date.to_iso8601(@current_date)}
@@ -232,7 +252,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
                     <div class="flex items-center gap-1.5 text-base-content/70">
                       <.icon name="hero-clock" class="h-3.5 w-3.5" />
                       <span class="text-sm">
-                        {Timezone.format_time(event.start)} - {Timezone.format_time(event.end)}
+                        {Timezone.time_range(event)}
                       </span>
                     </div>
                   </div>
@@ -342,18 +362,21 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
         "flex h-6.5 items-center text-xs font-medium px-2 rounded-md border",
         User.privileged?(@current_scope) &&
           EventType.event_status_colour(@event.is_verified, @event.is_deposit_paid),
-        Colour.card_colour(colour)
+        Colour.event_colour()
       ]}>
         <div class="flex w-full items-center justify-between overflow-hidden whitespace-nowrap cursor-pointer">
           <span class="truncate">
-            <span class="text-base-content/70 text-xs">
+            <span :if={@event_total_days > 1} class="text-base-content/70 text-xs">
               Day {@event_current_day} of {@event_total_days} •
             </span>
-            <span class={Colour.text_colour(colour)}>{@event.occasion}</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}></span>
+              {@event.occasion}
+            </span>
           </span>
 
-          <span class={["ml-2", Colour.text_colour(colour)]}>
-            {Timezone.format_time(@event.start)}
+          <span class="ml-2">
+            {Timezone.time_label(@event)}
           </span>
         </div>
       </div>

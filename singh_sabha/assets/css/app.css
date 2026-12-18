@@ -24,7 +24,7 @@
   We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
   on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
 @plugin "../vendor/daisyui-theme" {
-  name: "lofi";
+  name: "light";
   default: true;
   prefersdark: false;
   color-scheme: "light";
@@ -58,6 +58,41 @@
   --noise: 0;
 }
 
+@plugin "../vendor/daisyui-theme" {
+  name: "dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: "dark";
+  --color-base-100: oklch(17% 0 0);
+  --color-base-200: oklch(23% 0 0);
+  --color-base-300: oklch(29% 0 0);
+  --color-base-content: oklch(95% 0 0);
+  --color-primary: oklch(96% 0 0);
+  --color-primary-content: oklch(16% 0 0);
+  --color-secondary: oklch(88% 0 0);
+  --color-secondary-content: oklch(16% 0 0);
+  --color-accent: oklch(82% 0 0);
+  --color-accent-content: oklch(16% 0 0);
+  --color-neutral: oklch(92% 0 0);
+  --color-neutral-content: oklch(16% 0 0);
+  --color-info: oklch(72% 0.14 255);
+  --color-info-content: oklch(18% 0.03 255);
+  --color-success: oklch(74% 0.16 150);
+  --color-success-content: oklch(18% 0.04 150);
+  --color-warning: oklch(80% 0.14 80);
+  --color-warning-content: oklch(20% 0.04 80);
+  --color-error: oklch(70% 0.18 25);
+  --color-error-content: oklch(18% 0.04 25);
+  --radius-selector: 2rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
 /* Add variants based on LiveView classes */
 @custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
 @custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
@@ -76,9 +111,30 @@
 .bg-calendar-disabled-hour {
   background-image: repeating-linear-gradient(
     -60deg,
-    #ccc 0 0.5px,
+    color-mix(in oklab, var(--color-base-content) 22%, transparent) 0 0.5px,
     transparent 0.5px 8px
   );
+}
+
+/* Active segmented buttons (view switcher, theme toggle) need more contrast in dark mode */
+[data-theme="dark"] .btn.btn-active:not(.btn-primary) {
+  background-color: var(--color-base-300);
+  border-color: var(--color-base-300);
+}
+
+[data-theme="dark"][data-theme-pref="system"] #theme-toggle [data-phx-theme="system"],
+[data-theme="dark"][data-theme-pref="dark"] #theme-toggle [data-phx-theme="dark"] {
+  background-color: var(--color-base-300);
+  border-color: var(--color-base-300);
+}
+
+.checkbox {
+  border-radius: var(--radius-field);
+}
+
+/* Give modals an edge so they stand out from the page in dark mode */
+.modal-box {
+  border: 1px solid var(--color-base-300);
 }
 
 .hide-scrollbar {

@@ -1,6 +1,10 @@
-<div class="container mx-auto px-4 py-8 max-w-2xl">
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-xl font-semibold">Assistant</h1>
+<div class="mx-auto max-w-2xl space-y-6">
+  <.link navigate={~p"/assistant"} class="link link-hover inline-flex items-center gap-1 text-sm">
+    <.icon name="hero-arrow-left" class="size-3" /> Back to assistant
+  </.link>
+
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold">Review extracted events</h1>
     <.button
       type="button"
       class="btn btn-sm btn-error btn"
@@ -17,12 +21,13 @@
       <% colour = EventType.event_type_to_colour(event.event_type.display_name) %>
       <div class={[
         "flex select-none items-center gap-3 rounded-md border p-3 text-sm transition-colors",
-        Colour.card_colour(colour)
+        Colour.event_colour()
       ]}>
         <div class="flex flex-1 flex-col gap-2 min-w-0">
           <div class="flex items-center gap-1.5">
             <p class="font-medium">
-              <span class={Colour.text_colour(colour)}>
+              <span class="inline-flex items-center gap-1.5">
+                <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}></span>
                 {event.occasion}
               </span>
             </p>
@@ -30,7 +35,7 @@
           <div class="flex items-center gap-1.5">
             <.icon name="hero-clock" class="size-3 shrink-0 text-base-content/70" />
             <p class="text-xs">
-              {Timezone.format_datetime(event.start)} - {Timezone.format_datetime(event.end)}
+              {Timezone.datetime_range(event)}
             </p>
           </div>
           <div class="flex items-center gap-1.5">
@@ -68,6 +73,7 @@
             type="button"
             class="btn btn-xs btn-ghost btn-circle text-error"
             aria-label="Deny event"
+            data-confirm="Discard this extracted event?"
             phx-click="deny_event"
             phx-value-event-id={event.id}
           >
@@ -79,7 +85,12 @@
   </div>
 </div>
 
-<dialog :if={@live_action == :edit_event} class="modal modal-open">
+<dialog
+  :if={@live_action == :edit_event}
+  phx-window-keydown={JS.patch(~p"/assistant/#{@draft.id}/edit")}
+  phx-key="escape"
+  class="modal modal-open"
+>
   <.live_component
     :if={@selected_event}
     module={EditEvent}

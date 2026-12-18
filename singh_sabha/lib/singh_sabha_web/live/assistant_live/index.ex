@@ -35,6 +35,10 @@ defmodule SinghSabhaWeb.AssistantLive.Index do
     {:noreply, cancel_upload(socket, :poster, ref)}
   end
 
+  def handle_event("reset_uploads", _params, socket) do
+    {:noreply, socket |> assign(:uploaded_files, []) |> assign(:processing?, false)}
+  end
+
   def handle_event("save", _params, socket) do
     if Enum.all?(socket.assigns.uploads.poster.entries, & &1.done?) do
       entries =
@@ -42,27 +46,29 @@ defmodule SinghSabhaWeb.AssistantLive.Index do
           key = "posters/#{entry.uuid}-#{entry.client_name}"
           body = File.read!(path)
 
-          "singh-sabha-posters"
-          |> ExAws.S3.put_object(key, body)
-          |> ExAws.request!()
+          case "singh-sabha-posters" |> ExAws.S3.put_object(key, body) |> ExAws.request() do
+            {:ok, _} ->
+              file = %{id: entry.uuid, key: key, filename: entry.client_name}
 
-          %{id: entry.uuid, key: key, filename: entry.client_name}
-          |> tap(fn file ->
-            %{
-              "id" => file.id,
-              "key" => file.key,
-              "filename" => entry.client_name
-            }
-            |> Poster.new()
-            |> Oban.insert()
-          end)
-          |> then(&{:ok, &1})
+              %{"id" => file.id, "key" => file.key, "filename" => entry.client_name}
+              |> Poster.new()
+              |> Oban.insert()
+
+              {:ok, Map.merge(file, %{status: :processing, error: nil})}
+
+            {:error, _reason} ->
+              {:ok,
+               %{
+                 id: entry.uuid,
+                 key: key,
+                 filename: entry.client_name,
+                 status: :error,
+                 error: "Could not store this file. Please try again."
+               }}
+          end
         end)
 
-      files =
-        Enum.map(entries, fn entry ->
-          Map.merge(entry, %{status: :processing, events: nil, error: nil})
-        end)
+      files = entries
 
       {:noreply,
        socket
@@ -77,4 +83,18 @@ defmodule SinghSabhaWeb.AssistantLive.Index do
   def handle_info({:draft_created, draft_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/assistant/#{draft_id}/edit")}
   end
+
+  def handle_info({:poster_failed, id, message}, socket) do
+    files =
+      Enum.map(socket.assigns.uploaded_files, fn file ->
+        if file.id == id, do: %{file | status: :error, error: message}, else: file
+      end)
+
+    {:noreply, assign(socket, :uploaded_files, files)}
+  end
+
+  defp upload_error_message(:not_accepted), do: "Only PNG or JPG images are supported."
+  defp upload_error_message(:too_large), do: "This file is too large."
+  defp upload_error_message(:too_many_files), do: "You can upload up to 5 posters at a time."
+  defp upload_error_message(err), do: Phoenix.Naming.humanize(err)
 end

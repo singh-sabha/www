@@ -8,7 +8,7 @@ defmodule SinghSabhaWeb.UserLive.Confirmation do
     ~H"""
     <div class="mx-auto max-w-sm">
       <div class="text-center">
-        <.header>Welcome {@user.email}</.header>
+        <.header>Welcome {@user.full_name || @user.email}</.header>
       </div>
 
       <.form

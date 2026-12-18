@@ -33,7 +33,7 @@ defmodule SinghSabhaWeb.Components.Timeline do
 
       ~H"""
       <div
-        class="pointer-events-none absolute inset-x-0 z-50 border-t border-black"
+        class="pointer-events-none absolute inset-x-0 z-50 border-t border-primary"
         style={"top: #{@position}%"}
       >
         <div class="absolute left-0 top-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary">

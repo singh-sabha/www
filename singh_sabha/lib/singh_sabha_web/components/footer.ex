@@ -9,12 +9,14 @@ defmodule SinghSabhaWeb.Components.Footer do
     <footer class="footer sm:footer-horizontal bg-base-200 text-base-content p-10 border-t border-base-300">
       <nav>
         <h6 class="footer-title">Services</h6>
-        <.link navigate={~p"/calendar"} class="link link-hover">Calendar</.link>
+        <.link navigate={~p"/calendar"} class="link link-hover py-1">Calendar</.link>
+        <.link navigate={~p"/calendar/new"} class="link link-hover py-1">Book an event</.link>
+        <.link navigate={~p"/#donations"} class="link link-hover py-1">Donate</.link>
       </nav>
       <nav>
         <h6 class="footer-title">Gurdwara</h6>
-        <.link navigate={~p"/about"} class="link link-hover">About</.link>
-        <.link navigate={~p"/gallery"} class="link link-hover">Gallery</.link>
+        <.link navigate={~p"/about"} class="link link-hover py-1">About</.link>
+        <.link navigate={~p"/gallery"} class="link link-hover py-1">Gallery</.link>
       </nav>
       <nav>
         <h6 class="footer-title">Contact</h6>
@@ -43,6 +45,7 @@ defmodule SinghSabhaWeb.Components.Footer do
           width="24"
           height="24"
           viewBox="0 0 24 24"
+          fill="currentColor"
           stroke="currentColor"
           stroke-width="2"
           stroke-linecap="round"
@@ -60,6 +63,7 @@ defmodule SinghSabhaWeb.Components.Footer do
             href="https://www.youtube.com/@GurdwaraSinghSabhaVictoria"
             target="_blank"
             rel="noopener noreferrer"
+            class="-m-2 p-2"
             aria-label="YouTube"
           >
             <svg
@@ -77,6 +81,7 @@ defmodule SinghSabhaWeb.Components.Footer do
             href="https://www.facebook.com/SinghSabhaYYJ"
             target="_blank"
             rel="noopener noreferrer"
+            class="-m-2 p-2"
             aria-label="Facebook"
           >
             <svg
@@ -94,6 +99,7 @@ defmodule SinghSabhaWeb.Components.Footer do
             href="https://chat.whatsapp.com/EHUVUDyJ2AT9ftM3k48BBN"
             target="_blank"
             rel="noopener noreferrer"
+            class="-m-2 p-2"
             aria-label="WhatsApp"
           >
             <svg
@@ -111,6 +117,7 @@ defmodule SinghSabhaWeb.Components.Footer do
             href="https://github.com/singh-sabha"
             target="_blank"
             rel="noopener noreferrer"
+            class="-m-2 p-2"
             aria-label="GitHub"
           >
             <svg

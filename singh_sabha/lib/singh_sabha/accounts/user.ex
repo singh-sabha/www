@@ -19,6 +19,7 @@ defmodule SinghSabha.Accounts.User do
   def registration_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:full_name, :email])
+    |> update_change(:full_name, &String.trim/1)
     |> validate_required([:full_name])
     |> validate_length(:full_name, min: 2, max: 100)
     |> validate_email(opts)

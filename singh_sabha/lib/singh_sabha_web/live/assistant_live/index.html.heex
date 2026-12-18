@@ -1,12 +1,12 @@
-<div class="container mx-auto px-4 py-8 max-w-2xl">
-  <h1 class="text-xl font-semibold mb-6">Assistant</h1>
+<div class="mx-auto max-w-2xl space-y-6">
+  <h1 class="text-2xl font-bold">Assistant</h1>
 
-  <div :if={@drafts != []} class="space-y-2 mt-6">
+  <div :if={@drafts != []} class="space-y-3">
     <h2 class="text-lg font-semibold">Pending review</h2>
 
     <%= for draft <- @drafts do %>
       <.link patch={~p"/assistant/#{draft.id}/edit"}>
-        <div class="flex select-none items-center justify-between rounded-md border border-base-300 p-3 text-sm cursor-pointer mb-3">
+        <div class="flex select-none items-center justify-between rounded-md border border-base-300 p-3 text-sm cursor-pointer">
           <div class="flex flex-col gap-1 min-w-0">
             <p class="font-medium truncate">
               <span>
@@ -40,6 +40,7 @@
       <%= if @uploads.poster.entries == [] do %>
         <.icon name="hero-photo" class="size-10 text-base-content/70" />
         <p class="text-sm text-base-content/60">Click below to browse for a poster</p>
+        <p class="mb-3 text-xs text-base-content/50">PNG or JPG images</p>
       <% else %>
         <div class="w-full space-y-2">
           <%= for entry <- @uploads.poster.entries do %>
@@ -53,6 +54,12 @@
                   value={entry.progress}
                   max="100"
                 />
+                <p
+                  :for={err <- upload_errors(@uploads.poster, entry)}
+                  class="mt-1 text-xs text-error"
+                >
+                  {upload_error_message(err)}
+                </p>
               </div>
 
               <.button
@@ -75,9 +82,9 @@
     </section>
     <%= for err <- upload_errors(@uploads.poster) do %>
       <div class="flex items-center gap-1.5 mt-2">
-        <span class={["badge badge-sm gap-1", Colour.badge_colour(:red)]}>
-          <.icon name="hero-exclamation-circle" class="size-3" />
-          {Phoenix.Naming.humanize(err)}
+        <span class={["badge badge-sm gap-1.5", Colour.neutral_colour()]}>
+          <span class={["size-2 rounded-full", Colour.dot_colour(:red)]}></span>
+          {upload_error_message(err)}
         </span>
       </div>
     <% end %>
@@ -85,7 +92,8 @@
       type="submit"
       class="btn btn-primary mt-4 w-full"
       disabled={
-        @uploads.poster.entries == [] or not Enum.all?(@uploads.poster.entries, & &1.done?)
+        @uploads.poster.entries == [] or not Enum.all?(@uploads.poster.entries, & &1.done?) or
+          Enum.any?(@uploads.poster.entries, &(upload_errors(@uploads.poster, &1) != []))
       }
     >
       Upload
@@ -98,7 +106,12 @@
         <% :processing -> %>
           <div class="flex items-center gap-3 rounded-md border border-base-300 p-3 text-sm">
             <.icon name="hero-photo" class="size-4 shrink-0 text-base-content/70" />
-            <span class="font-medium truncate flex-1">{file.filename}</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-medium truncate">{file.filename}</p>
+              <p class="text-xs text-base-content/60">
+                Reading your poster. This can take up to a minute.
+              </p>
+            </div>
             <span class="loading loading-spinner loading-xs shrink-0" />
           </div>
         <% :error -> %>
@@ -114,5 +127,13 @@
           </div>
       <% end %>
     <% end %>
+    <.button
+      :if={Enum.all?(@uploaded_files, &(&1.status == :error))}
+      type="button"
+      class="btn btn-sm w-full"
+      phx-click="reset_uploads"
+    >
+      Try again
+    </.button>
   </div>
 </div>

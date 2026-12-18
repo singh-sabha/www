@@ -9,7 +9,9 @@
     <p class="card-title">{day_name}</p>
     <%= for event <- day_events do %>
       <p class="card-text">
-        <span class="label">{Calendar.strftime(event.start, "%I:%M %p")}:</span>
+        <span class="label">
+          {if event.all_day, do: "All day", else: format_time(event.start)}:
+        </span>
         {event.occasion}
       </p>
     <% end %>
@@ -22,7 +24,7 @@
 
 <div class="footer">
   <img
-    src="https://singhsabha.net/images/logo.png"
+    src="https://singhsabha.net/images/logo-email.png"
     alt="Singh Sabha Logo"
     class="logo"
   />

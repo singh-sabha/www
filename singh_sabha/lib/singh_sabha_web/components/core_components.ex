@@ -30,7 +30,7 @@ defmodule SinghSabhaWeb.CoreComponents do
   use Gettext, backend: SinghSabhaWeb.Gettext
 
   alias Phoenix.LiveView.JS
-  alias SinghSabhaWeb.Helpers.Colour
+  alias SinghSabhaWeb.Helpers.{Colour, EventForm}
 
   @doc """
   Renders flash notices.
@@ -61,15 +61,15 @@ defmodule SinghSabhaWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="toast toast-top toast-end z-50 mt-16"
       {@rest}
     >
       <div class={[
         "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && Colour.badge_colour(:blue),
-        @kind == :warning && Colour.badge_colour(:yellow),
-        @kind == :success && Colour.badge_colour(:green),
-        @kind == :error && Colour.badge_colour(:red)
+        @kind == :info && Colour.alert_colour(:blue),
+        @kind == :warning && Colour.alert_colour(:yellow),
+        @kind == :success && Colour.alert_colour(:green),
+        @kind == :error && Colour.alert_colour(:red)
       ]}>
         <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
         <.icon :if={@kind == :warning} name="hero-exclamation-triangle" class="size-5 shrink-0" />
@@ -83,6 +83,74 @@ defmodule SinghSabhaWeb.CoreComponents do
         <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
           <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
         </button>
+      </div>
+    </div>
+    """
+  end
+
+  @doc """
+  Renders the centred title + description used at the top of each home page section.
+
+  ## Examples
+
+      <.section_header title="Our Services" description="Explore or book any service." />
+  """
+  attr :title, :string, required: true
+  attr :description, :string, default: nil
+  slot :leading, doc: "optional content before the title, such as a live indicator"
+  slot :badge, doc: "optional content after the title, such as a count"
+
+  def section_header(assigns) do
+    ~H"""
+    <div class="space-y-2 text-center">
+      <div class="flex items-center justify-center gap-2">
+        {render_slot(@leading)}
+        <h3 class="text-lg font-semibold">{@title}</h3>
+        {render_slot(@badge)}
+      </div>
+      <p :if={@description} class="text-sm text-base-content/60">{@description}</p>
+    </div>
+    """
+  end
+
+  @doc """
+  Renders the "All day" toggle plus start/end inputs for an event form.
+
+  Inputs switch between date and datetime-local depending on the toggle, which
+  is driven by the form's `phx-change`.
+  """
+  attr :form, :any, required: true
+
+  def event_time_fields(assigns) do
+    all_day? = Phoenix.HTML.Form.normalize_value("checkbox", assigns.form[:all_day].value)
+
+    assigns =
+      assigns
+      |> assign(:all_day?, all_day?)
+      |> assign(
+        :start_value,
+        EventForm.input_value(assigns.form[:start].value, all_day?, "09:00")
+      )
+      |> assign(:end_value, EventForm.input_value(assigns.form[:end].value, all_day?, "10:00"))
+
+    ~H"""
+    <div class="space-y-2">
+      <.input field={@form[:all_day]} type="checkbox" label="All day" class="checkbox checkbox-sm" />
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <.input
+          field={@form[:start]}
+          type={if @all_day?, do: "date", else: "datetime-local"}
+          value={@start_value}
+          label={if @all_day?, do: "Start Date", else: "Start Time"}
+          required
+        />
+        <.input
+          field={@form[:end]}
+          type={if @all_day?, do: "date", else: "datetime-local"}
+          value={@end_value}
+          label={if @all_day?, do: "End Date", else: "End Time"}
+          required
+        />
       </div>
     </div>
     """

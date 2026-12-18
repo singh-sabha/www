@@ -13,9 +13,18 @@ defmodule SinghSabha.Workers.Poster do
   @model "google:gemini-3.1-flash-lite"
 
   @impl Oban.Worker
-  def perform(%Oban.Job{
-        args: %{"id" => _id, "key" => key, "filename" => filename}
-      }) do
+  def perform(%Oban.Job{args: %{"id" => id} = args}) do
+    process(args)
+  rescue
+    exception ->
+      fail(
+        id,
+        "The assistant is unavailable right now. Please try again later.",
+        {:error, exception}
+      )
+  end
+
+  defp process(%{"id" => id, "key" => key, "filename" => filename}) do
     with {:ok, response} <- extract_events(key, filename),
          {:ok, %{draft: draft}} <- build_events(response, key) do
       Logger.info("created draft #{draft.id}")
@@ -25,28 +34,24 @@ defmodule SinghSabha.Workers.Poster do
       :ok
     else
       {:error, %ReqLLM.Error.API.Request{status: 503}} = error ->
-        Logger.error("hit a rate limit")
-        error
+        fail(id, "The assistant is busy right now. Please try again in a moment.", error)
 
       {:error, :events, changeset, _changes_so_far} ->
-        Logger.error("event failed validation: #{inspect(changeset.errors)}")
-        {:error, changeset}
+        fail(id, "Could not read valid events from this poster.", {:error, changeset})
 
       {:error, :draft, changeset, _changes_so_far} ->
-        Logger.error("draft failed validation: #{inspect(changeset.errors)}")
-        {:error, changeset}
+        fail(id, "Could not create a draft from this poster.", {:error, changeset})
 
-      {:error, reason} = error ->
-        Logger.error("could not build draft: #{inspect(reason)}")
-        error
-
-      {:error, :events, changeset, _changes_so_far} ->
-        Logger.error("event failed validation: #{inspect(changeset.errors)}")
-
-        Phoenix.PubSub.broadcast(SinghSabha.PubSub, "drafts", {:draft_failed, reason: changeset})
-
-        {:error, changeset}
+      {:error, _reason} = error ->
+        fail(id, "Could not extract event details from this image.", error)
     end
+  end
+
+  # Logs the failure and tells the UI, so the upload doesn't spin forever.
+  defp fail(id, message, {:error, reason} = error) do
+    Logger.error("poster #{id} failed: #{inspect(reason)}")
+    Phoenix.PubSub.broadcast(SinghSabha.PubSub, "drafts", {:poster_failed, id, message})
+    error
   end
 
   defp extract_events(key, filename) do

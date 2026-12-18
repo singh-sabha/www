@@ -48,6 +48,32 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
           </div>
         </div>
 
+        <div class="flex items-start gap-2">
+          <.icon name="hero-envelope" class="mt-1 size-4 shrink-0" />
+          <div>
+            <p class="text-sm font-medium">Contact</p>
+            <p class="text-sm text-base-content/70">
+              {Enum.join(
+                Enum.reject(
+                  [@selected_event.registrant_email, @selected_event.registrant_phone_number],
+                  &(is_nil(&1) or &1 == "")
+                ),
+                " · "
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2">
+          <.icon name="hero-eye" class="mt-1 size-4 shrink-0" />
+          <div>
+            <p class="text-sm font-medium">Visibility</p>
+            <p class="text-sm text-base-content/70">
+              {if @selected_event.is_public, do: "Public", else: "Private"}
+            </p>
+          </div>
+        </div>
+
         <%= if @selected_event.note do %>
           <div class="flex items-start gap-2">
             <.icon name="hero-document-text" class="mt-1 size-4 shrink-0" />
@@ -67,10 +93,7 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
         phx-submit="approve_event"
         phx-target={@myself}
       >
-        <div class="grid grid-cols-2 gap-4">
-          <.input field={@form[:start]} type="datetime-local" label="Start Time" required />
-          <.input field={@form[:end]} type="datetime-local" label="End Time" required />
-        </div>
+        <.event_time_fields form={@form} />
 
         <div class="modal-action">
           <.button
@@ -78,11 +101,9 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
             type="submit"
             class={[
               "btn btn-success",
-              if(@start_time not in [nil, ""] and @end_time not in [nil, ""],
-                do: "btn",
-                else: "btn-disabled"
-              )
+              if(@can_approve?, do: "btn", else: "btn-disabled")
             ]}
+            disabled={!@can_approve?}
           >
             Approve
           </.button>
@@ -90,6 +111,7 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
             phx-disable-with="Denying..."
             type="button"
             class="btn btn-error"
+            data-confirm="Deny this request? The event will be removed and the organizer will be notified."
             phx-click="deny_event"
             phx-value-event-id={@selected_event.id}
             phx-target={@myself}
@@ -97,29 +119,62 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
             Deny
           </.button>
         </div>
+        <p :if={!@can_approve?} class="mt-2 text-right text-xs text-base-content/60">
+          {if @form[:end].errors == [],
+            do: "Set a start and end time to approve.",
+            else: "Fix the times above to approve."}
+        </p>
       </.form>
     </div>
     """
   end
 
   def update(assigns, socket) do
-    {:ok,
-     socket
-     |> assign(assigns)
-     |> assign(start_time: nil, end_time: nil)
-     |> assign(form: to_form(Events.change_event(%Event{}, %{}), as: :approve_event))}
+    socket = assign(socket, assigns)
+    event = socket.assigns.selected_event
+
+    # Only (re)initialise when the reviewed event changes, so parent re-renders
+    # (e.g. new notifications arriving) don't wipe the times being entered.
+    if socket.assigns[:form] && socket.assigns[:form_event_id] == event.id do
+      {:ok, socket}
+    else
+      # default to the requested day, 9-10 AM, so the admin only adjusts times
+      params =
+        case event.requested do
+          nil ->
+            %{}
+
+          date ->
+            %{
+              "start" => "#{Date.to_iso8601(date)}T09:00",
+              "end" => "#{Date.to_iso8601(date)}T10:00"
+            }
+        end
+
+      {:ok,
+       socket
+       |> assign(form_event_id: event.id)
+       |> assign(start_time: params["start"], end_time: params["end"])
+       |> assign(can_approve?: params != %{})
+       |> assign(form: to_form(Events.change_event(%Event{}, params), as: :approve_event))}
+    end
   end
 
   def handle_event("validate", %{"approve_event" => params}, socket) do
     form =
       %Event{}
-      |> Events.change_event(params)
+      |> Events.change_event(SinghSabhaWeb.Helpers.EventForm.cast_params(params))
       |> to_form(action: :validate, as: :approve_event)
+
+    can_approve? =
+      params["start"] not in [nil, ""] and params["end"] not in [nil, ""] and
+        form[:end].errors == []
 
     {:noreply,
      socket
      |> assign(form: form)
-     |> assign(start_time: params["start"], end_time: params["end"])}
+     |> assign(start_time: params["start"], end_time: params["end"])
+     |> assign(can_approve?: can_approve?)}
   end
 
   def handle_event("approve_event", %{"approve_event" => params}, socket) do

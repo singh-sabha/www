@@ -12,15 +12,13 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Donations do
       |> assign(:stripe_url, @stripe_url)
 
     ~H"""
-    <section class="space-y-4" id="donations">
-      <div class="flex justify-center items-center gap-2">
-        <h3 class="text-lg font-semibold">Support Our Mission</h3>
-      </div>
-      <p class="text-sm text-base-content/70 text-center">
-        Your generous donations help us maintain and improve our services. We appreciate any contribution you can make.
-      </p>
+    <section class="space-y-8" id="donations">
+      <.section_header
+        title="Support Our Mission"
+        description="Your generous donations help us maintain and improve our services. We appreciate any contribution you can make."
+      />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 container mx-auto pt-8 ">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4">
           <div class="flex items-center gap-2">
             <.icon name="hero-envelope" class="size-4" />

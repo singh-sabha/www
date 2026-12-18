@@ -67,7 +67,8 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Agenda do
     <div class="space-y-4">
       <div class="sticky top-0 flex items-center gap-4 bg-base-100 py-2 z-10">
         <p class="text-sm font-semibold">
-          {Calendar.strftime(@date, "%A, %B %-d, %Y")}
+          <span class="sm:hidden">{Calendar.strftime(@date, "%a, %b %-d")}</span>
+          <span class="hidden sm:inline">{Calendar.strftime(@date, "%A, %B %-d, %Y")}</span>
         </p>
       </div>
 
@@ -113,7 +114,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Agenda do
       <div
         class={[
           "flex select-none items-center gap-3 rounded-md border p-3 text-sm transition-colors cursor-pointer",
-          Colour.card_colour(colour),
+          Colour.event_colour(),
           User.privileged?(@current_scope) &&
             EventType.event_status_colour(
               @event.is_verified,
@@ -128,24 +129,15 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Agenda do
             <div class="mb-1 flex items-center gap-1.5">
               <%= cond do %>
                 <% !@event.is_verified -> %>
-                  <span class={[
-                    "badge badge-sm gap-1",
-                    Colour.badge_colour(:red)
-                  ]}>
+                  <span class="badge badge-sm gap-1.5 border-base-300 bg-base-100">
                     <.icon name="hero-exclamation-circle" class="size-3" /> Pending Approval
                   </span>
                 <% @event.is_verified && !@event.is_deposit_paid -> %>
-                  <span class={[
-                    "badge badge-sm gap-1",
-                    Colour.badge_colour(:yellow)
-                  ]}>
+                  <span class="badge badge-sm gap-1.5 border-base-300 bg-base-100">
                     <.icon name="hero-currency-dollar" class="size-3" /> Awaiting Payment
                   </span>
                 <% true -> %>
-                  <span class={[
-                    "badge badge-sm gap-1",
-                    Colour.badge_colour(:green)
-                  ]}>
+                  <span class="badge badge-sm gap-1.5 border-base-300 bg-base-100">
                     <.icon name="hero-check-circle" class="size-3" /> Confirmed
                   </span>
               <% end %>
@@ -154,12 +146,13 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Agenda do
 
           <div class="flex items-center gap-1.5">
             <p class="font-medium">
-              <%= if @event_current_day && @event_total_days do %>
+              <%= if @event_current_day && @event_total_days && @event_total_days > 1 do %>
                 <span class="mr-1 text-xs text-base-content/70">
                   Day {@event_current_day} of {@event_total_days} •
                 </span>
               <% end %>
-              <span class={Colour.text_colour(colour)}>
+              <span class="inline-flex items-center gap-1.5">
+                <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}></span>
                 {@event.occasion}
               </span>
             </p>
@@ -181,7 +174,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Agenda do
           <div class="flex items-center gap-1.5">
             <.icon name="hero-clock" class="size-3 shrink-0 text-base-content/70" />
             <p class="text-xs">
-              {Timezone.format_time(@event.start)} - {Timezone.format_time(@event.end)}
+              {Timezone.time_range(@event)}
             </p>
           </div>
 

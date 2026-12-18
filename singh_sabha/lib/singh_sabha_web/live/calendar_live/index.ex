@@ -46,7 +46,7 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
       |> assign(:page_title, "Calendar")
       |> assign(:live_users, get_presence_users())
       |> assign(:current_time, now)
-      |> assign(:working_hours, %{start: 4, end: 20})
+      |> assign(:working_hours, %{start: 4.5, end: 20})
       |> assign(:visible_hours, :all_hours)
       |> assign(:selected_event, nil)
       |> assign(:event_types, event_types)
@@ -181,31 +181,38 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   end
 
   defp apply_action(socket, :new, params) do
+    selected_type = selected_type(params, socket.assigns.event_types)
+
     if User.privileged?(socket.assigns.current_scope) do
       case build_event_window(params) do
         {:ok, start_datetime, end_datetime} ->
           send_update(CreateEvent,
             id: "create_event_modal",
             start_datetime: start_datetime,
-            end_datetime: end_datetime
+            end_datetime: end_datetime,
+            selected_type: selected_type
           )
 
-          assign(socket, :selected_event, nil)
-
         :no_slot ->
-          assign(socket, :selected_event, nil)
+          send_update(CreateEvent, id: "create_event_modal", selected_type: selected_type)
       end
     else
       case params do
         %{"date" => date} ->
           {:ok, requested_date} = Date.from_iso8601(date)
-          send_update(BookEvent, id: "book_event_modal", requested_date: requested_date)
-          assign(socket, :selected_event, nil)
+
+          send_update(BookEvent,
+            id: "book_event_modal",
+            requested_date: requested_date,
+            selected_type: selected_type
+          )
 
         _ ->
-          assign(socket, :selected_event, nil)
+          send_update(BookEvent, id: "book_event_modal", selected_type: selected_type)
       end
     end
+
+    assign(socket, :selected_event, nil)
   end
 
   defp apply_action(socket, :show, %{"id" => event_id}) do
@@ -226,6 +233,16 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   end
 
   defp apply_action(socket, :edit, %{"id" => event_id}) do
+    if User.privileged?(socket.assigns.current_scope) do
+      edit_event(socket, event_id)
+    else
+      socket
+      |> put_flash(:error, "You don't have permission to edit events.")
+      |> push_patch(to: Path.calendar(socket.assigns.origin_path))
+    end
+  end
+
+  defp edit_event(socket, event_id) do
     case Events.get_event(event_id) do
       nil ->
         socket
@@ -258,7 +275,15 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
         }
       end)
 
-    assign(socket, :events, events)
+    socket
+    |> assign(:events, events)
+    |> assign(
+      :pending_count,
+      if(User.privileged?(socket.assigns.current_scope),
+        do: length(Events.list_events(:pending)),
+        else: 0
+      )
+    )
   end
 
   defp shift_date(date, :month, offset), do: Date.add(date, offset * 30)
@@ -276,6 +301,19 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
 
   defp period_label(date, :day), do: Calendar.strftime(date, "%A, %B %d, %Y")
   defp period_label(date, :agenda), do: Calendar.strftime(date, "%A, %B %d, %Y")
+
+  # `?type=<id>` pre-selects an event type (e.g. from a home page service card),
+  # but only if it is one the current user is allowed to book.
+  defp selected_type(%{"type" => type}, event_types) do
+    with {id, ""} <- Integer.parse(type),
+         true <- Enum.any?(event_types, &(&1.id == id)) do
+      id
+    else
+      _ -> nil
+    end
+  end
+
+  defp selected_type(_params, _event_types), do: nil
 
   defp build_event_window(%{"date" => date, "time" => start_time}) do
     start_time =

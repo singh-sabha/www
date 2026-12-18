@@ -87,6 +87,7 @@ defmodule SinghSabhaWeb do
       import Phoenix.HTML
       # Core UI components
       import SinghSabhaWeb.CoreComponents
+      import SinghSabhaWeb.Components.AnimalAvatar, only: [animal_avatar: 1]
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS
