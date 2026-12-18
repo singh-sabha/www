@@ -14,7 +14,8 @@ defmodule SinghSabha.AccountsFixtures do
 
   def valid_user_attributes(attrs \\ %{}) do
     Enum.into(attrs, %{
-      email: unique_user_email()
+      email: unique_user_email(),
+      full_name: "Test User"
     })
   end
 
@@ -58,8 +59,17 @@ defmodule SinghSabha.AccountsFixtures do
   end
 
   def extract_user_token(fun) do
-    {:ok, captured_email} = fun.(&"[TOKEN]#{&1}[TOKEN]")
-    [_, token | _] = String.split(captured_email.text_body, "[TOKEN]")
+    {:ok, _} = fun.(&"[TOKEN]#{&1}[TOKEN]")
+
+    # Swoosh's test adapter delivers the email to the calling process
+    captured_email =
+      receive do
+        {:email, email} -> email
+      after
+        500 -> raise "no email was delivered"
+      end
+
+    [_, token | _] = String.split(captured_email.html_body || captured_email.text_body, "[TOKEN]")
     token
   end
 
