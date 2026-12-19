@@ -23,6 +23,7 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   }
 
   alias SinghSabha.{Drafts, Events}
+  alias SinghSabha.Events.EventNotifier
 
   @impl true
   def mount(_params, _session, socket) do
@@ -96,6 +97,28 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
 
       {:error, _} ->
         {:noreply, socket}
+    end
+  end
+
+  def handle_event("resend_payment_link", %{"event-id" => event_id}, socket) do
+    with true <- User.privileged?(socket.assigns.current_scope),
+         %{} = event <- Events.get_event(event_id),
+         {:ok, _} <- EventNotifier.event_approved(event) do
+      {:noreply, put_flash(socket, :success, "Payment link sent to #{event.registrant_email}.")}
+    else
+      _ ->
+        {:noreply, put_flash(socket, :error, "Couldn't send the payment link. Please try again.")}
+    end
+  end
+
+  def handle_event("mark_deposit_paid", %{"event-id" => event_id}, socket) do
+    with true <- User.privileged?(socket.assigns.current_scope),
+         %{} = event <- Events.get_event(event_id),
+         {:ok, updated} <- Events.mark_deposit_paid(event) do
+      Phoenix.PubSub.broadcast(SinghSabha.PubSub, "events", {:event_updated, updated})
+      {:noreply, put_flash(socket, :success, "Deposit marked as paid.")}
+    else
+      _ -> {:noreply, put_flash(socket, :error, "Couldn't update the deposit. Please try again.")}
     end
   end
 

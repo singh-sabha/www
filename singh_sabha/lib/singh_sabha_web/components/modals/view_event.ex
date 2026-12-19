@@ -1,7 +1,10 @@
 defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
   use SinghSabhaWeb, :live_component
 
+  alias SinghSabha.Payments
+
   alias SinghSabhaWeb.Helpers.{
+    CalendarLinks,
     EventType,
     Timezone,
     User,
@@ -56,14 +59,40 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
         <.modal_body class="space-y-4">
           <div
             :if={@selected_event.is_verified && !@selected_event.is_deposit_paid}
-            class={["alert", Colour.alert_colour(:yellow)]}
+            class={[
+              "alert flex flex-col items-stretch gap-3",
+              Colour.alert_colour(:yellow)
+            ]}
           >
-            <.icon name="hero-currency-dollar" class="size-5" />
-            <span>
-              Awaiting payment from organizer.<%= if @selected_event.registrant_email do %>
-                Payment link sent to {@selected_event.registrant_email}
-              <% end %>
-            </span>
+            <div class="flex items-start gap-3">
+              <.icon name="hero-currency-dollar" class="size-5 shrink-0" />
+              <span>
+                Awaiting the deposit.<%= if @selected_event.registrant_email do %>
+                  The payment link was sent to {@selected_event.registrant_email}.
+                <% end %>
+              </span>
+            </div>
+            <div :if={User.privileged?(@current_scope)} class="flex flex-wrap gap-2 pl-8">
+              <button
+                :if={@selected_event.registrant_email && Payments.deposit_required?(@selected_event)}
+                type="button"
+                class="btn btn-sm border-base-300"
+                phx-click="resend_payment_link"
+                phx-value-event-id={@selected_event.id}
+                phx-disable-with="Sending..."
+              >
+                Resend link
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm border-base-300"
+                phx-click="mark_deposit_paid"
+                phx-value-event-id={@selected_event.id}
+                data-confirm="Mark the deposit as paid? Use this for cash or e-transfer payments."
+              >
+                Mark paid
+              </button>
+            </div>
           </div>
 
           <.detail_list>
@@ -102,6 +131,26 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
               <span class="whitespace-pre-line">{@selected_event.note}</span>
             </.detail_item>
           </.detail_list>
+
+          <div :if={@selected_event.start} class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span class="text-base-content/60">Add to calendar:</span>
+            <a
+              href={
+                CalendarLinks.google_url(@selected_event, url(~p"/calendar/#{@selected_event.id}"))
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link link-hover inline-flex items-center gap-1"
+            >
+              <.icon name="hero-calendar-days" class="size-4" /> Google
+            </a>
+            <a
+              href={~p"/calendar/#{@selected_event.id}/event.ics"}
+              class="link link-hover inline-flex items-center gap-1"
+            >
+              <.icon name="hero-arrow-down-tray" class="size-4" /> Apple / Outlook
+            </a>
+          </div>
         </.modal_body>
 
         <.modal_footer :if={User.privileged?(@current_scope)}>

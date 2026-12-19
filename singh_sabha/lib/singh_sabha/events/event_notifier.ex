@@ -19,6 +19,19 @@ defmodule SinghSabha.Events.EventNotifier do
   end
 
   def event_approved(event) do
+    if Payments.deposit_required?(event) do
+      approved_with_payment(event)
+    else
+      new()
+      |> to(event.registrant_email)
+      |> from(@from)
+      |> subject("Event confirmed: #{event.occasion}")
+      |> render_body("event_approved.html", %{event: event, payment_url: nil})
+      |> Mailer.deliver()
+    end
+  end
+
+  defp approved_with_payment(event) do
     with {:ok, session} <- Payments.create_checkout_session(event) do
       new()
       |> to(event.registrant_email)
