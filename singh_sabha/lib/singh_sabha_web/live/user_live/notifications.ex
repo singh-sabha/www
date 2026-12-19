@@ -162,9 +162,11 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
   def handle_info({:approve_event, event_id, params}, socket) do
     event = Event.find_event(event_id, socket.assigns.pending_events)
 
+    # Types without a deposit (e.g. funerals) are confirmed straight away.
     params =
       params
       |> Map.put("is_verified", true)
+      |> Map.put("is_deposit_paid", not SinghSabha.Payments.deposit_required?(event))
       |> Timezone.convert_datetime_params()
 
     case Events.update_event(event, params) do
@@ -193,13 +195,13 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
     end
   end
 
-  def handle_info({:deny_event, event_id}, socket) do
-    event = Event.find_event(event_id, socket.assigns.pending_events)
+  def handle_info({:deny_event, event_id, reason}, socket) do
+    event = Event.find_event(to_string(event_id), socket.assigns.pending_events)
 
-    case Events.delete_event(event) do
-      {:ok, _} ->
-        Phoenix.PubSub.broadcast(SinghSabha.PubSub, "events", {:event_deleted, event})
-        EventNotifier.event_denied(event)
+    case Events.deny_event(event, reason) do
+      {:ok, denied} ->
+        Phoenix.PubSub.broadcast(SinghSabha.PubSub, "events", {:event_deleted, denied})
+        EventNotifier.event_denied(denied)
 
         {:noreply,
          socket

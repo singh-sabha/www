@@ -1,6 +1,15 @@
 defmodule SinghSabha.Payments do
   alias Stripe.Checkout.Session
 
+  @doc """
+  Whether booking this event's type takes a deposit. Types with a zero (or no)
+  deposit, such as funerals, are confirmed on approval with no payment step.
+  """
+  def deposit_required?(%{event_type: %{deposit: %Decimal{} = deposit}}),
+    do: Decimal.gt?(deposit, 0)
+
+  def deposit_required?(_event), do: false
+
   def create_checkout_session(event) do
     base_url = SinghSabhaWeb.Endpoint.url()
 

@@ -38,17 +38,31 @@
   </p>
 </div>
 
-<p class="text">
-  To complete your booking, please proceed with the payment by clicking the button below:
-</p>
-
-<a href={@payment_url} class="button">Complete Payment</a>
-
-<div class="warning-box">
-  <p class="warning-text">
-    Important: The remaining balance must be paid in full on the day of the event.
+<%= if @payment_url do %>
+  <p class="text">
+    To complete your booking, please proceed with the payment by clicking the button below:
   </p>
-</div>
+
+  <a href={@payment_url} class="button">Complete Payment</a>
+
+  <%= if url = status_url(@event) do %>
+    <p class="small-text muted">
+      You can also pay, and add the event to your calendar, from <a href={url}>your booking page</a>.
+    </p>
+  <% end %>
+
+  <div class="warning-box">
+    <p class="warning-text">
+      Important: The remaining balance must be paid in full on the day of the event.
+    </p>
+  </div>
+<% else %>
+  <p class="text">Your booking is confirmed. No deposit is needed for this service.</p>
+
+  <%= if url = status_url(@event) do %>
+    <a href={url} class="button">View your booking</a>
+  <% end %>
+<% end %>
 
 <p class="text">
   If you need to make any changes or have any questions, please don't hesitate to contact us.

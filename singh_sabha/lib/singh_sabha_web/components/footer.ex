@@ -11,6 +11,13 @@ defmodule SinghSabhaWeb.Components.Footer do
         <h6 class="footer-title">Services</h6>
         <.link navigate={~p"/calendar"} class="link link-hover py-1">Calendar</.link>
         <.link navigate={~p"/calendar/new"} class="link link-hover py-1">Book an event</.link>
+        <a
+          href={String.replace(url(~p"/calendar/feed.ics"), ~r/^https?:/, "webcal:")}
+          class="link link-hover py-1"
+          title="Add the Gurdwara's public events to your calendar app"
+        >
+          Subscribe to calendar
+        </a>
         <.link navigate={~p"/#donations"} class="link link-hover py-1">Donate</.link>
       </nav>
       <nav>
