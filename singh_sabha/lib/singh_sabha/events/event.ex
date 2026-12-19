@@ -17,6 +17,9 @@ defmodule SinghSabha.Events.Event do
     field :is_public, :boolean, default: false
     field :is_deposit_paid, :boolean, default: false
     field :all_day, :boolean, default: false
+    field :status_token, :string
+    field :denied_at, :utc_datetime
+    field :denial_reason, :string
 
     belongs_to :event_type, SinghSabha.Events.EventType, foreign_key: :type
     belongs_to :draft, SinghSabha.Drafts.Draft
@@ -45,6 +48,35 @@ defmodule SinghSabha.Events.Event do
     |> foreign_key_constraint(:type)
   end
 
+  @doc "Marks a booking request as denied, keeping it for the requester's status page."
+  def deny_changeset(event, reason) do
+    event
+    |> change(denied_at: DateTime.utc_now(:second), denial_reason: blank_to_nil(reason))
+    |> validate_length(:denial_reason, max: 1000)
+  end
+
+  defp blank_to_nil(value) when is_binary(value) do
+    case String.trim(value) do
+      "" -> nil
+      trimmed -> trimmed
+    end
+  end
+
+  defp blank_to_nil(_value), do: nil
+
+  # Guests get an unguessable token for /bookings/:token instead of a login.
+  defp put_status_token(changeset) do
+    if get_field(changeset, :status_token) do
+      changeset
+    else
+      put_change(
+        changeset,
+        :status_token,
+        Base.url_encode64(:crypto.strong_rand_bytes(18), padding: false)
+      )
+    end
+  end
+
   def guest_changeset(event, attrs) do
     event
     |> cast(attrs, [
@@ -59,6 +91,7 @@ defmodule SinghSabha.Events.Event do
       :is_public,
       :is_deposit_paid
     ])
+    |> put_status_token()
     |> update_change(:registrant_phone_number, &normalize_phone/1)
     |> validate_required([:type, :requested, :occasion])
     |> validate_future_event()
