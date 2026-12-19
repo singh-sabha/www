@@ -37,6 +37,10 @@
   We'll review your request, find an available time slot, and get back to you soon.
 </p>
 
+<%= if url = status_url(@event) do %>
+  <a href={url} class="button">Track your request</a>
+<% end %>
+
 <p class="text muted italic" style="font-size: 0.875rem;">
   Please note: This inbox is not monitored. For questions, contact us directly at <a href="mailto:bookings@singhsabha.net">bookings@singhsabha.net</a>.
 </p>

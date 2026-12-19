@@ -17,6 +17,21 @@ defmodule SinghSabhaWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # Calendar files (.ics): no HTML negotiation or CSRF, but staff sessions count.
+  pipeline :calendar_file do
+    plug :fetch_session
+    plug :fetch_current_scope_for_user
+  end
+
+  # Declared before the LiveView routes so "/calendar/feed.ics" isn't read as an event id.
+  scope "/", SinghSabhaWeb do
+    pipe_through :calendar_file
+
+    get "/calendar/feed.ics", CalendarFeedController, :feed
+    get "/calendar/:id/event.ics", CalendarFeedController, :event
+    get "/bookings/:token/event.ics", CalendarFeedController, :booking
+  end
+
   scope "/", SinghSabhaWeb do
     pipe_through :browser
 
@@ -45,6 +60,7 @@ defmodule SinghSabhaWeb.Router do
       live "/about", AboutLive.Index, :index
       live "/gallery", GalleryLive.Index, :index
       live "/gallery/:id", GalleryLive.Index, :show
+      live "/bookings/:token", BookingLive.Show, :show
     end
 
     live_session :empty,

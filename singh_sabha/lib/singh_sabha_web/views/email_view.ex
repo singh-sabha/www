@@ -5,6 +5,12 @@ defmodule SinghSabhaWeb.EmailView do
 
   alias SinghSabhaWeb.Helpers.Timezone
 
+  @doc "Link to the guest's booking status page, or nil for events without one."
+  def status_url(%{status_token: token}) when is_binary(token),
+    do: SinghSabhaWeb.Endpoint.url() <> "/bookings/" <> token
+
+  def status_url(_event), do: nil
+
   # Events are stored in UTC; emails always show the Gurdwara's local time.
   # Plain dates (e.g. an event's `requested` day) have no zone and pass through.
   defp local(%DateTime{} = datetime), do: Timezone.utc_to_local(datetime)

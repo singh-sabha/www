@@ -20,9 +20,22 @@
   </p>
 </div>
 
+<%= if @event.denial_reason do %>
+  <div class="card">
+    <p class="card-title">Note from our team</p>
+    <p class="card-text" style="white-space: pre-line;">{@event.denial_reason}</p>
+  </div>
+<% end %>
+
 <p class="text">
   If you would like to discuss this further or have any questions, please don't hesitate to reach out to us.
 </p>
+
+<%= if url = status_url(@event) do %>
+  <p class="small-text muted">
+    Your request is kept on <a href={url}>your booking page</a> for reference.
+  </p>
+<% end %>
 
 <p class="text muted italic" style="font-size: 0.875rem;">
   Please note: This inbox is not monitored. For questions, contact us directly at <a href="mailto:bookings@singhsabha.net">bookings@singhsabha.net</a>.

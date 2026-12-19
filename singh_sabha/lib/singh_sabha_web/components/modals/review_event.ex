@@ -34,6 +34,39 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
         </:header>
 
         <.form
+          :if={@denying?}
+          for={%{}}
+          as={:deny}
+          id="deny-form"
+          phx-submit="deny_event"
+          phx-target={@myself}
+        >
+          <.modal_body class="space-y-2">
+            <p class="text-sm font-semibold">Deny this request</p>
+            <p class="text-sm text-base-content/70">
+              {@selected_event.registrant_full_name || "The requester"} will be emailed. A reason is optional, but it helps them choose another date.
+            </p>
+            <textarea
+              name="deny[reason]"
+              rows="4"
+              maxlength="1000"
+              class="textarea w-full"
+              placeholder="For example: the hall is booked that weekend. Could you try the following Saturday?"
+              phx-mounted={JS.focus()}
+            ></textarea>
+          </.modal_body>
+          <.modal_footer>
+            <button type="button" class="btn btn-ghost" phx-click="cancel_deny" phx-target={@myself}>
+              Back
+            </button>
+            <button type="submit" class="btn btn-error" phx-disable-with="Denying...">
+              Deny and notify
+            </button>
+          </.modal_footer>
+        </.form>
+
+        <.form
+          :if={!@denying?}
           for={@form}
           phx-change="validate"
           phx-submit="approve_event"
@@ -78,12 +111,9 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
                 else: "Fix the times above to approve."}
             </p>
             <.button
-              phx-disable-with="Denying..."
               type="button"
               class="btn btn-ghost text-error"
-              data-confirm="Deny this request? The event will be removed and the organizer will be notified."
-              phx-click="deny_event"
-              phx-value-event-id={@selected_event.id}
+              phx-click="start_deny"
               phx-target={@myself}
             >
               Deny
@@ -128,6 +158,7 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
       {:ok,
        socket
        |> assign(form_event_id: event.id)
+       |> assign(denying?: false)
        |> assign(start_time: params["start"], end_time: params["end"])
        |> assign(can_approve?: params != %{})
        |> assign(form: to_form(Events.change_event(%Event{}, params), as: :approve_event))}
@@ -156,8 +187,14 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
     {:noreply, socket}
   end
 
-  def handle_event("deny_event", %{"event-id" => event_id}, socket) do
-    send(self(), {:deny_event, event_id})
+  def handle_event("start_deny", _params, socket), do: {:noreply, assign(socket, denying?: true)}
+
+  def handle_event("cancel_deny", _params, socket),
+    do: {:noreply, assign(socket, denying?: false)}
+
+  def handle_event("deny_event", params, socket) do
+    reason = get_in(params, ["deny", "reason"])
+    send(self(), {:deny_event, socket.assigns.selected_event.id, reason})
     {:noreply, socket}
   end
 end

@@ -6,6 +6,8 @@ defmodule SinghSabhaWeb.Helpers.EventType do
   def event_type_to_colour("Akhand Path"), do: :orange
   def event_type_to_colour("Langar"), do: :purple
   def event_type_to_colour("Anand Karaj"), do: :yellow
+  # Types added later (or in tests) fall back to the neutral dot.
+  def event_type_to_colour(_name), do: :gray
 
   def event_status_colour(is_verified, is_deposit_paid) do
     cond do

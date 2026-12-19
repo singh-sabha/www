@@ -36,7 +36,7 @@ defmodule SinghSabha.Events do
 
   defp base_query do
     from(e in Event,
-      where: is_nil(e.draft_id),
+      where: is_nil(e.draft_id) and is_nil(e.denied_at),
       order_by: e.start,
       preload: [:event_type]
     )
@@ -59,7 +59,8 @@ defmodule SinghSabha.Events do
 
     from(e in Event,
       where:
-        e.is_verified and
+        is_nil(e.denied_at) and
+          e.is_verified and
           e.is_deposit_paid and
           e.is_public and
           e.start >= ^start_dt and
@@ -81,11 +82,42 @@ defmodule SinghSabha.Events do
   end
 
   @doc """
+  Gets a guest booking by its status-page token, including denied ones.
+  """
+  def get_event_by_status_token(token) when is_binary(token) do
+    Event
+    |> Repo.get_by(status_token: token)
+    |> Repo.preload(:event_type)
+  end
+
+  def get_event_by_status_token(_token), do: nil
+
+  @doc """
+  Denies a booking request with an optional reason shown to the requester.
+  """
+  def deny_event(%Event{} = event, reason) do
+    event
+    |> Event.deny_changeset(reason)
+    |> Repo.update()
+  end
+
+  @doc """
+  Records a deposit paid outside Stripe (cash, e-transfer).
+  """
+  def mark_deposit_paid(%Event{} = event) do
+    event
+    |> Ecto.Changeset.change(is_deposit_paid: true)
+    |> Repo.update()
+  end
+
+  @doc """
   Gets a single event.
   """
   def get_event(id) do
-    Repo.get(Event, id)
-    |> Repo.preload(:event_type)
+    case Repo.get(Event, id) do
+      %Event{denied_at: nil} = event -> Repo.preload(event, :event_type)
+      _ -> nil
+    end
   end
 
   @doc """
