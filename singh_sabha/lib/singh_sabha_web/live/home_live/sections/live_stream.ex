@@ -34,6 +34,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
             <a
               href="https://www.youtube.com/@GurdwaraSinghSabhaVictoria"
               target="_blank"
+              rel="noopener noreferrer"
               class="link link-primary inline-flex items-center gap-1"
             >
               YouTube channel <.icon name="hero-arrow-top-right-on-square" class="size-3" />
@@ -50,10 +51,30 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
 
   defp live_stream_card(assigns) do
     ~H"""
-    <div class="flex flex-col rounded-md border border-base-300 overflow-hidden">
-      <div class="flex items-center gap-2 p-4 border-b border-base-300">
-        <.icon name="hero-video-camera" class="size-4" />
-        <h4 class="font-semibold">{@live_stream.title}</h4>
+    <div class="mx-auto flex max-w-4xl flex-col overflow-hidden rounded-md border border-base-300 bg-base-100">
+      <div class="flex items-center gap-3 border-b border-base-300 p-4">
+        <span class={["badge badge-sm shrink-0 gap-1.5 font-semibold", Colour.neutral_colour()]}>
+          <span class="relative flex size-2">
+            <span class={[
+              "absolute inline-flex size-full animate-ping rounded-full opacity-75",
+              Colour.dot_colour(:red)
+            ]}>
+            </span>
+            <span class={["relative inline-flex size-2 rounded-full", Colour.dot_colour(:red)]}>
+            </span>
+          </span>
+          LIVE
+        </span>
+        <h4 class="min-w-0 flex-1 truncate font-semibold">{@live_stream.title}</h4>
+        <a
+          href={"https://www.youtube.com/watch?v=#{@live_stream.video_id}"}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost btn-sm shrink-0"
+        >
+          <span class="hidden sm:inline">Watch on YouTube</span>
+          <.icon name="hero-arrow-top-right-on-square" class="size-4" />
+        </a>
       </div>
       <div class="aspect-video">
         <iframe

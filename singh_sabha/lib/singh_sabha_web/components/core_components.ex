@@ -89,6 +89,99 @@ defmodule SinghSabhaWeb.CoreComponents do
   end
 
   @doc """
+  Renders the shared modal shell: close button, header, then content.
+
+  Put the content in `modal_body/1` and the actions in `modal_footer/1`, wrapping
+  both in a form when the modal submits one. Use the `:header` slot instead of
+  `title` for a custom header.
+
+  ## Examples
+
+      <.modal_frame title="Edit Event" subtitle="Change the details." on_close={JS.patch(~p"/calendar")}>
+        <.modal_body>...</.modal_body>
+        <.modal_footer><.button class="btn btn-primary">Save</.button></.modal_footer>
+      </.modal_frame>
+  """
+  attr :title, :string, default: nil
+  attr :subtitle, :string, default: nil
+  attr :on_close, JS, required: true
+  attr :size, :string, default: "md", values: ~w(md lg)
+  slot :header
+  slot :inner_block, required: true
+
+  def modal_frame(assigns) do
+    ~H"""
+    <div class={["modal-box p-0", @size == "lg" && "max-w-4xl", @size == "md" && "max-w-xl"]}>
+      <button
+        type="button"
+        class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3"
+        aria-label="Close"
+        phx-click={@on_close}
+      >
+        <.icon name="hero-x-mark" class="size-4" />
+      </button>
+
+      <header class="space-y-1 border-b border-base-300 p-6 pr-14">
+        <%= if @header != [] do %>
+          {render_slot(@header)}
+        <% else %>
+          <h3 class="text-xl font-semibold leading-tight tracking-tight">{@title}</h3>
+          <p :if={@subtitle} class="text-sm text-base-content/70">{@subtitle}</p>
+        <% end %>
+      </header>
+
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  attr :class, :any, default: nil
+  slot :inner_block, required: true
+
+  def modal_body(assigns) do
+    ~H"""
+    <div class={["p-6", @class]}>{render_slot(@inner_block)}</div>
+    """
+  end
+
+  slot :inner_block, required: true
+
+  def modal_footer(assigns) do
+    ~H"""
+    <div class="flex items-center justify-end gap-2 border-t border-base-300 px-6 py-4">
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  @doc """
+  Renders a bordered list of labelled details, as used in the event modals.
+  """
+  slot :inner_block, required: true
+
+  def detail_list(assigns) do
+    ~H"""
+    <dl class="divide-y divide-base-300 rounded-md border border-base-300 text-sm">
+      {render_slot(@inner_block)}
+    </dl>
+    """
+  end
+
+  attr :icon, :string, required: true
+  attr :label, :string, required: true
+  slot :inner_block, required: true
+
+  def detail_item(assigns) do
+    ~H"""
+    <div class="flex items-start gap-3 px-4 py-3">
+      <.icon name={@icon} class="mt-0.5 size-4 shrink-0 text-base-content/60" />
+      <dt class="w-20 shrink-0 text-base-content/60">{@label}</dt>
+      <dd class="min-w-0 flex-1 break-words">{render_slot(@inner_block)}</dd>
+    </div>
+    """
+  end
+
+  @doc """
   Renders the centred title + description used at the top of each home page section.
 
   ## Examples
@@ -105,7 +198,7 @@ defmodule SinghSabhaWeb.CoreComponents do
     <div class="space-y-2 text-center">
       <div class="flex items-center justify-center gap-2">
         {render_slot(@leading)}
-        <h3 class="text-lg font-semibold">{@title}</h3>
+        <h2 class="text-2xl font-semibold tracking-tight">{@title}</h2>
         {render_slot(@badge)}
       </div>
       <p :if={@description} class="text-sm text-base-content/60">{@description}</p>
@@ -393,7 +486,7 @@ defmodule SinghSabhaWeb.CoreComponents do
     ~H"""
     <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
       <div>
-        <h1 class="text-lg font-semibold leading-8">
+        <h1 class="text-2xl font-semibold tracking-tight leading-9">
           {render_slot(@inner_block)}
         </h1>
         <p :if={@subtitle != []} class="text-sm text-base-content/70">

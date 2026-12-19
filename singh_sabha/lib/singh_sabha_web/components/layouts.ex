@@ -59,7 +59,7 @@ defmodule SinghSabhaWeb.Layouts do
     ~H"""
     <div id="theme-toggle" class="join" role="group" aria-label="Theme">
       <.button
-        class="btn btn-sm btn-square join-item [[data-theme-pref=system]_&]:btn-active"
+        class="btn btn-sm btn-square join-item border-base-300 [[data-theme-pref=system]_&]:btn-active"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="system"
         aria-label="System theme"
@@ -69,7 +69,7 @@ defmodule SinghSabhaWeb.Layouts do
       </.button>
 
       <.button
-        class="btn btn-sm btn-square join-item [[data-theme-pref=light]_&]:btn-active"
+        class="btn btn-sm btn-square join-item border-base-300 [[data-theme-pref=light]_&]:btn-active"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="light"
         aria-label="Light theme"
@@ -79,7 +79,7 @@ defmodule SinghSabhaWeb.Layouts do
       </.button>
 
       <.button
-        class="btn btn-sm btn-square join-item [[data-theme-pref=dark]_&]:btn-active"
+        class="btn btn-sm btn-square join-item border-base-300 [[data-theme-pref=dark]_&]:btn-active"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="dark"
         aria-label="Dark theme"

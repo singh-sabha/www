@@ -13,12 +13,9 @@ defmodule SinghSabhaWeb.Helpers.Path do
       :new -> ~p"/calendar/new?#{queries}"
       {:show, id} -> ~p"/calendar/#{id}?#{queries}"
       {:edit, id} -> ~p"/calendar/#{id}/edit?#{queries}"
+      :import -> ~p"/calendar/import?#{queries}"
+      {:import, draft_id} -> ~p"/calendar/import/#{draft_id}?#{queries}"
+      {:import, draft_id, event_id} -> ~p"/calendar/import/#{draft_id}/#{event_id}?#{queries}"
     end
-  end
-
-  def assistant(query, opts \\ []) do
-    draft_id = Keyword.get(opts, :draft_id, query.draft_id)
-
-    ~p"/assistant/#{draft_id}/edit"
   end
 end

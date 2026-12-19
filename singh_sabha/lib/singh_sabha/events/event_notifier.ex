@@ -3,7 +3,7 @@ defmodule SinghSabha.Events.EventNotifier do
     view: SinghSabhaWeb.EmailView,
     layout: {SinghSabhaWeb.LayoutView, :email}
 
-  alias SinghSabha.{MailingLists, Mailer, Payments}
+  alias SinghSabha.{Accounts, MailingLists, Mailer, Payments}
 
   require Logger
 
@@ -54,10 +54,12 @@ defmodule SinghSabha.Events.EventNotifier do
     |> Mailer.deliver()
   end
 
+  # Every confirmed admin and mod gets new booking requests, plus anyone on the
+  # mailing list. In dev the Local adapter keeps these in /dev/mailbox.
   def admin_notification(event) do
     admin_emails =
-      MailingLists.list_subscribers()
-      |> Enum.map(& &1.email)
+      (Accounts.list_staff_emails() ++ Enum.map(MailingLists.list_subscribers(), & &1.email))
+      |> Enum.uniq()
 
     case admin_emails do
       [] ->

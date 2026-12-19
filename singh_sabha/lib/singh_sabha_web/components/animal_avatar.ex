@@ -54,7 +54,7 @@ defmodule SinghSabhaWeb.Components.AnimalAvatar do
       aria-label={@animal}
       {@rest}
     >
-      <span class="block size-[68%] bg-base-content" style={@mask}></span>
+      <span class="block size-[76%] bg-base-content" style={@mask}></span>
     </span>
     """
   end

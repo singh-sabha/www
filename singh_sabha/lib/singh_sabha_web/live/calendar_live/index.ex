@@ -11,7 +11,7 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     Colour
   }
 
-  alias SinghSabhaWeb.Components.Modals.{BookEvent, CreateEvent, EditEvent}
+  alias SinghSabhaWeb.Components.Modals.{BookEvent, CreateEvent, EditEvent, ImportPoster}
 
   alias SinghSabhaWeb.Components.Modals.ViewEvent
 
@@ -22,7 +22,7 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     Agenda
   }
 
-  alias SinghSabha.Events
+  alias SinghSabha.{Drafts, Events}
 
   @impl true
   def mount(_params, _session, socket) do
@@ -31,6 +31,11 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(SinghSabha.PubSub, "events")
       Phoenix.PubSub.subscribe(SinghSabha.PubSub, "global:presence")
+
+      if User.privileged?(socket.assigns.current_scope) do
+        Phoenix.PubSub.subscribe(SinghSabha.PubSub, "drafts")
+      end
+
       Process.send_after(self(), :tick, Timezone.schedule_next_tick(now))
     end
 
@@ -50,6 +55,8 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
       |> assign(:visible_hours, :all_hours)
       |> assign(:selected_event, nil)
       |> assign(:event_types, event_types)
+      |> assign(:drafts, [])
+      |> assign(:draft, nil)
 
     {:ok, socket}
   end
@@ -157,11 +164,76 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     {:noreply, socket}
   end
 
+  def handle_info({:draft_created, draft_id}, socket) do
+    if socket.assigns.live_action == :import do
+      {:noreply,
+       push_patch(socket,
+         to: Path.calendar(socket.assigns.origin_path, action: {:import, draft_id})
+       )}
+    else
+      {:noreply, assign(socket, :drafts, Drafts.list_drafts())}
+    end
+  end
+
+  def handle_info({:poster_failed, file_id, message}, socket) do
+    send_update(ImportPoster, id: "import_poster_modal", poster_failed: {file_id, message})
+    {:noreply, socket}
+  end
+
+  def handle_info({:draft_changed, draft_id}, socket) do
+    case Drafts.get_draft(draft_id) do
+      %{events: []} = draft ->
+        Drafts.delete_draft(draft)
+        draft_finished(socket, "All events from this poster are done.")
+
+      nil ->
+        draft_finished(socket, "Draft deleted.")
+
+      draft ->
+        {:noreply, socket |> assign(:draft, draft) |> load_events()}
+    end
+  end
+
   def handle_info({:event_deleted, _event}, socket) do
     {:noreply,
      socket
      |> assign(:selected_event, nil)
      |> load_events()}
+  end
+
+  attr :class, :any, default: nil
+  attr :events_total, :integer, required: true
+  attr :pending_count, :integer, default: 0
+  attr :online_count, :integer, default: nil
+
+  # Event count, pending requests (staff) and, on mobile, who's online. Shown
+  # beside the month title on desktop and on their own row on small screens.
+  defp header_pills(assigns) do
+    ~H"""
+    <div class={["items-center gap-1.5", @class]}>
+      <span class={["badge badge-sm shrink-0 lg:badge-md", Colour.neutral_colour()]}>
+        {@events_total} {if @events_total == 1, do: "event", else: "events"}
+      </span>
+      <.link
+        :if={@pending_count > 0}
+        navigate={~p"/users/notifications"}
+        class={[
+          "badge badge-sm shrink-0 gap-1.5 hover:bg-base-200 lg:badge-md",
+          Colour.neutral_colour()
+        ]}
+      >
+        <span class={["size-1.5 rounded-full", Colour.dot_colour(:red)]}></span>
+        {@pending_count} pending
+      </.link>
+      <span
+        :if={@online_count}
+        class={["badge badge-sm shrink-0 gap-1.5", Colour.neutral_colour()]}
+      >
+        <span class={["size-1.5 rounded-full", Colour.dot_colour(:green)]}></span>
+        {@online_count} online
+      </span>
+    </div>
+    """
   end
 
   defp parse_view(view) when view in ~w(day week month agenda), do: String.to_existing_atom(view)
@@ -232,6 +304,17 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     end
   end
 
+  defp apply_action(socket, action, params)
+       when action in [:import, :import_draft, :import_edit] do
+    if User.privileged?(socket.assigns.current_scope) do
+      import_action(socket, action, params)
+    else
+      socket
+      |> put_flash(:error, "You don't have permission to import events.")
+      |> push_patch(to: Path.calendar(socket.assigns.origin_path))
+    end
+  end
+
   defp apply_action(socket, :edit, %{"id" => event_id}) do
     if User.privileged?(socket.assigns.current_scope) do
       edit_event(socket, event_id)
@@ -240,6 +323,41 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
       |> put_flash(:error, "You don't have permission to edit events.")
       |> push_patch(to: Path.calendar(socket.assigns.origin_path))
     end
+  end
+
+  defp import_action(socket, :import, _params) do
+    socket
+    |> assign(:drafts, Drafts.list_drafts())
+    |> assign(:draft, nil)
+    |> assign(:selected_event, nil)
+  end
+
+  defp import_action(socket, action, %{"draft_id" => draft_id} = params) do
+    case Drafts.get_draft(draft_id) do
+      nil ->
+        socket
+        |> put_flash(:error, "Draft not found.")
+        |> push_patch(to: Path.calendar(socket.assigns.origin_path, action: :import))
+
+      draft ->
+        selected =
+          action == :import_edit &&
+            Enum.find(draft.events, &(to_string(&1.id) == params["event_id"]))
+
+        socket
+        |> assign(:draft, draft)
+        |> assign(:selected_event, selected || nil)
+    end
+  end
+
+  defp draft_finished(socket, message) do
+    {:noreply,
+     socket
+     |> assign(:draft, nil)
+     |> assign(:drafts, Drafts.list_drafts())
+     |> put_flash(:success, message)
+     |> load_events()
+     |> push_patch(to: Path.calendar(socket.assigns.origin_path))}
   end
 
   defp edit_event(socket, event_id) do
@@ -286,21 +404,32 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     )
   end
 
-  defp shift_date(date, :month, offset), do: Date.add(date, offset * 30)
+  defp shift_date(date, :month, offset), do: Date.shift(date, month: offset)
   defp shift_date(date, :week, offset), do: Date.add(date, offset * 7)
   defp shift_date(date, :day, offset), do: Date.add(date, offset)
-  defp shift_date(date, :agenda, offset), do: Date.add(date, offset * 30)
+  defp shift_date(date, :agenda, offset), do: Date.shift(date, month: offset)
 
   defp period_label(date, :month), do: Calendar.strftime(date, "%B %Y")
 
   defp period_label(date, :week) do
     week_start = Date.beginning_of_week(date, :sunday)
     week_end = Date.add(week_start, 6)
-    "#{Calendar.strftime(week_start, "%b %d")} - #{Calendar.strftime(week_end, "%b %d, %Y")}"
+
+    cond do
+      week_start.month == week_end.month ->
+        "#{Calendar.strftime(week_start, "%b %-d")} – #{week_end.day}, #{week_end.year}"
+
+      week_start.year == week_end.year ->
+        "#{Calendar.strftime(week_start, "%b %-d")} – #{Calendar.strftime(week_end, "%b %-d, %Y")}"
+
+      true ->
+        "#{Calendar.strftime(week_start, "%b %-d, %Y")} – #{Calendar.strftime(week_end, "%b %-d, %Y")}"
+    end
   end
 
-  defp period_label(date, :day), do: Calendar.strftime(date, "%A, %B %d, %Y")
-  defp period_label(date, :agenda), do: Calendar.strftime(date, "%A, %B %d, %Y")
+  defp period_label(date, :day), do: Calendar.strftime(date, "%a, %b %-d, %Y")
+  # The agenda lists the whole month, and its arrows move by month.
+  defp period_label(date, :agenda), do: Calendar.strftime(date, "%B %Y")
 
   # `?type=<id>` pre-selects an event type (e.g. from a home page service card),
   # but only if it is one the current user is allowed to book.

@@ -12,105 +12,104 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
 
   def render(assigns) do
     ~H"""
-    <div class="modal-box max-w-4xl">
-      <.button
-        type="button"
-        class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-        phx-click={JS.patch(@origin_path)}
+    <div class="contents">
+      <.modal_frame
+        title="Book Event"
+        subtitle="Tell us about your event. We'll confirm the time by email once it's reviewed."
+        on_close={JS.patch(@origin_path)}
+        size="lg"
       >
-        <.icon name="hero-x-mark" class="size-4" />
-      </.button>
+        <.form
+          for={@form}
+          phx-change="validate_event"
+          phx-submit="book_event"
+          phx-target={@myself}
+        >
+          <.modal_body class="flex flex-col justify-between space-y-4 md:flex-row md:space-y-0 md:space-x-4">
+            <div class="grid grid-cols-1 h-fit w-full md:w-1/3">
+              <p class="mb-1 text-sm font-semibold">Your details</p>
+              <.input
+                field={@form[:registrant_full_name]}
+                type="text"
+                placeholder="Add full name"
+                label="Full Name"
+                required
+              />
+              <.input
+                field={@form[:registrant_email]}
+                type="email"
+                placeholder="Add email"
+                label="Email"
+                required
+              />
+              <.input
+                field={@form[:registrant_phone_number]}
+                type="text"
+                placeholder="Add phone number"
+                label="Phone Number"
+                required
+              />
+            </div>
 
-      <h3 class="font-bold text-lg">
-        Book Event
-      </h3>
-      <p class="text-base-content/70 text-sm">
-        Fill out the form based on your request. Click submit when you're done.
-      </p>
-      <.form
-        for={@form}
-        phx-change="validate_event"
-        phx-submit="book_event"
-        phx-target={@myself}
-        class="mt-4"
-      >
-        <div class="flex flex-col justify-between space-y-4 md:flex-row md:space-y-0 md:space-x-4">
-          <div class="grid grid-cols-1 h-fit w-full md:w-1/3">
-            <.input
-              field={@form[:registrant_full_name]}
-              type="text"
-              placeholder="Add full name"
-              label="Full Name"
-              required
-            />
-            <.input
-              field={@form[:registrant_email]}
-              type="email"
-              placeholder="Add email"
-              label="Email"
-              required
-            />
-            <.input
-              field={@form[:registrant_phone_number]}
-              type="text"
-              placeholder="Add phone number"
-              label="Phone Number"
-              required
-            />
-          </div>
+            <div class="divider my-0 mb-4 md:hidden"></div>
+            <div class="divider divider-horizontal mx-0 mr-4 hidden md:flex"></div>
 
-          <div class="divider my-0 mb-4 md:hidden"></div>
-          <div class="divider divider-horizontal mx-0 mr-4 hidden md:flex"></div>
+            <div class="grid grid-cols-1 w-full md:w-2/3">
+              <p class="mb-1 text-sm font-semibold">Event</p>
+              <.input
+                field={@form[:type]}
+                type="select"
+                label="Type"
+                options={Enum.map(@event_types, &{&1.display_name, &1.id})}
+                prompt="Select an event type"
+                required
+              />
 
-          <div class="grid grid-cols-1 w-full md:w-2/3">
-            <.input
-              field={@form[:occasion]}
-              type="text"
-              placeholder="Add the occasion"
-              label="Occasion"
-              required
-            />
+              <.input
+                field={@form[:occasion]}
+                type="text"
+                placeholder="Add the occasion"
+                label="Occasion"
+                required
+              />
 
-            <.input
-              field={@form[:requested]}
-              type="date"
-              label="Date"
-              required
-            />
-            <p class="-mt-2 mb-2 text-xs text-base-content/60">
-              Our team will review your request and confirm the exact time by email.
-            </p>
+              <.input
+                field={@form[:requested]}
+                type="date"
+                label="Date"
+                required
+              />
+              <p class="-mt-2 mb-2 text-xs text-base-content/60">
+                The preferred day. We'll confirm the exact time with you.
+              </p>
 
-            <.input
-              field={@form[:type]}
-              type="select"
-              label="Type"
-              options={Enum.map(@event_types, &{&1.display_name, &1.id})}
-              prompt="Select an event type"
-              required
-            />
+              <.input
+                field={@form[:note]}
+                type="textarea"
+                label="Notes"
+                placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
+                rows="4"
+              />
 
-            <.input
-              field={@form[:note]}
-              type="textarea"
-              label="Notes"
-              placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
-              rows="4"
-            />
+              <.input
+                field={@form[:is_public]}
+                type="checkbox"
+                label="Public event (show on the public calendar)"
+                class="checkbox"
+              />
+            </div>
+          </.modal_body>
 
-            <.input
-              field={@form[:is_public]}
-              type="checkbox"
-              label="Public event (show on the public calendar)"
-              class="checkbox"
-            />
-          </div>
-        </div>
-
-        <div class="modal-action">
-          <.button phx-disable-with="Booking..." class="btn btn-primary">Book</.button>
-        </div>
-      </.form>
+          <.modal_footer>
+            <.button type="button" class="btn btn-ghost" phx-click={JS.patch(@origin_path)}>
+              Cancel
+            </.button>
+            <.button phx-disable-with="Sending request..." class="btn btn-primary">
+              Send request
+            </.button>
+          </.modal_footer>
+        </.form>
+      </.modal_frame>
     </div>
     """
   end

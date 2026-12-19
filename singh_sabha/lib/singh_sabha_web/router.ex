@@ -36,23 +36,15 @@ defmodule SinghSabhaWeb.Router do
       ] do
       live "/calendar", CalendarLive.Index, :index
       live "/calendar/new", CalendarLive.Index, :new
+      live "/calendar/import", CalendarLive.Index, :import
+      live "/calendar/import/:draft_id", CalendarLive.Index, :import_draft
+      live "/calendar/import/:draft_id/:event_id", CalendarLive.Index, :import_edit
       live "/calendar/:id", CalendarLive.Index, :show
       live "/calendar/:id/edit", CalendarLive.Index, :edit
 
       live "/about", AboutLive.Index, :index
       live "/gallery", GalleryLive.Index, :index
       live "/gallery/:id", GalleryLive.Index, :show
-    end
-
-    live_session :require_privileged_user,
-      on_mount: [
-        {SinghSabhaWeb.UserAuth, :mount_current_scope},
-        {SinghSabhaWeb.UserAuth, :require_privileged_user},
-        {SinghSabhaWeb.Live.Layouts, :default}
-      ] do
-      live "/assistant", AssistantLive.Index, :index
-      live "/assistant/:draft_id/edit", AssistantLive.Edit, :edit
-      live "/assistant/:draft_id/edit/:event_id", AssistantLive.Edit, :edit_event
     end
 
     live_session :empty,

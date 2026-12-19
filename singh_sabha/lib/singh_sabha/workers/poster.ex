@@ -153,6 +153,7 @@ defmodule SinghSabha.Workers.Poster do
       with {:ok, type_id} <- fetch_type_id(name_to_id, event["type"]),
            params <-
              event
+             |> normalize_times()
              |> Map.merge(%{"is_deposit_paid" => true, "is_verified" => true, "type" => type_id})
              |> Timezone.convert_datetime_params() do
         {:cont, {:ok, [params | acc]}}
@@ -172,6 +173,48 @@ defmodule SinghSabha.Workers.Poster do
         {:error, reason}
     end
   end
+
+  # Posters often give only a start time, or only a date. The model reports a
+  # missing time as 00:00 and may repeat the start as the end. Date-only events
+  # become all-day; a missing or non-positive end becomes start + 1 hour, so the
+  # event passes validation and the admin can adjust it during review.
+  @doc false
+  def normalize_times(%{"start" => start} = event) when is_binary(start) do
+    finish = event["end"]
+
+    with {:ok, start_at} <- parse_local(start) do
+      end_at =
+        case parse_local(finish) do
+          {:ok, end_at} -> end_at
+          _ -> nil
+        end
+
+      cond do
+        date_only?(start_at) and (is_nil(end_at) or date_only?(end_at)) ->
+          Map.merge(event, %{"all_day" => true, "end" => format_local(end_at || start_at)})
+
+        is_nil(end_at) or NaiveDateTime.compare(end_at, start_at) != :gt ->
+          Map.put(event, "end", format_local(NaiveDateTime.add(start_at, 3600)))
+
+        true ->
+          event
+      end
+    else
+      _ -> event
+    end
+  end
+
+  def normalize_times(event), do: event
+
+  defp parse_local(value) when is_binary(value) and byte_size(value) == 16,
+    do: NaiveDateTime.from_iso8601(value <> ":00")
+
+  defp parse_local(_value), do: :error
+
+  defp date_only?(%NaiveDateTime{hour: 0, minute: 0}), do: true
+  defp date_only?(_datetime), do: false
+
+  defp format_local(datetime), do: Calendar.strftime(datetime, "%Y-%m-%dT%H:%M")
 
   defp fetch_type_id(name_to_id, type) do
     case Map.fetch(name_to_id, type) do
