@@ -11,6 +11,18 @@ defmodule SinghSabha.Accounts do
   ## Database getters
 
   @doc """
+  Returns the emails of confirmed staff (admins and mods), who review bookings.
+  """
+  def list_staff_emails do
+    Repo.all(
+      from u in User,
+        where: u.role in ["admin", "mod"] and not is_nil(u.confirmed_at),
+        select: u.email,
+        order_by: u.email
+    )
+  end
+
+  @doc """
   Gets a user by email.
 
   ## Examples

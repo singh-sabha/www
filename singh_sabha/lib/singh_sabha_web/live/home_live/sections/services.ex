@@ -37,8 +37,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Services do
       id={"service-#{@event_type.id}"}
       navigate={~p"/calendar/new?#{[type: @event_type.id]}"}
       class={[
-        "flex flex-col gap-3 rounded-md border p-4 transition-colors hover:bg-base-300",
-        Colour.event_colour()
+        "flex flex-col gap-3 rounded-md border border-base-300 bg-base-100 p-5 transition-colors hover:border-base-content/25"
       ]}
     >
       <h4 class="flex items-center gap-2 font-semibold leading-tight">

@@ -157,29 +157,34 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
               segment.starts? && "lg:pl-1",
               segment.ends? && "lg:pr-1"
             ]}>
-              <div class={[
-                "block w-2 h-2 rounded-full lg:hidden",
-                Colour.dot_colour(colour)
-              ]}>
-              </div>
+              <.link
+                patch={Path.calendar(%{@origin_path | view: "day", date: @date})}
+                class="block p-0.5 lg:hidden"
+                aria-label={"#{segment.event.occasion}, open #{Calendar.strftime(@date, "%b %-d")}"}
+              >
+                <span class={["block size-2 rounded-full", Colour.dot_colour(colour)]}></span>
+              </.link>
               <.link patch={
                 Path.calendar(%{@origin_path | date: @date}, action: {:show, segment.event.id})
               }>
-                <div class={[
-                  "hidden lg:flex h-6.5 items-center text-xs font-medium border cursor-pointer",
-                  Colour.event_colour(),
-                  User.privileged?(@current_scope) && segment.starts? &&
-                    EventType.event_status_colour(
-                      segment.event.is_verified,
-                      segment.event.is_deposit_paid
-                    ),
-                  segment.starts? && "rounded-l-md",
-                  segment.ends? && "rounded-r-md",
-                  !segment.starts? && "rounded-l-none border-l-0",
-                  !segment.ends? && "rounded-r-none border-r-0",
-                  !@sunday? && "-ml-px",
-                  !@saturday? && "-mr-px"
-                ]}>
+                <div
+                  data-event-segment={segment.event.id}
+                  class={[
+                    "hidden lg:flex h-6.5 items-center text-xs font-medium border cursor-pointer",
+                    Colour.event_colour(),
+                    User.privileged?(@current_scope) && segment.starts? &&
+                      EventType.event_status_colour(
+                        segment.event.is_verified,
+                        segment.event.is_deposit_paid
+                      ),
+                    segment.starts? && "rounded-l-md",
+                    segment.ends? && "rounded-r-md",
+                    !segment.starts? && "rounded-l-none border-l-0",
+                    !segment.ends? && "rounded-r-none border-r-0",
+                    !@sunday? && "-ml-px",
+                    !@saturday? && "-mr-px"
+                  ]}
+                >
                   <%= if segment.starts? do %>
                     <div class="flex w-full items-center justify-between gap-1.5 px-2 overflow-hidden whitespace-nowrap">
                       <span class="flex min-w-0 items-center gap-1.5">
@@ -205,12 +210,15 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
         "flex items-center ml-1 shrink-0 h-4",
         !@current_month? && "opacity-50"
       ]}>
-        <%= if @overflow > 0 do %>
-          <p class="text-xs font-semibold text-base-content/50">
-            <span class="sm:hidden">+{@overflow}</span>
-            <span class="hidden sm:inline">+{@overflow} more…</span>
-          </p>
-        <% end %>
+        <.link
+          :if={@overflow > 0}
+          patch={Path.calendar(%{@origin_path | view: "day", date: @date})}
+          class="rounded px-1 text-xs font-semibold text-base-content/60 transition-colors hover:bg-base-content/10 hover:text-base-content focus-visible:outline-2 focus-visible:outline-base-content"
+          title={"See all events on #{Calendar.strftime(@date, "%b %-d")}"}
+        >
+          <span class="sm:hidden">+{@overflow}</span>
+          <span class="hidden sm:inline">+{@overflow} more</span>
+        </.link>
       </div>
     </div>
     """

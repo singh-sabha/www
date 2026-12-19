@@ -2,6 +2,7 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
   use SinghSabhaWeb, :live_component
 
   alias SinghSabhaWeb.Helpers.{
+    EventType,
     Timezone,
     User,
     Path,
@@ -15,21 +16,48 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
 
   @impl true
   def render(assigns) do
+    event = assigns.selected_event
+
+    assigns =
+      assigns
+      |> assign(:type_colour, EventType.event_type_to_colour(event.event_type.display_name))
+      |> assign(:status, status(event))
+
     ~H"""
-    <div class="modal-box">
-      <.button
-        type="button"
-        class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-        phx-click={JS.patch(Path.calendar(@origin_path))}
-      >
-        <.icon name="hero-x-mark" class="size-4" />
-      </.button>
+    <div class="contents">
+      <.modal_frame on_close={JS.patch(Path.calendar(@origin_path))}>
+        <:header>
+          <p class="flex items-center gap-2 text-xs font-medium text-base-content/60">
+            <span class={["size-2 rounded-full", Colour.dot_colour(@type_colour)]}></span>
+            {@selected_event.event_type.display_name}
+          </p>
+          <h3 class="text-xl font-semibold leading-tight tracking-tight">
+            {@selected_event.occasion}
+          </h3>
+          <p class="flex items-center gap-1.5 text-sm text-base-content/70">
+            <.icon name="hero-clock" class="size-4 shrink-0" />
+            {Timezone.datetime_range(@selected_event)}
+          </p>
+          <div :if={User.privileged?(@current_scope)} class="flex flex-wrap gap-2 pt-2">
+            <span class={["badge badge-sm gap-1.5", Colour.neutral_colour()]}>
+              <span class={["size-1.5 rounded-full", Colour.dot_colour(elem(@status, 1))]}></span>
+              {elem(@status, 0)}
+            </span>
+            <span class={["badge badge-sm gap-1.5", Colour.neutral_colour()]}>
+              <.icon
+                name={if @selected_event.is_public, do: "hero-eye", else: "hero-eye-slash"}
+                class="size-3"
+              />
+              {if @selected_event.is_public, do: "Public", else: "Private"}
+            </span>
+          </div>
+        </:header>
 
-      <h3 class="font-bold text-lg">{@selected_event.occasion}</h3>
-
-      <div class="space-y-4 mt-4">
-        <%= if @selected_event.is_verified && !@selected_event.is_deposit_paid do %>
-          <div class={["mt-4 alert", Colour.alert_colour(:yellow)]}>
+        <.modal_body class="space-y-4">
+          <div
+            :if={@selected_event.is_verified && !@selected_event.is_deposit_paid}
+            class={["alert", Colour.alert_colour(:yellow)]}
+          >
             <.icon name="hero-currency-dollar" class="size-5" />
             <span>
               Awaiting payment from organizer.<%= if @selected_event.registrant_email do %>
@@ -37,118 +65,69 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
               <% end %>
             </span>
           </div>
-        <% end %>
 
-        <div class="flex items-start gap-2">
-          <.icon name="hero-user" class="mt-1 size-4 shrink-0" />
-          <div>
-            <p class="text-sm font-medium">Organizer</p>
-            <p class="text-sm text-base-content/70">
+          <.detail_list>
+            <.detail_item icon="hero-user" label="Organizer">
               <%= if @selected_event.registrant_full_name && (User.privileged?(@current_scope) or @selected_event.is_public) do %>
                 {@selected_event.registrant_full_name}
               <% else %>
-                <span class="flex items-center gap-1">
-                  <.icon name="hero-check-badge" class="size-4 bg-info" /> Gurdwara Singh Sabha
+                <span class="inline-flex items-center gap-1">
+                  <.icon name="hero-check-badge" class="size-4" /> Gurdwara Singh Sabha
                 </span>
               <% end %>
-            </p>
-          </div>
-        </div>
+            </.detail_item>
 
-        <div class="flex items-start gap-2">
-          <.icon name="hero-tag" class="mt-1 size-4 shrink-0" />
-          <div>
-            <p class="text-sm font-medium">Event Type</p>
-            <p class="text-sm text-base-content/70">
-              {@selected_event.event_type.display_name}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-2">
-          <.icon name="hero-clock" class="mt-1 size-4 shrink-0" />
-          <div>
-            <p class="text-sm font-medium">Time</p>
-            <p class="text-sm text-base-content/70">
-              {Timezone.datetime_range(@selected_event)}
-            </p>
-          </div>
-        </div>
-
-        <%= if @selected_event.note do %>
-          <div class="flex items-start gap-2">
-            <.icon name="hero-document-text" class="mt-1 size-4 shrink-0" />
-            <div>
-              <p class="text-sm font-medium">Note</p>
-              <p class="text-sm text-base-content/70">
-                {@selected_event.note}
-              </p>
-            </div>
-          </div>
-        <% end %>
-
-        <%= if User.privileged?(@current_scope) do %>
-          <div class="flex items-start gap-2">
-            <.icon name="hero-flag" class="mt-1 size-4 shrink-0" />
-            <div>
-              <p class="text-sm font-medium">Status</p>
-              <p class="text-sm text-base-content/70">
-                <%= cond do %>
-                  <% !@selected_event.is_verified -> %>
-                    Pending approval
-                  <% !@selected_event.is_deposit_paid -> %>
-                    Awaiting payment
-                  <% true -> %>
-                    Confirmed
-                <% end %>
-                · {if @selected_event.is_public, do: "Public", else: "Private"}
-              </p>
-            </div>
-          </div>
-
-          <div
-            :if={@selected_event.registrant_email || @selected_event.registrant_phone_number}
-            class="flex items-start gap-2"
-          >
-            <.icon name="hero-envelope" class="mt-1 size-4 shrink-0" />
-            <div>
-              <p class="text-sm font-medium">Contact</p>
-              <p class="text-sm text-base-content/70">
-                {Enum.join(
-                  Enum.reject(
-                    [@selected_event.registrant_email, @selected_event.registrant_phone_number],
-                    &is_nil/1
-                  ),
-                  " · "
-                )}
-              </p>
-            </div>
-          </div>
-
-          <div class="modal-action">
-            <.link patch={Path.calendar(@origin_path, action: {:edit, @selected_event.id})}>
-              <.button
-                type="button"
-                class="btn"
-              >
-                Edit
-              </.button>
-            </.link>
-            <.button
-              type="button"
-              class="btn btn-error"
-              data-confirm={"Delete \"#{@selected_event.occasion}\"? This can't be undone."}
-              phx-click="delete_event"
-              phx-value-event-id={@selected_event.id}
+            <.detail_item
+              :if={
+                User.privileged?(@current_scope) &&
+                  (@selected_event.registrant_email || @selected_event.registrant_phone_number)
+              }
+              icon="hero-envelope"
+              label="Contact"
             >
-              Delete
+              {Enum.join(
+                Enum.reject(
+                  [@selected_event.registrant_email, @selected_event.registrant_phone_number],
+                  &(&1 in [nil, ""])
+                ),
+                " · "
+              )}
+            </.detail_item>
+
+            <.detail_item
+              :if={@selected_event.note not in [nil, ""]}
+              icon="hero-document-text"
+              label="Note"
+            >
+              <span class="whitespace-pre-line">{@selected_event.note}</span>
+            </.detail_item>
+          </.detail_list>
+        </.modal_body>
+
+        <.modal_footer :if={User.privileged?(@current_scope)}>
+          <.button
+            type="button"
+            class="btn btn-ghost text-error"
+            data-confirm={"Delete \"#{@selected_event.occasion}\"? This can't be undone."}
+            phx-click="delete_event"
+            phx-value-event-id={@selected_event.id}
+          >
+            <.icon name="hero-trash" class="size-4" /> Delete
+          </.button>
+          <.link patch={Path.calendar(@origin_path, action: {:edit, @selected_event.id})}>
+            <.button type="button" class="btn btn-primary">
+              <.icon name="hero-pencil-square" class="size-4" /> Edit
             </.button>
-          </div>
-        <% end %>
-      </div>
+          </.link>
+        </.modal_footer>
+      </.modal_frame>
     </div>
     """
   end
+
+  defp status(%{is_verified: false}), do: {"Pending approval", :red}
+  defp status(%{is_deposit_paid: false}), do: {"Awaiting payment", :yellow}
+  defp status(_event), do: {"Confirmed", :green}
 
   @impl true
   def update(assigns, socket) do

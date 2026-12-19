@@ -36,6 +36,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
     assigns =
       assigns
       |> assign(:week_days, week_days)
+      |> assign(:today, DateTime.to_date(assigns.current_time))
       |> assign(:single_day_events, single_day_events)
       |> assign(:multi_day_events, multi_day_events)
       |> assign(:hours, hours)
@@ -63,9 +64,19 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
           <div class="w-18 flex-shrink-0"></div>
           <div class="grid flex-1 grid-cols-7 border-l border-base-300">
             <%= for day <- @week_days do %>
-              <div class="py-2 text-center text-xs font-medium text-base-content/50 border-r border-base-300 last:border-r-0">
+              <% today? = day == @today %>
+              <div class={[
+                "flex items-center justify-center gap-1.5 border-r border-base-300 py-1.5 text-xs font-medium last:border-r-0",
+                if(today?, do: "text-base-content", else: "text-base-content/50")
+              ]}>
                 {Calendar.strftime(day, "%a")}
-                <span class="ml-1 font-semibold text-base-content">
+                <span class={[
+                  "flex size-6 items-center justify-center rounded-full font-semibold",
+                  if(today?,
+                    do: "bg-primary text-primary-content",
+                    else: "text-base-content"
+                  )
+                ]}>
                   {day.day}
                 </span>
               </div>
@@ -101,6 +112,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
               <%= for day <- @week_days do %>
                 <.day_column
                   day={day}
+                  today?={day == @today}
                   hours={@hours}
                   events={@single_day_events}
                   working_hours={@working_hours}
@@ -123,6 +135,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
   attr :events, :list, required: true
   attr :working_hours, :map, required: true
   attr :current_scope, :map, default: nil
+  attr :today?, :boolean, default: false
   attr :origin_path, :map, required: true
 
   defp day_column(assigns) do
@@ -143,6 +156,8 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
 
     ~H"""
     <div class="relative border-r border-base-300 last:border-r-0">
+      <div :if={@today?} class="pointer-events-none absolute inset-0 z-0 bg-base-content/[0.035]">
+      </div>
       <%= for {hour, index} <- Enum.with_index(@hours) do %>
         <% disabled = Event.disabled_portion(@day, hour, @working_hours) %>
         <div class={[
@@ -283,16 +298,19 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
     <% colour = EventType.event_type_to_colour(@event.event_type.display_name) %>
 
     <.link patch={Path.calendar(@origin_path, action: {:show, @event.id})}>
-      <div class={[
-        "h-6.5 text-xs font-medium flex items-center border -mx-px cursor-pointer",
-        Colour.event_colour(),
-        User.privileged?(@current_scope) && @starts &&
-          EventType.event_status_colour(@event.is_verified, @event.is_deposit_paid),
-        @starts && "rounded-l-md ml-1",
-        @ends && "rounded-r-md mr-1",
-        !@starts && "rounded-l-none border-l-0",
-        !@ends && "rounded-r-none border-r-0"
-      ]}>
+      <div
+        data-event-segment={@event.id}
+        class={[
+          "h-6.5 text-xs font-medium flex items-center border -mx-px cursor-pointer",
+          Colour.event_colour(),
+          User.privileged?(@current_scope) && @starts &&
+            EventType.event_status_colour(@event.is_verified, @event.is_deposit_paid),
+          @starts && "rounded-l-md ml-1",
+          @ends && "rounded-r-md mr-1",
+          !@starts && "rounded-l-none border-l-0",
+          !@ends && "rounded-r-none border-r-0"
+        ]}
+      >
         <%= if @starts do %>
           <div class="flex w-full items-center justify-between gap-1.5 px-2 overflow-hidden whitespace-nowrap">
             <span class="flex min-w-0 items-center gap-1.5">

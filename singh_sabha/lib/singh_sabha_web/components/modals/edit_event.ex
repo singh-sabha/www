@@ -10,57 +10,56 @@ defmodule SinghSabhaWeb.Components.Modals.EditEvent do
 
   def render(assigns) do
     ~H"""
-    <div class="modal-box max-w-xl">
-      <.button
-        type="button"
-        class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-        phx-click={JS.patch(@origin_path)}
+    <div class="contents">
+      <.modal_frame
+        title="Edit Event"
+        subtitle="Change the event's details, then save."
+        on_close={JS.patch(@origin_path)}
       >
-        <.icon name="hero-x-mark" class="size-4" />
-      </.button>
+        <.form
+          for={@form}
+          phx-target={@myself}
+          phx-change="validate_event"
+          phx-submit="update_event"
+        >
+          <.modal_body>
+            <.input
+              field={@form[:occasion]}
+              type="text"
+              placeholder="Add the occasion"
+              label="Occasion"
+              required
+            />
 
-      <h3 class="font-bold text-lg">Edit Event</h3>
-      <p class="text-base-content/70 text-sm">
-        Make changes to the event parameters. Click save when you're done.
-      </p>
+            <.event_time_fields form={@form} />
 
-      <.form
-        for={@form}
-        phx-target={@myself}
-        phx-change="validate_event"
-        phx-submit="update_event"
-        class="space-y-4 mt-4"
-      >
-        <.input
-          field={@form[:occasion]}
-          type="text"
-          placeholder="Add the occasion"
-          label="Occasion"
-          required
-        />
+            <.input
+              field={@form[:type]}
+              type="select"
+              label="Type"
+              options={Enum.map(@event_types, &{&1.display_name, &1.id})}
+              required
+            />
+            <.input
+              field={@form[:note]}
+              type="textarea"
+              label="Notes"
+              placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
+              rows="4"
+            />
+            <.input field={@form[:is_public]} type="checkbox" label="Public event" class="checkbox" />
+          </.modal_body>
 
-        <.event_time_fields form={@form} />
-
-        <.input
-          field={@form[:type]}
-          type="select"
-          label="Type"
-          options={Enum.map(@event_types, &{&1.display_name, &1.id})}
-          required
-        />
-        <.input
-          field={@form[:note]}
-          type="textarea"
-          label="Notes"
-          placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
-          rows="4"
-        />
-        <.input field={@form[:is_public]} type="checkbox" label="Public event" class="checkbox" />
-
-        <div class="modal-action">
-          <.button type="submit" phx-disable-with="Saving..." class="btn btn-primary">Save</.button>
-        </div>
-      </.form>
+          <.modal_footer>
+            <.button type="button" class="btn btn-ghost" phx-click={JS.patch(@origin_path)}>
+              Cancel
+            </.button>
+            <.button type="submit" phx-disable-with="Saving..." class="btn btn-primary">
+              Save changes
+            </.button>
+          </.modal_footer>
+        </.form>
+      </.modal_frame>
     </div>
     """
   end
