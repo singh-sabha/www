@@ -20,5 +20,7 @@ defmodule SinghSabhaWeb.Helpers.Colour do
 
   # "Dot" event style: neutral surface one step off the page colour in both
   # themes so events stand out, with the event type conveyed by a dot.
-  def event_colour, do: "border-base-300 bg-base-200 text-base-content"
+  def event_colour,
+    do:
+      "border-base-300 bg-base-200 text-base-content transition-colors hover:border-base-content/25 hover:bg-base-300/60"
 end

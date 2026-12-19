@@ -46,50 +46,6 @@ Hooks.ScrollToHour = {
   },
 };
 
-Hooks.AutoCarousel = {
-  mounted() {
-    this.index = 0;
-    this.container = this.el;
-    this.items = this.el.querySelectorAll(".carousel-item");
-    this.total = this.items.length;
-
-    if (this.total <= 1) return;
-
-    this.start();
-
-    this.el.addEventListener("mouseenter", () => clearInterval(this.timer));
-    this.el.addEventListener("mouseleave", () => this.start());
-  },
-
-  start() {
-    clearInterval(this.timer);
-
-    this.timer = setInterval(() => {
-      this.index = (this.index + 1) % this.total;
-
-      const width = this.container.clientWidth;
-
-      this.container.scrollTo({
-        left: width * this.index,
-        behavior: "smooth",
-      });
-    }, 4000);
-  },
-
-  destroyed() {
-    clearInterval(this.timer);
-  },
-
-  updated() {
-    clearInterval(this.timer);
-    this.index = 0;
-    this.items = this.el.querySelectorAll(".carousel-item");
-    this.total = this.items.length;
-
-    if (this.total > 1) this.start();
-  },
-};
-
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
@@ -97,9 +53,29 @@ const liveSocket = new LiveSocket("/live", Socket, {
 });
 
 // Show progress bar on live navigation and form submits
-topbar.config({ barColors: { 0: "#29d" }, shadowColor: "rgba(0, 0, 0, .3)" });
-window.addEventListener("phx:page-loading-start", (_info) => topbar.show(300));
-window.addEventListener("phx:page-loading-stop", (_info) => topbar.hide());
+// Multi-day events are drawn one segment per day; hovering any segment
+// highlights the whole event across days and week rows.
+const toggleSegments = (e, on) => {
+  const seg = e.target.closest?.("[data-event-segment]");
+  if (!seg || (e.relatedTarget && seg.contains(e.relatedTarget))) return;
+  document
+    .querySelectorAll(`[data-event-segment="${seg.dataset.eventSegment}"]`)
+    .forEach((el) => el.classList.toggle("segment-hover", on));
+};
+document.addEventListener("mouseover", (e) => toggleSegments(e, true));
+document.addEventListener("mouseout", (e) => toggleSegments(e, false));
+
+// Neutral bar that reads on both themes, matching the monochrome UI
+topbar.config({ barColors: { 0: "#737373" }, shadowColor: "rgba(0, 0, 0, 0)", barThickness: 2 });
+window.addEventListener("phx:page-loading-start", (info) => {
+  topbar.show(300);
+  // Patches (calendar month/view changes) dim the content instead of blanking it
+  if (info.detail?.kind === "patch") document.documentElement.classList.add("phx-patching");
+});
+window.addEventListener("phx:page-loading-stop", (_info) => {
+  topbar.hide();
+  document.documentElement.classList.remove("phx-patching");
+});
 
 // connect if there are any LiveViews on the page
 liveSocket.connect();

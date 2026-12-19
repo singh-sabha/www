@@ -16,13 +16,13 @@ defmodule SinghSabhaWeb.HomeLive.Index do
     ~H"""
     <Hero.section />
 
-    <.section_wrapper>
+    <.section_wrapper tinted>
       <Services.section event_types={@event_types} current_scope={@current_scope} />
     </.section_wrapper>
     <.section_wrapper>
       <UpcomingEvents.section upcoming={@upcoming} current_time={@current_time} />
     </.section_wrapper>
-    <.section_wrapper>
+    <.section_wrapper tinted>
       <LiveStream.section live_stream={@live_stream} />
     </.section_wrapper>
     <.section_wrapper>
@@ -53,11 +53,12 @@ defmodule SinghSabhaWeb.HomeLive.Index do
   end
 
   slot :inner_block, required: true
+  attr :tinted, :boolean, default: false
 
   defp section_wrapper(assigns) do
     ~H"""
-    <div class="border-t border-base-300">
-      <div class="container mx-auto px-4 py-8">
+    <div class={["border-t border-base-300", @tinted && "bg-base-200"]}>
+      <div class="container mx-auto px-4 py-12">
         {render_slot(@inner_block)}
       </div>
     </div>

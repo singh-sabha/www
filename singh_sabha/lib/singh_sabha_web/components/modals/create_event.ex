@@ -6,6 +6,7 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
   alias SinghSabha.Events
 
   attr :origin_path, :string, required: true
+  attr :import_path, :string, required: true
   attr :id, :string, required: true
   attr :event_types, :list, required: true
   attr :start_datetime, :string, default: nil
@@ -13,70 +14,72 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
 
   def render(assigns) do
     ~H"""
-    <div class="modal-box max-w-4xl">
-      <.button
-        type="button"
-        class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-        phx-click={JS.patch(@origin_path)}
-      >
-        <.icon name="hero-x-mark" class="size-4" />
-      </.button>
+    <div class="contents">
+      <.modal_frame on_close={JS.patch(@origin_path)}>
+        <:header>
+          <h3 class="text-xl font-semibold leading-tight tracking-tight">Create Event</h3>
+          <p class="text-sm text-base-content/70">
+            Add an event straight to the calendar. It's published as soon as you create it.
+          </p>
+          <.link
+            patch={@import_path}
+            class="inline-flex items-center gap-1.5 pt-1 text-sm font-medium hover:underline"
+          >
+            <.icon name="hero-sparkles" class="size-4" /> Import from a poster instead
+          </.link>
+        </:header>
+        <.form
+          for={@form}
+          phx-change="validate_event"
+          phx-submit="create_event"
+          phx-target={@myself}
+        >
+          <.modal_body>
+            <div class="grid grid-cols-1 w-full">
+              <.input
+                field={@form[:occasion]}
+                type="text"
+                placeholder="Add the occasion"
+                label="Occasion"
+                required
+              />
 
-      <h3 class="font-bold text-lg">
-        Create Event
-      </h3>
-      <p class="text-base-content/70 text-sm">
-        Add an event straight to the calendar. It is published as soon as you create it.
-      </p>
-      <.form
-        for={@form}
-        phx-change="validate_event"
-        phx-submit="create_event"
-        phx-target={@myself}
-        class="mt-4"
-      >
-        <div class="flex flex-col justify-between space-y-4">
-          <div class="grid grid-cols-1 w-full">
-            <.input
-              field={@form[:occasion]}
-              type="text"
-              placeholder="Add the occasion"
-              label="Occasion"
-              required
-            />
+              <.event_time_fields form={@form} />
 
-            <.event_time_fields form={@form} />
+              <.input
+                field={@form[:type]}
+                type="select"
+                label="Type"
+                options={Enum.map(@event_types, &{&1.display_name, &1.id})}
+                prompt="Select an event type"
+                required
+              />
 
-            <.input
-              field={@form[:type]}
-              type="select"
-              label="Type"
-              options={Enum.map(@event_types, &{&1.display_name, &1.id})}
-              prompt="Select an event type"
-              required
-            />
+              <.input
+                field={@form[:note]}
+                type="textarea"
+                label="Notes"
+                placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
+                rows="4"
+              />
 
-            <.input
-              field={@form[:note]}
-              type="textarea"
-              label="Notes"
-              placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
-              rows="4"
-            />
+              <.input
+                field={@form[:is_public]}
+                type="checkbox"
+                label="Public event"
+                class="checkbox"
+              />
+            </div>
+          </.modal_body>
 
-            <.input
-              field={@form[:is_public]}
-              type="checkbox"
-              label="Public event"
-              class="checkbox"
-            />
-          </div>
-        </div>
-
-        <div class="modal-action">
-          <.button phx-disable-with="Creating..." class="btn btn-primary">Create</.button>
-        </div>
-      </.form>
+          <.modal_footer>
+            <.button type="button" class="btn btn-ghost" phx-click={JS.patch(@origin_path)}>
+              Cancel
+            </.button>
+            <.button phx-disable-with="Creating..." class="btn btn-primary">Create event</.button>
+          </.modal_footer>
+        </.form>
+      </.modal_frame>
     </div>
     """
   end

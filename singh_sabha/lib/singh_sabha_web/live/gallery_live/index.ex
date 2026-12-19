@@ -21,10 +21,10 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
   def render(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h1 class="text-2xl font-bold">Gallery</h1>
+      <h1 class="text-3xl font-semibold tracking-tight">Gallery</h1>
       <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4">
         <div class="flex items-center gap-2">
-          <h2 class="font-semibold">Construction and Growth</h2>
+          <h2 class="text-lg font-semibold">Construction and Growth</h2>
           <span class={["badge badge-sm lg:badge-md text-xs lg:text-md", Colour.neutral_colour()]}>
             {length(@images)} photos
           </span>
@@ -34,17 +34,17 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
           to the spaces where our sangat gathers today.
         </p>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+      <div class="columns-2 gap-2 sm:columns-3 lg:columns-4">
         <.link
           :for={image <- @images}
           patch={~p"/gallery/#{image.id}"}
-          class="overflow-hidden rounded-md border border-base-300 cursor-pointer block"
+          class="group mb-2 block break-inside-avoid overflow-hidden rounded-md border border-base-300"
         >
           <img
             src={image.src}
             alt={image.alt}
             loading="lazy"
-            class="w-full h-40 object-cover"
+            class="block h-auto w-full transition-transform duration-300 group-hover:scale-[1.03]"
             onerror="this.closest('a').style.display='none'"
           />
         </.link>

@@ -19,7 +19,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Donations do
       />
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4">
+        <div class="flex flex-col gap-3 rounded-md border border-base-300 p-5">
           <div class="flex items-center gap-2">
             <.icon name="hero-envelope" class="size-4" />
             <h4 class="font-semibold">e-Transfer</h4>
@@ -44,7 +44,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Donations do
           </div>
         </div>
 
-        <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4">
+        <div class="flex flex-col gap-3 rounded-md border border-base-300 p-5">
           <div class="flex items-center gap-2">
             <.icon name="hero-credit-card" class="size-4" />
             <h4 class="font-semibold">Credit Card</h4>
@@ -52,7 +52,12 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Donations do
           <p class="text-sm text-base-content/70">
             Donate securely online using your credit card via Stripe.
           </p>
-          <a href={@stripe_url} target="_blank" class="btn btn-sm mt-auto gap-2">
+          <a
+            href={@stripe_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm mt-auto gap-2"
+          >
             Donate with Stripe
           </a>
         </div>

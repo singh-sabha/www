@@ -10,7 +10,7 @@ defmodule SinghSabhaWeb.UserLive.Settings do
     ~H"""
     <div class="mx-auto max-w-lg space-y-6">
       <div class="space-y-1">
-        <h1 class="text-2xl font-bold">Account Settings</h1>
+        <h1 class="text-3xl font-semibold tracking-tight">Account Settings</h1>
         <p class="text-sm text-base-content/60">
           Manage your account email address and password settings.
         </p>

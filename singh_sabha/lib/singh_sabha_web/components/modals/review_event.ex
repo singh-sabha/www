@@ -3,6 +3,7 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
 
   alias SinghSabha.Events
   alias SinghSabha.Events.Event
+  alias SinghSabhaWeb.Helpers.{Colour, EventType}
 
   attr :id, :string, required: true
   attr :selected_event, :map, default: nil
@@ -10,121 +11,94 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
 
   def render(assigns) do
     ~H"""
-    <div class="modal-box max-w-xl">
-      <.button
-        type="button"
-        class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-        phx-click={JS.patch(~p"/users/notifications")}
-      >
-        <.icon name="hero-x-mark" class="size-4" />
-      </.button>
+    <div class="contents">
+      <.modal_frame on_close={JS.patch(~p"/users/notifications")}>
+        <:header>
+          <p class="flex items-center gap-2 text-xs font-medium text-base-content/60">
+            <span class={[
+              "size-2 rounded-full",
+              Colour.dot_colour(
+                EventType.event_type_to_colour(@selected_event.event_type.display_name)
+              )
+            ]}>
+            </span>
+            {@selected_event.event_type.display_name}
+          </p>
+          <h3 class="text-xl font-semibold leading-tight tracking-tight">
+            {@selected_event.occasion}
+          </h3>
+          <p class="flex items-center gap-1.5 text-sm text-base-content/70">
+            <.icon name="hero-calendar" class="size-4 shrink-0" />
+            Requested for {Calendar.strftime(@selected_event.requested, "%A, %B %-d, %Y")}
+          </p>
+        </:header>
 
-      <h3 class="font-bold text-lg">{@selected_event.occasion}</h3>
+        <.form
+          for={@form}
+          phx-change="validate"
+          phx-submit="approve_event"
+          phx-target={@myself}
+        >
+          <.modal_body class="space-y-6">
+            <.detail_list>
+              <.detail_item icon="hero-user" label="Organizer">
+                {@selected_event.registrant_full_name}
+              </.detail_item>
+              <.detail_item icon="hero-envelope" label="Contact">
+                {Enum.join(
+                  Enum.reject(
+                    [@selected_event.registrant_email, @selected_event.registrant_phone_number],
+                    &(&1 in [nil, ""])
+                  ),
+                  " · "
+                )}
+              </.detail_item>
+              <.detail_item icon="hero-eye" label="Visibility">
+                {if @selected_event.is_public, do: "Public", else: "Private"}
+              </.detail_item>
+              <.detail_item
+                :if={@selected_event.note not in [nil, ""]}
+                icon="hero-document-text"
+                label="Note"
+              >
+                <span class="whitespace-pre-line">{@selected_event.note}</span>
+              </.detail_item>
+            </.detail_list>
 
-      <div class="space-y-2 mt-4">
-        <div class="flex items-start gap-2">
-          <.icon name="hero-user" class="mt-1 size-4 shrink-0" />
-          <div>
-            <p class="text-sm font-medium">Organizer</p>
-            <p class="text-sm text-base-content/70">{@selected_event.registrant_full_name}</p>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-2">
-          <.icon name="hero-tag" class="mt-1 size-4 shrink-0" />
-          <div>
-            <p class="text-sm font-medium">Event Type</p>
-            <p class="text-sm text-base-content/70">{@selected_event.event_type.display_name}</p>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-2">
-          <.icon name="hero-calendar" class="mt-1 size-4 shrink-0" />
-          <div>
-            <p class="text-sm font-medium">Date</p>
-            <p class="text-base-content/70 text-sm mt-1">
-              {Calendar.strftime(@selected_event.requested, "%B %-d, %Y")}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-2">
-          <.icon name="hero-envelope" class="mt-1 size-4 shrink-0" />
-          <div>
-            <p class="text-sm font-medium">Contact</p>
-            <p class="text-sm text-base-content/70">
-              {Enum.join(
-                Enum.reject(
-                  [@selected_event.registrant_email, @selected_event.registrant_phone_number],
-                  &(is_nil(&1) or &1 == "")
-                ),
-                " · "
-              )}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-2">
-          <.icon name="hero-eye" class="mt-1 size-4 shrink-0" />
-          <div>
-            <p class="text-sm font-medium">Visibility</p>
-            <p class="text-sm text-base-content/70">
-              {if @selected_event.is_public, do: "Public", else: "Private"}
-            </p>
-          </div>
-        </div>
-
-        <%= if @selected_event.note do %>
-          <div class="flex items-start gap-2">
-            <.icon name="hero-document-text" class="mt-1 size-4 shrink-0" />
             <div>
-              <p class="text-sm font-medium">Note</p>
-              <p class="text-sm text-base-content/70">{@selected_event.note}</p>
+              <p class="mb-1 text-sm font-semibold">Confirm the time</p>
+              <.event_time_fields form={@form} />
             </div>
-          </div>
-        <% end %>
-      </div>
+          </.modal_body>
 
-      <div class="border-t border-base-300 my-4" />
-
-      <.form
-        for={@form}
-        phx-change="validate"
-        phx-submit="approve_event"
-        phx-target={@myself}
-      >
-        <.event_time_fields form={@form} />
-
-        <div class="modal-action">
-          <.button
-            phx-disable-with="Approving..."
-            type="submit"
-            class={[
-              "btn btn-success",
-              if(@can_approve?, do: "btn", else: "btn-disabled")
-            ]}
-            disabled={!@can_approve?}
-          >
-            Approve
-          </.button>
-          <.button
-            phx-disable-with="Denying..."
-            type="button"
-            class="btn btn-error"
-            data-confirm="Deny this request? The event will be removed and the organizer will be notified."
-            phx-click="deny_event"
-            phx-value-event-id={@selected_event.id}
-            phx-target={@myself}
-          >
-            Deny
-          </.button>
-        </div>
-        <p :if={!@can_approve?} class="mt-2 text-right text-xs text-base-content/60">
-          {if @form[:end].errors == [],
-            do: "Set a start and end time to approve.",
-            else: "Fix the times above to approve."}
-        </p>
-      </.form>
+          <.modal_footer>
+            <p :if={!@can_approve?} class="mr-auto text-xs text-base-content/60">
+              {if @form[:end].errors == [],
+                do: "Set a start and end time to approve.",
+                else: "Fix the times above to approve."}
+            </p>
+            <.button
+              phx-disable-with="Denying..."
+              type="button"
+              class="btn btn-ghost text-error"
+              data-confirm="Deny this request? The event will be removed and the organizer will be notified."
+              phx-click="deny_event"
+              phx-value-event-id={@selected_event.id}
+              phx-target={@myself}
+            >
+              Deny
+            </.button>
+            <.button
+              phx-disable-with="Approving..."
+              type="submit"
+              class="btn btn-primary"
+              disabled={!@can_approve?}
+            >
+              Approve
+            </.button>
+          </.modal_footer>
+        </.form>
+      </.modal_frame>
     </div>
     """
   end

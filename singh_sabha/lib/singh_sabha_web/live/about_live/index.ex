@@ -5,7 +5,7 @@ defmodule SinghSabhaWeb.AboutLive.Index do
   def render(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h1 class="text-2xl font-bold">About</h1>
+      <h1 class="text-3xl font-semibold tracking-tight">About</h1>
 
       <.section_card title="Gurdwara Singh Sabha Victoria">
         <p class="text-sm text-base-content/70">
@@ -131,7 +131,7 @@ defmodule SinghSabhaWeb.AboutLive.Index do
   defp section_card(assigns) do
     ~H"""
     <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4">
-      <h2 class="font-semibold">{@title}</h2>
+      <h2 class="text-lg font-semibold">{@title}</h2>
       <div class="flex flex-col gap-3">
         {render_slot(@inner_block)}
       </div>

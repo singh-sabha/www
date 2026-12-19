@@ -10,8 +10,8 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-2xl space-y-6">
-      <h1 class="text-2xl font-bold">Notifications</h1>
+    <div class="mx-auto max-w-4xl space-y-6">
+      <h1 class="text-3xl font-semibold tracking-tight">Notifications</h1>
 
       <%= if length(@pending_events) == 0 do %>
         <div class="flex flex-col items-center justify-center gap-2 rounded-box pt-8">
@@ -19,7 +19,55 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
           <p class="text-sm text-base-content/60">No pending notifications</p>
         </div>
       <% else %>
-        <div class="space-y-2">
+        <div class="hidden overflow-hidden rounded-md border border-base-300 md:block">
+          <table id="pending-requests-table" class="table">
+            <thead>
+              <tr class="text-xs text-base-content/60">
+                <th>Event</th>
+                <th>Type</th>
+                <th>Requested for</th>
+                <th>Requester</th>
+                <th>Submitted</th>
+                <th class="w-8"><span class="sr-only">Open</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                :for={event <- @pending_events}
+                id={"pending-#{event.id}"}
+                class="cursor-pointer transition-colors hover:bg-base-200"
+                phx-click={JS.patch(~p"/users/notifications/#{event.id}")}
+              >
+                <td class="max-w-56">
+                  <.link
+                    patch={~p"/users/notifications/#{event.id}"}
+                    class="flex min-w-0 items-center gap-2 font-medium"
+                  >
+                    <span class={[
+                      "size-2 shrink-0 rounded-full",
+                      Colour.dot_colour(EventType.event_type_to_colour(event.event_type.display_name))
+                    ]}>
+                    </span>
+                    <span class="truncate">{event.occasion}</span>
+                  </.link>
+                </td>
+                <td class="text-base-content/70">{event.event_type.display_name}</td>
+                <td class="whitespace-nowrap tabular-nums">
+                  {Calendar.strftime(event.requested, "%a, %b %-d, %Y")}
+                </td>
+                <td class="text-base-content/70">{event.registrant_full_name || "—"}</td>
+                <td class="whitespace-nowrap text-base-content/60 tabular-nums">
+                  {Calendar.strftime(event.inserted_at, "%b %-d")}
+                </td>
+                <td>
+                  <.icon name="hero-chevron-right" class="size-4 text-base-content/40" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-2 md:hidden">
           <%= for event <- @pending_events do %>
             <% colour = EventType.event_type_to_colour(event.event_type.display_name) %>
             <.link patch={~p"/users/notifications/#{event.id}"} class="block">
