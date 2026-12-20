@@ -41,7 +41,7 @@ defmodule SinghSabhaWeb.Components.Footer do
         </a>
         <a class="flex items-center gap-1.5">
           <.icon name="hero-clock" class="size-4 shrink-0" />
-          <p>4:30AM - 8:00PM</p>
+          <p>Open daily, 4:30 AM – 8:00 PM</p>
         </a>
       </nav>
     </footer>
