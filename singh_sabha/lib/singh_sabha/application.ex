@@ -18,6 +18,8 @@ defmodule SinghSabha.Application do
       {Phoenix.PubSub, name: SinghSabha.PubSub},
       SinghSabhaWeb.Presence,
       SinghSabha.LiveStreamPoller,
+      # One-off: moves the bundled construction photos into the gallery.
+      SinghSabha.Gallery.Seed,
       # Start a worker by calling: SinghSabha.Worker.start_link(arg)
       # {SinghSabha.Worker, arg},
       # Start to serve requests, typically the last entry

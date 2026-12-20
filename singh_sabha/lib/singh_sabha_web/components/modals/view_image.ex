@@ -25,13 +25,16 @@ defmodule SinghSabhaWeb.Components.Modals.ViewImage do
       id="lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={"#{@album}, photo #{@image.id} of #{@total}"}
+      aria-label={"#{@album}, photo #{@image.position} of #{@total}"}
       class="fixed inset-0 z-[100] flex flex-col bg-neutral-950 text-white"
     >
       <div class="flex items-center gap-3 px-4 py-3 sm:px-6">
         <div class="min-w-0 flex-1">
           <p class="truncate text-sm font-medium">{@album}</p>
-          <p class="text-xs text-white/60 tabular-nums">{@image.id} / {@total}</p>
+          <p class="truncate text-xs text-white/60">
+            <span class="tabular-nums">{@image.position} / {@total}</span>
+            <span :if={@image.caption}>{" · " <> @image.caption}</span>
+          </p>
         </div>
         <a
           href={@image.src}
@@ -125,7 +128,7 @@ defmodule SinghSabhaWeb.Components.Modals.ViewImage do
           patch={~p"/gallery/#{thumb.id}"}
           data-active={to_string(thumb.id == @image.id)}
           aria-current={thumb.id == @image.id && "true"}
-          aria-label={"Photo #{thumb.id}"}
+          aria-label={"Photo #{thumb.position}"}
           class={[
             "block h-12 w-16 shrink-0 overflow-hidden rounded-sm transition sm:h-14 sm:w-20",
             if(thumb.id == @image.id,
@@ -134,7 +137,7 @@ defmodule SinghSabhaWeb.Components.Modals.ViewImage do
             )
           ]}
         >
-          <img src={thumb.src} alt="" loading="lazy" class="size-full object-cover" />
+          <img src={thumb.thumb} alt="" loading="lazy" class="size-full object-cover" />
         </.link>
       </div>
     </div>

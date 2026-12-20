@@ -23,6 +23,11 @@ defmodule SinghSabhaWeb.Router do
     plug :fetch_current_scope_for_user
   end
 
+  # Gallery photos, streamed from object storage. No session needed.
+  scope "/media", SinghSabhaWeb do
+    get "/*path", MediaController, :show
+  end
+
   # Declared before the LiveView routes so "/calendar/feed.ics" isn't read as an event id.
   scope "/", SinghSabhaWeb do
     pipe_through :calendar_file

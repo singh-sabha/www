@@ -82,11 +82,7 @@ defmodule SinghSabha.Workers.Poster do
       time is given for an event, use "00:00".
     """
 
-    image_binary =
-      "singh-sabha-posters"
-      |> ExAws.S3.get_object(key)
-      |> ExAws.request!()
-      |> Map.fetch!(:body)
+    {:ok, image_binary, _content_type} = SinghSabha.Storage.get(key)
 
     mime_type = MIME.from_path(filename)
 

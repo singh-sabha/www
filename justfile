@@ -49,7 +49,7 @@ create-buckets:
     #!/usr/bin/env bash
     set -euo pipefail
     mc alias set singhsabha_bucket http://localhost:8333 dev-access-key dev-secret-key 2>/dev/null || true
-    mc mb -p singhsabha_bucket/singh-sabha-posters 2>/dev/null || echo "bucket already exists"
+    mc mb -p singhsabha_bucket/singh-sabha-media 2>/dev/null || echo "bucket already exists"
 
 seed-db:
     #!/usr/bin/env bash
