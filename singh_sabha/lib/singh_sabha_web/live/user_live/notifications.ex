@@ -28,7 +28,7 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
 
       <nav
         id="notification-tabs"
-        class="flex gap-1 overflow-x-auto border-b border-base-300"
+        class="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-base-300)]"
         aria-label="Notification lists"
       >
         <.link
@@ -36,7 +36,7 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
           patch={tab_path(key)}
           aria-current={@tab == key && "page"}
           class={[
-            "-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition-colors",
+            "flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition-colors",
             if(@tab == key,
               do: "border-base-content font-medium text-base-content",
               else: "border-transparent text-base-content/60 hover:text-base-content"
