@@ -170,6 +170,17 @@ window.addEventListener("scroll-to-content", (e) => {
   }
 });
 
+// Server-pushed scroll, e.g. to bring the recording player into view.
+window.addEventListener("phx:scroll-to", (e) => {
+  requestAnimationFrame(() => {
+    const target = document.getElementById(e.detail.id);
+    if (target) {
+      const top = target.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  });
+});
+
 window.addEventListener("phx:copy", (e) => {
   navigator.clipboard.writeText(e.detail.text);
   const btn = e.target;
