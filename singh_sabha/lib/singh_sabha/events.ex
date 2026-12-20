@@ -34,6 +34,29 @@ defmodule SinghSabha.Events do
     |> Repo.all()
   end
 
+  # Approved bookings still waiting on their deposit, soonest first.
+  def list_events(:awaiting_deposit) do
+    yesterday = DateTime.add(DateTime.utc_now(), -1, :day)
+
+    base_query()
+    |> where([e], e.is_verified and not e.is_deposit_paid)
+    |> where([e], not is_nil(e.start) and e.end >= ^yesterday)
+    |> Repo.all()
+    |> Enum.filter(&SinghSabha.Payments.deposit_required?/1)
+  end
+
+  @doc "Requests denied in the last `days` days, newest first."
+  def list_denied_events(days \\ 30) do
+    since = DateTime.add(DateTime.utc_now(), -days, :day)
+
+    from(e in Event,
+      where: not is_nil(e.denied_at) and e.denied_at >= ^since,
+      order_by: [desc: e.denied_at],
+      preload: [:event_type]
+    )
+    |> Repo.all()
+  end
+
   defp base_query do
     from(e in Event,
       where: is_nil(e.draft_id) and is_nil(e.denied_at),

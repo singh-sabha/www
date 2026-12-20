@@ -46,6 +46,39 @@ Hooks.ScrollToHour = {
   },
 };
 
+// Gallery lightbox: swipe left/right on the stage to change photo, and keep the
+// active thumbnail in view in the strip.
+Hooks.Lightbox = {
+  mounted() {
+    this.onStart = (e) => {
+      const t = e.touches[0];
+      this.start = { x: t.clientX, y: t.clientY };
+    };
+    this.onEnd = (e) => {
+      if (!this.start) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - this.start.x;
+      const dy = t.clientY - this.start.y;
+      this.start = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      document.getElementById(dx < 0 ? "gallery-next" : "gallery-prev")?.click();
+    };
+    this.el.addEventListener("touchstart", this.onStart, { passive: true });
+    this.el.addEventListener("touchend", this.onEnd, { passive: true });
+    requestAnimationFrame(() => this.reveal("instant"));
+  },
+  updated() {
+    this.reveal("smooth");
+  },
+  reveal(behavior) {
+    const strip = document.getElementById("lightbox-strip");
+    const thumb = strip?.querySelector('[data-active="true"]');
+    if (!thumb) return;
+    const left = thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2;
+    strip.scrollTo({ left, behavior });
+  },
+};
+
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
