@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.3.0](https://github.com/singh-sabha/www/compare/v3.2.0...v3.3.0) (2026-12-20)
+
+
+### Features
+
+* recent recordings, next stream and live indicator in navbar ([0008809](https://github.com/singh-sabha/www/commit/0008809aaf735f5858c052e765d7ead271cf875a))
+
+
+### Bug Fixes
+
+* notification tab scrollbar, avatar menu overflow and staff badge ([5dcf3c3](https://github.com/singh-sabha/www/commit/5dcf3c3466cdc0d80a978a32fe7e10e4c1fe489a))
+
 ## [3.2.0](https://github.com/singh-sabha/www/compare/v3.1.0...v3.2.0) (2026-12-20)
 
 
