@@ -36,7 +36,7 @@ defmodule SinghSabhaWeb.UserLive.Settings do
             required
           />
           <div>
-            <.button variant="primary" phx-disable-with="Changing...">Change Email</.button>
+            <.button variant="primary" phx-disable-with="Changing...">Change email</.button>
           </div>
         </.form>
       </div>
@@ -78,7 +78,7 @@ defmodule SinghSabhaWeb.UserLive.Settings do
             autocomplete="new-password"
           />
           <div>
-            <.button variant="primary" phx-disable-with="Saving...">Save Password</.button>
+            <.button variant="primary" phx-disable-with="Saving...">Save password</.button>
           </div>
         </.form>
       </div>

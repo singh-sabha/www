@@ -32,7 +32,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
                 field={@form[:registrant_full_name]}
                 type="text"
                 placeholder="Add full name"
-                label="Full Name"
+                label="Full name"
                 required
               />
               <.input
@@ -46,7 +46,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
                 field={@form[:registrant_phone_number]}
                 type="text"
                 placeholder="Add phone number"
-                label="Phone Number"
+                label="Phone number"
                 required
               />
             </div>

@@ -14,7 +14,7 @@ defmodule SinghSabhaWeb.NotFoundLive.Index do
         </div>
       </div>
       <.link navigate={~p"/"} class="btn btn-primary">
-        <.icon name="hero-arrow-left" /> Back to Home
+        <.icon name="hero-arrow-left" /> Back to home
       </.link>
     </div>
     """

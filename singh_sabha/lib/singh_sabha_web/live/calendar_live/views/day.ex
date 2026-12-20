@@ -260,7 +260,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
               </div>
             </div>
           <% else %>
-            <p class="p-4 text-center text-sm italic text-base-content/60">
+            <p class="p-4 text-center text-sm text-base-content/60">
               No events at the moment
             </p>
           <% end %>

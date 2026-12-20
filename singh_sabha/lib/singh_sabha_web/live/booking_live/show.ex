@@ -85,10 +85,10 @@ defmodule SinghSabhaWeb.BookingLive.Show do
             rel="noopener noreferrer"
             class="btn border-base-300"
           >
-            <.icon name="hero-calendar-days" class="size-4" /> Add to Google Calendar
+            <.brand_icon name="google" class="size-4" /> Add to Google Calendar
           </a>
           <a href={~p"/bookings/#{@event.status_token}/event.ics"} class="btn border-base-300">
-            <.icon name="hero-arrow-down-tray" class="size-4" /> Apple / Outlook (.ics)
+            <.brand_icon name="apple" class="size-4" /> Apple / Outlook (.ics)
           </a>
         <% end %>
       </div>

@@ -36,7 +36,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Hero do
               phx-click={JS.dispatch("scroll-to-content", detail: %{target: "#services"})}
               class="btn btn-primary"
             >
-              <.icon name="hero-hand-raised" class="mr-2 h-5 w-5" /> Our Services
+              <.icon name="hero-hand-raised" class="mr-2 h-5 w-5" /> Our services
             </.link>
             <.link
               phx-click={JS.dispatch("scroll-to-content", detail: %{target: "#donations"})}

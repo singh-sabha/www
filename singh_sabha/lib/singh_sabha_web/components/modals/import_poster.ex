@@ -129,7 +129,7 @@ defmodule SinghSabhaWeb.Components.Modals.ImportPoster do
               <.icon name="hero-arrow-left" class="size-3" /> Create Event
             </.link>
             <h3 class="text-xl font-semibold leading-tight tracking-tight">
-              Import from a poster
+              Import from a Poster
             </h3>
             <p class="text-sm text-base-content/70">
               Upload a poster and the assistant will pull out its events for you to review.
