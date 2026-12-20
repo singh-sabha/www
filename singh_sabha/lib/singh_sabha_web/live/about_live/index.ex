@@ -5,7 +5,12 @@ defmodule SinghSabhaWeb.AboutLive.Index do
   def render(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h1 class="text-3xl font-semibold tracking-tight">About</h1>
+      <div class="space-y-1">
+        <h1 class="text-3xl font-semibold tracking-tight">About</h1>
+        <p class="text-sm text-base-content/60">
+          Who we are, how our Gurdwara came to be, and the principles that guide us.
+        </p>
+      </div>
 
       <.section_card title="Gurdwara Singh Sabha Victoria">
         <p class="text-sm text-base-content/70">

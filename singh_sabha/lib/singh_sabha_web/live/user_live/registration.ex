@@ -25,7 +25,7 @@ defmodule SinghSabhaWeb.UserLive.Registration do
         <.input
           field={@form[:full_name]}
           type="text"
-          label="Full Name"
+          label="Full name"
           autocomplete="name"
           required
           phx-mounted={JS.focus()}

@@ -234,14 +234,14 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   defp header_pills(assigns) do
     ~H"""
     <div class={["items-center gap-1.5", @class]}>
-      <span class={["badge badge-sm shrink-0 lg:badge-md", Colour.neutral_colour()]}>
+      <span class={["badge badge-sm shrink-0 xl:badge-md", Colour.neutral_colour()]}>
         {@events_total} {if @events_total == 1, do: "event", else: "events"}
       </span>
       <.link
         :if={@pending_count > 0}
         navigate={~p"/users/notifications"}
         class={[
-          "badge badge-sm shrink-0 gap-1.5 hover:bg-base-200 lg:badge-md",
+          "badge badge-sm shrink-0 gap-1.5 hover:bg-base-200 xl:badge-md",
           Colour.neutral_colour()
         ]}
       >

@@ -3,15 +3,15 @@
   @view_mode != :agenda && "h-[calc(100vh-8.1rem)]"
 ]}>
   <div class="border border-base-300 rounded-md h-full flex flex-col">
-    <div class="p-4 space-y-4 lg:space-y-0 shrink-0">
-      <div class="flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center">
+    <div class="p-4 space-y-4 xl:space-y-0 shrink-0">
+      <div class="flex flex-col gap-4 xl:flex-row xl:justify-between xl:items-center">
         <div class="flex space-x-4 items-stretch">
           <.link patch={Path.calendar(@origin_path, date: Date.utc_today())}>
-            <.button class="flex size-15 lg:size-16 flex-col overflow-hidden rounded-lg border border-base-300 cursor-pointer shrink-0">
+            <.button class="flex size-15 xl:size-16 flex-col overflow-hidden rounded-lg border border-base-300 cursor-pointer shrink-0">
               <p class="flex h-6 w-full items-center justify-center bg-primary text-center text-xs font-semibold text-primary-content">
                 {String.upcase(Event.get_month_label(@current_time, :abbreviation))}
               </p>
-              <p class="flex flex-1 w-full items-center justify-center text-md lg:text-lg font-bold">
+              <p class="flex flex-1 w-full items-center justify-center text-md xl:text-lg font-bold">
                 {@current_time.day}
               </p>
             </.button>
@@ -23,7 +23,7 @@
                 {Event.get_month_label(@current_date, :full)} {@current_date.year}
               </span>
               <.header_pills
-                class="hidden lg:flex"
+                class="hidden xl:flex"
                 events_total={Event.get_total_events(@events, @current_date, @view_mode)}
                 pending_count={if User.privileged?(@current_scope), do: @pending_count, else: 0}
               />
@@ -58,13 +58,13 @@
         </div>
 
         <.header_pills
-          class="flex flex-wrap lg:hidden"
+          class="flex flex-wrap xl:hidden"
           events_total={Event.get_total_events(@events, @current_date, @view_mode)}
           pending_count={if User.privileged?(@current_scope), do: @pending_count, else: 0}
           online_count={length(@live_users)}
         />
 
-        <div class="hidden lg:flex items-center gap-2">
+        <div class="hidden xl:flex items-center gap-2">
           <div class="flex -space-x-2">
             <%= for user <- Enum.take(@live_users, 5) do %>
               <div tabindex="0" class="tooltip tooltip-bottom" data-tip={user.display_name}>
@@ -84,9 +84,9 @@
           <span class="text-sm text-base-content/50">{length(@live_users)} online</span>
         </div>
 
-        <div class="space-y-2 lg:space-y-0 lg:space-x-4 lg:flex lg:items-center">
-          <div class="join w-full lg:w-auto">
-            <.link patch={Path.calendar(@origin_path, view: "agenda")} class="flex-1 lg:flex-none">
+        <div class="space-y-2 xl:space-y-0 xl:space-x-4 xl:flex xl:items-center">
+          <div class="join w-full xl:w-auto">
+            <.link patch={Path.calendar(@origin_path, view: "agenda")} class="flex-1 xl:flex-none">
               <.button
                 class={[
                   "btn join-item w-full border-base-300",
@@ -97,10 +97,10 @@
                 aria-pressed={to_string(@view_mode == :agenda)}
               >
                 <.icon name="hero-list-bullet" class="size-4" />
-                <span class="hidden lg:inline">Agenda</span>
+                <span>Agenda</span>
               </.button>
             </.link>
-            <.link patch={Path.calendar(@origin_path, view: "month")} class="flex-1 lg:flex-none">
+            <.link patch={Path.calendar(@origin_path, view: "month")} class="flex-1 xl:flex-none">
               <.button
                 class={[
                   "btn join-item w-full border-base-300",
@@ -111,12 +111,12 @@
                 aria-pressed={to_string(@view_mode == :month)}
               >
                 <.icon name="hero-calendar-days" class="size-4" />
-                <span class="hidden lg:inline">Month</span>
+                <span>Month</span>
               </.button>
             </.link>
             <.link
               patch={Path.calendar(@origin_path, view: "week")}
-              class="hidden flex-1 sm:block lg:flex-none"
+              class="hidden flex-1 sm:block xl:flex-none"
             >
               <.button
                 class={[
@@ -128,10 +128,10 @@
                 aria-pressed={to_string(@view_mode == :week)}
               >
                 <.icon name="hero-calendar-date-range" class="size-4" />
-                <span class="hidden lg:inline">Week</span>
+                <span>Week</span>
               </.button>
             </.link>
-            <.link patch={Path.calendar(@origin_path, view: "day")} class="flex-1 lg:flex-none">
+            <.link patch={Path.calendar(@origin_path, view: "day")} class="flex-1 xl:flex-none">
               <.button
                 class={[
                   "btn join-item w-full border-base-300",
@@ -142,7 +142,7 @@
                 aria-pressed={to_string(@view_mode == :day)}
               >
                 <.icon name="hero-calendar" class="size-4" />
-                <span class="hidden lg:inline">Day</span>
+                <span>Day</span>
               </.button>
             </.link>
           </div>
@@ -150,16 +150,16 @@
           <%= if User.privileged?(@current_scope) do %>
             <.link
               patch={Path.calendar(@origin_path, action: :new)}
-              class="btn btn-primary w-full lg:w-auto"
+              class="btn btn-primary w-full xl:w-auto"
             >
-              <.icon name="hero-plus" class="size-4" /> Create Event
+              <.icon name="hero-plus" class="size-4" /> Create event
             </.link>
           <% else %>
             <.link
               patch={Path.calendar(@origin_path, action: :new)}
-              class="btn btn-primary w-full lg:w-auto"
+              class="btn btn-primary w-full xl:w-auto"
             >
-              <.icon name="hero-plus" class="size-4" /> Book Event
+              <.icon name="hero-plus" class="size-4" /> Book event
             </.link>
           <% end %>
         </div>

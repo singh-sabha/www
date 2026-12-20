@@ -142,13 +142,13 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
               rel="noopener noreferrer"
               class="link link-hover inline-flex items-center gap-1"
             >
-              <.icon name="hero-calendar-days" class="size-4" /> Google
+              <.brand_icon name="google" class="size-3.5" /> Google
             </a>
             <a
               href={~p"/calendar/#{@selected_event.id}/event.ics"}
               class="link link-hover inline-flex items-center gap-1"
             >
-              <.icon name="hero-arrow-down-tray" class="size-4" /> Apple / Outlook
+              <.brand_icon name="apple" class="size-3.5" /> Apple / Outlook
             </a>
           </div>
         </.modal_body>
