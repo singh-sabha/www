@@ -135,12 +135,11 @@ defmodule SinghSabhaWeb.Helpers.Event do
   be partly shaded. Returns `:all`, `:none`, `{:top, fraction}` or
   `{:bottom, fraction}`.
   """
-  def disabled_portion(day, hour, working_hours) do
-    weekday? = Date.day_of_week(day) in 1..5
+  # The Gurdwara keeps the same hours every day of the week.
+  def disabled_portion(_day, hour, working_hours) do
     %{start: work_start, end: work_end} = working_hours
 
     cond do
-      not weekday? -> :all
       hour + 1 <= work_start or hour >= work_end -> :all
       hour < work_start -> {:top, work_start - hour}
       hour + 1 > work_end -> {:bottom, hour + 1 - work_end}
