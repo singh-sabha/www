@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.0](https://github.com/singh-sabha/www/compare/v3.3.0...v3.4.0) (2026-12-20)
+
+
+### Features
+
+* staff-managed gallery albums stored in SeaweedFS ([94e57a5](https://github.com/singh-sabha/www/commit/94e57a5124eb1b039e200b9e5a5fb6a6b30be2ad))
+
 ## [3.3.0](https://github.com/singh-sabha/www/compare/v3.2.0...v3.3.0) (2026-12-20)
 
 
