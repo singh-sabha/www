@@ -47,6 +47,15 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
         </ul>
       </div>
       <div class="navbar-end gap-1">
+        <.link
+          :if={@live?}
+          id="navbar-live"
+          href={~p"/#live-stream"}
+          class="btn btn-sm gap-2 rounded-full border-base-300 bg-base-100 font-semibold"
+        >
+          <SinghSabhaWeb.HomeLive.Sections.LiveStream.live_dot /> Live
+          <span class="sr-only">: watch the live stream</span>
+        </.link>
         <SinghSabhaWeb.Layouts.theme_toggle />
         <%= if @current_scope do %>
           <div class="dropdown dropdown-end">
@@ -135,11 +144,13 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
 
     if connected?(socket) do
       Phoenix.PubSub.subscribe(SinghSabha.PubSub, "events")
+      Phoenix.PubSub.subscribe(SinghSabha.PubSub, SinghSabha.LiveStreamPoller.topic())
     end
 
     socket =
       socket
       |> assign(:current_scope, current_scope)
+      |> assign(:live?, SinghSabha.LiveStreamPoller.get_live_stream() != nil)
       |> load_pending_events()
 
     {:ok, socket}
@@ -155,6 +166,10 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
 
   def handle_info({:event_deleted, _event}, socket) do
     {:noreply, load_pending_events(socket)}
+  end
+
+  def handle_info({:live_stream_updated, status}, socket) do
+    {:noreply, assign(socket, :live?, status.live != nil)}
   end
 
   def handle_info({:put_flash, kind, message}, socket) do

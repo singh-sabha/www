@@ -47,3 +47,6 @@ config :phoenix,
 
 # No clustering in tests
 config :libcluster, topologies: []
+
+# Don't call YouTube from tests
+config :singh_sabha, poll_live_stream: false

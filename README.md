@@ -25,7 +25,7 @@ mix phx.server              # http://localhost:4000
 | ------------------------------------------------------- | ----------------------------------- |
 | `STRIPE_SECRET_KEY`                                     | Deposit checkout sessions           |
 | `RESEND_API_KEY`                                        | Transactional email (production)    |
-| `YOUTUBE_API_KEY`                                       | Live stream status                  |
+| `YOUTUBE_API_KEY`                                       | Live and scheduled stream status    |
 | `GOOGLE_API_KEY`                                        | Poster assistant (event extraction) |
 | `BUCKET_ACCESS_KEY`, `BUCKET_SECRET_KEY`, `BUCKET_HOST` | Poster/image storage                |
 
