@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.2.0](https://github.com/singh-sabha/www/compare/v3.1.0...v3.2.0) (2026-12-20)
+
+
+### Features
+
+* booking status page, add-to-calendar and deny reasons ([d0289df](https://github.com/singh-sabha/www/commit/d0289dfa181093f3cc722ceeb8f3b8b3e9f904e6))
+* notification tabs, uniform gallery grid and full-screen lightbox ([83e569e](https://github.com/singh-sabha/www/commit/83e569e5455627e3f858967d38dcdde992e90b4c))
+* visual polish across calendar, home, gallery and notifications ([096b5bc](https://github.com/singh-sabha/www/commit/096b5bc5286bf05f85373054d4aea1479b6d8c26))
+
+
+### Bug Fixes
+
+* show the gurdwara as open 4:30 AM to 8:00 PM every day ([9a61e4c](https://github.com/singh-sabha/www/commit/9a61e4c0d2eeaa6fccdd1766d67b4f753a9890d0))
+
 ## [3.1.0](https://github.com/singh-sabha/www/compare/v3.0.1...v3.1.0) (2026-12-18)
 
 
