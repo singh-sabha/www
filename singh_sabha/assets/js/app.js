@@ -48,6 +48,85 @@ Hooks.ScrollToHour = {
 
 // Gallery lightbox: swipe left/right on the stage to change photo, and keep the
 // active thumbnail in view in the strip.
+// Gallery uploads: resizes each chosen photo in the browser, then hands a
+// full-size JPEG and a thumbnail to the "photos" and "thumbs" live uploads.
+// Matching file names pair them up on the server.
+const GALLERY_FULL_EDGE = 2400;
+const GALLERY_THUMB_WIDTH = 640;
+
+async function resizeToJpeg(bitmap, { maxEdge, width }, quality) {
+  const scale = width
+    ? Math.min(1, width / bitmap.width)
+    : Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; // flatten transparent PNGs onto white
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+}
+
+Hooks.GalleryUpload = {
+  mounted() {
+    this.picker = this.el.querySelector("input[type=file]");
+    this.status = this.el.querySelector("[data-status]");
+    this.picker.addEventListener("change", () => {
+      this.process(this.picker.files);
+      this.picker.value = "";
+    });
+    this.el.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      this.el.setAttribute("data-dragging", "");
+    });
+    this.el.addEventListener("dragleave", () => this.el.removeAttribute("data-dragging"));
+    this.el.addEventListener("drop", (e) => {
+      e.preventDefault();
+      this.el.removeAttribute("data-dragging");
+      this.process(e.dataTransfer.files);
+    });
+  },
+
+  setStatus(text) {
+    this.status.textContent = text || "";
+    this.status.classList.toggle("hidden", !text);
+  },
+
+  async process(fileList) {
+    const files = [...fileList].filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    const skipped = fileList.length - files.length;
+    if (files.length === 0) {
+      this.setStatus(skipped ? "Only JPEG, PNG and WebP photos are supported." : "");
+      return;
+    }
+
+    const fulls = [];
+    const thumbs = [];
+    for (const [i, file] of files.entries()) {
+      this.setStatus(`Preparing ${i + 1} of ${files.length}…`);
+      try {
+        const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+        const name = `${crypto.randomUUID()}.jpg`;
+        const full = await resizeToJpeg(bitmap, { maxEdge: GALLERY_FULL_EDGE }, 0.86);
+        const thumb = await resizeToJpeg(bitmap, { width: GALLERY_THUMB_WIDTH }, 0.78);
+        bitmap.close();
+        fulls.push(new File([full], name, { type: "image/jpeg" }));
+        thumbs.push(new File([thumb], name, { type: "image/jpeg" }));
+      } catch (_error) {
+        // Unreadable image: leave it out and say so below.
+      }
+    }
+
+    const failed = files.length - fulls.length + skipped;
+    this.setStatus(failed ? `${failed} file(s) couldn't be read and were skipped.` : "");
+    if (fulls.length) {
+      this.upload("thumbs", thumbs);
+      this.upload("photos", fulls);
+    }
+  },
+};
+
 Hooks.Lightbox = {
   mounted() {
     this.onStart = (e) => {

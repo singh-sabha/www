@@ -312,10 +312,8 @@ defmodule SinghSabhaWeb.Components.Modals.ImportPoster do
         key = "posters/#{entry.uuid}-#{entry.client_name}"
         file = %{id: entry.uuid, key: key, filename: entry.client_name}
 
-        case "singh-sabha-posters"
-             |> ExAws.S3.put_object(key, File.read!(path))
-             |> ExAws.request() do
-          {:ok, _} ->
+        case SinghSabha.Storage.put(key, File.read!(path), MIME.from_path(entry.client_name)) do
+          :ok ->
             %{"id" => file.id, "key" => key, "filename" => entry.client_name}
             |> Poster.new()
             |> Oban.insert()
