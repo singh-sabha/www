@@ -7,103 +7,87 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
   alias SinghSabhaWeb.Helpers.{User, EventType, Timezone, Colour}
   alias SinghSabhaWeb.Components.Modals.ReviewEvent
 
+  @tabs [
+    {"requests", "Requests", "hero-inbox"},
+    {"awaiting", "Deposit due", "hero-currency-dollar"},
+    {"denied", "Denied", "hero-x-circle"}
+  ]
+
   @impl true
   def render(assigns) do
-    ~H"""
-    <div class="mx-auto max-w-4xl space-y-6">
-      <h1 class="text-3xl font-semibold tracking-tight">Notifications</h1>
+    assigns = assign(assigns, :tabs, @tabs)
 
-      <%= if length(@pending_events) == 0 do %>
-        <div class="flex flex-col items-center justify-center gap-2 rounded-box pt-8">
-          <.icon name="hero-bell-slash" class="size-10 text-base-content/70" />
-          <p class="text-sm text-base-content/60">No pending notifications</p>
+    ~H"""
+    <div class="mx-auto max-w-3xl space-y-6">
+      <div class="space-y-1">
+        <h1 class="text-3xl font-semibold tracking-tight">Notifications</h1>
+        <p class="text-sm text-base-content/60">
+          Booking requests from the sangat, and approved bookings still waiting on a deposit.
+        </p>
+      </div>
+
+      <nav
+        id="notification-tabs"
+        class="flex gap-1 overflow-x-auto border-b border-base-300"
+        aria-label="Notification lists"
+      >
+        <.link
+          :for={{key, label, icon} <- @tabs}
+          patch={tab_path(key)}
+          aria-current={@tab == key && "page"}
+          class={[
+            "-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition-colors",
+            if(@tab == key,
+              do: "border-base-content font-medium text-base-content",
+              else: "border-transparent text-base-content/60 hover:text-base-content"
+            )
+          ]}
+        >
+          <.icon name={icon} class="hidden size-4 sm:inline-block" />
+          {label}
+          <span
+            :if={@counts[key] > 0}
+            class={[
+              "rounded-full px-1.5 text-xs tabular-nums",
+              if(key == "requests", do: "bg-base-content text-base-100", else: "bg-base-200")
+            ]}
+          >
+            {@counts[key]}
+          </span>
+        </.link>
+      </nav>
+
+      <%= if @rows == [] do %>
+        <div class="flex flex-col items-center justify-center gap-2 py-12 text-center">
+          <.icon name={empty_icon(@tab)} class="size-10 text-base-content/40" />
+          <p class="text-sm text-base-content/60">{empty_text(@tab)}</p>
         </div>
       <% else %>
-        <div class="hidden overflow-hidden rounded-md border border-base-300 md:block">
-          <table id="pending-requests-table" class="table">
-            <thead>
-              <tr class="text-xs text-base-content/60">
-                <th>Event</th>
-                <th>Type</th>
-                <th>Requested for</th>
-                <th>Requester</th>
-                <th>Submitted</th>
-                <th class="w-8"><span class="sr-only">Open</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                :for={event <- @pending_events}
-                id={"pending-#{event.id}"}
-                class="cursor-pointer transition-colors hover:bg-base-200"
-                phx-click={JS.patch(~p"/users/notifications/#{event.id}")}
-              >
-                <td class="max-w-56">
-                  <.link
-                    patch={~p"/users/notifications/#{event.id}"}
-                    class="flex min-w-0 items-center gap-2 font-medium"
-                  >
-                    <span class={[
-                      "size-2 shrink-0 rounded-full",
-                      Colour.dot_colour(EventType.event_type_to_colour(event.event_type.display_name))
-                    ]}>
-                    </span>
-                    <span class="truncate">{event.occasion}</span>
-                  </.link>
-                </td>
-                <td class="text-base-content/70">{event.event_type.display_name}</td>
-                <td class="whitespace-nowrap tabular-nums">
-                  {Calendar.strftime(event.requested, "%a, %b %-d, %Y")}
-                </td>
-                <td class="text-base-content/70">{event.registrant_full_name || "—"}</td>
-                <td class="whitespace-nowrap text-base-content/60 tabular-nums">
-                  {Calendar.strftime(event.inserted_at, "%b %-d")}
-                </td>
-                <td>
-                  <.icon name="hero-chevron-right" class="size-4 text-base-content/40" />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="space-y-2 md:hidden">
-          <%= for event <- @pending_events do %>
-            <% colour = EventType.event_type_to_colour(event.event_type.display_name) %>
-            <.link patch={~p"/users/notifications/#{event.id}"} class="block">
-              <div class={[
-                "flex select-none items-center justify-between gap-3 rounded-md border p-3 text-sm transition-colors cursor-pointer",
-                Colour.event_colour()
-              ]}>
-                <div class="flex flex-col gap-1 min-w-0">
-                  <p class="font-medium truncate">
-                    <span class="inline-flex max-w-full items-center gap-1.5">
-                      <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}>
-                      </span>
-                      {event.occasion}
-                    </span>
-                  </p>
-                  <div class="flex items-center gap-1.5">
-                    <.icon name="hero-calendar" class="size-3 shrink-0 text-base-content/70" />
-                    <p class="text-xs text-base-content/60 truncate">
-                      {Calendar.strftime(event.requested, "%a, %b %-d, %Y")}
-                      <span :if={event.registrant_full_name}>
-                        · {event.registrant_full_name}
-                      </span>
-                    </p>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <.icon name="hero-tag" class="size-3 shrink-0 text-base-content/70" />
-                    <p class="text-xs text-base-content/60 truncate">
-                      {event.event_type.display_name}
-                    </p>
-                  </div>
-                </div>
-                <.icon name="hero-chevron-right" class="size-4 shrink-0 text-base-content/40" />
-              </div>
+        <ul
+          id={"#{@tab}-list"}
+          class="divide-y divide-base-300 overflow-hidden rounded-md border border-base-300"
+        >
+          <li :for={event <- @rows} id={"#{@tab}-#{event.id}"}>
+            <.link
+              :if={@tab == "requests"}
+              patch={~p"/users/notifications/#{event.id}"}
+              class="block transition-colors hover:bg-base-200"
+            >
+              <.row tab={@tab} event={event} action="Review" />
             </.link>
-          <% end %>
-        </div>
+            <.link
+              :if={@tab == "awaiting"}
+              navigate={~p"/calendar/#{event.id}"}
+              class="block transition-colors hover:bg-base-200"
+            >
+              <.row tab={@tab} event={event} action="Open" />
+            </.link>
+            <.row :if={@tab == "denied"} tab={@tab} event={event} />
+          </li>
+        </ul>
+        <p :if={@tab == "denied"} class="text-xs text-base-content/50">
+          Showing requests denied in the last 30 days.
+        </p>
       <% end %>
 
       <dialog
@@ -123,6 +107,108 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
     """
   end
 
+  attr :tab, :string, required: true
+  attr :event, :map, required: true
+  attr :action, :string, default: nil
+
+  defp row(assigns) do
+    ~H"""
+    <div class="flex items-center gap-4 p-3 sm:p-4">
+      <.date_tile date={row_date(@event)} />
+
+      <div class="min-w-0 flex-1 space-y-1">
+        <p class="flex items-center gap-2 font-medium">
+          <span class={[
+            "size-2 shrink-0 rounded-full",
+            Colour.dot_colour(EventType.event_type_to_colour(@event.event_type.display_name))
+          ]}>
+          </span>
+          <span class="truncate">{@event.occasion}</span>
+        </p>
+        <p class="truncate text-sm text-base-content/60">
+          {@event.event_type.display_name}
+          <span :if={@event.registrant_full_name}>· {@event.registrant_full_name}</span>
+        </p>
+        <p class="text-xs text-base-content/50">{row_note(@tab, @event)}</p>
+        <p
+          :if={@tab == "denied" && @event.denial_reason}
+          class="line-clamp-2 border-l-2 border-base-300 pl-2 text-xs text-base-content/70"
+        >
+          {@event.denial_reason}
+        </p>
+      </div>
+
+      <span :if={@action} class="btn btn-sm hidden shrink-0 sm:inline-flex">{@action}</span>
+      <.icon
+        :if={@action}
+        name="hero-chevron-right"
+        class="size-4 shrink-0 text-base-content/40 sm:hidden"
+      />
+    </div>
+    """
+  end
+
+  attr :date, Date, required: true
+
+  # Same square tile as the calendar page header, one size smaller.
+  defp date_tile(assigns) do
+    ~H"""
+    <div class="flex size-12 shrink-0 flex-col overflow-hidden rounded-lg border border-base-300 sm:size-14">
+      <p class="flex h-5 w-full items-center justify-center bg-primary text-center text-[10px] font-semibold uppercase text-primary-content sm:h-6 sm:text-xs">
+        {Calendar.strftime(@date, "%b")}
+      </p>
+      <p class="flex w-full flex-1 items-center justify-center text-base font-bold tabular-nums sm:text-lg">
+        {@date.day}
+      </p>
+    </div>
+    """
+  end
+
+  defp tab_path("requests"), do: ~p"/users/notifications"
+  defp tab_path(tab), do: ~p"/users/notifications?#{[tab: tab]}"
+
+  defp row_date(%{start: %DateTime{} = start}),
+    do: start |> Timezone.utc_to_local() |> DateTime.to_date()
+
+  defp row_date(event), do: event.requested
+
+  defp row_note("requests", event), do: "Requested #{relative_time(event.inserted_at)}"
+
+  defp row_note("awaiting", event),
+    do: "Approved #{relative_time(event.updated_at)} · #{Timezone.time_label(event)}"
+
+  defp row_note("denied", event), do: "Denied #{relative_time(event.denied_at)}"
+
+  defp empty_icon("requests"), do: "hero-inbox"
+  defp empty_icon("awaiting"), do: "hero-currency-dollar"
+  defp empty_icon("denied"), do: "hero-x-circle"
+
+  defp empty_text("requests"), do: "No booking requests to review"
+  defp empty_text("awaiting"), do: "No bookings are waiting on a deposit"
+  defp empty_text("denied"), do: "No requests denied in the last 30 days"
+
+  @doc false
+  def relative_time(nil), do: ""
+
+  def relative_time(%NaiveDateTime{} = naive),
+    do: naive |> DateTime.from_naive!("Etc/UTC") |> relative_time()
+
+  def relative_time(%DateTime{} = datetime) do
+    seconds = DateTime.diff(DateTime.utc_now(), datetime)
+
+    cond do
+      seconds < 60 -> "just now"
+      seconds < 3600 -> plural(div(seconds, 60), "minute") <> " ago"
+      seconds < 86_400 -> plural(div(seconds, 3600), "hour") <> " ago"
+      seconds < 172_800 -> "yesterday"
+      seconds < 30 * 86_400 -> plural(div(seconds, 86_400), "day") <> " ago"
+      true -> "on " <> Calendar.strftime(Timezone.utc_to_local(datetime), "%b %-d")
+    end
+  end
+
+  defp plural(1, unit), do: "1 #{unit}"
+  defp plural(n, unit), do: "#{n} #{unit}s"
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -132,7 +218,8 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
     socket =
       socket
       |> assign(:page_title, "Notifications")
-      |> load_pending_events()
+      |> assign(:tab, "requests")
+      |> load_lists()
 
     {:ok, socket}
   end
@@ -142,8 +229,12 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
 
-  defp apply_action(socket, :index, _params) do
-    assign(socket, :selected_event, nil)
+  defp apply_action(socket, :index, params) do
+    tab = if params["tab"] in ["awaiting", "denied"], do: params["tab"], else: "requests"
+
+    socket
+    |> assign(selected_event: nil, tab: tab)
+    |> assign_rows()
   end
 
   defp apply_action(socket, :review, %{"id" => event_id}) do
@@ -154,7 +245,9 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
         |> push_patch(to: ~p"/users/notifications")
 
       event ->
-        assign(socket, :selected_event, event)
+        socket
+        |> assign(selected_event: event, tab: "requests")
+        |> assign_rows()
     end
   end
 
@@ -217,25 +310,48 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
   end
 
   def handle_info({:event_created, _event}, socket) do
-    {:noreply, load_pending_events(socket)}
+    {:noreply, load_lists(socket)}
   end
 
   def handle_info({:event_updated, _event}, socket) do
-    {:noreply, load_pending_events(socket)}
+    {:noreply, load_lists(socket)}
   end
 
   def handle_info({:event_deleted, _event}, socket) do
-    {:noreply, load_pending_events(socket)}
+    {:noreply, load_lists(socket)}
   end
 
   def handle_info({:put_flash, kind, message}, socket) do
     {:noreply, put_flash(socket, kind, message)}
   end
 
-  defp load_pending_events(socket) do
-    case User.privileged?(socket.assigns.current_scope) do
-      true -> assign(socket, :pending_events, Events.list_events(:pending))
-      false -> assign(socket, :pending_events, [])
-    end
+  defp load_lists(socket) do
+    {pending, awaiting, denied} =
+      if User.privileged?(socket.assigns.current_scope) do
+        {Events.list_events(:pending), Events.list_events(:awaiting_deposit),
+         Events.list_denied_events()}
+      else
+        {[], [], []}
+      end
+
+    socket
+    |> assign(pending_events: pending, awaiting_events: awaiting, denied_events: denied)
+    |> assign(:counts, %{
+      "requests" => length(pending),
+      "awaiting" => length(awaiting),
+      "denied" => length(denied)
+    })
+    |> assign_rows()
+  end
+
+  defp assign_rows(socket) do
+    rows =
+      case socket.assigns.tab do
+        "requests" -> socket.assigns.pending_events
+        "awaiting" -> socket.assigns.awaiting_events
+        "denied" -> socket.assigns.denied_events
+      end
+
+    assign(socket, :rows, rows)
   end
 end
