@@ -200,3 +200,11 @@ body {
 .font-gurmukhi {
   font-family: "Noto Sans Gurmukhi", sans-serif;
 }
+
+/* Hold the submit button until Turnstile has a token (set by the Turnstile hook). */
+form:has(input[name="cf-turnstile-response"][data-pending])
+  :is(button[type="submit"], button:not([type])) {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}

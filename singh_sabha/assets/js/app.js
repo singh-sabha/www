@@ -178,6 +178,7 @@ Hooks.Turnstile = {
     this.input = document.createElement("input");
     this.input.type = "hidden";
     this.input.name = "cf-turnstile-response";
+    this.setToken("");
     this.el.appendChild(this.input);
     // Turnstile draws its own 1px border; pull it under our frame's edge so the
     // widget reads as part of the form field.
@@ -194,9 +195,14 @@ Hooks.Turnstile = {
     this.themeObserver.observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
     this.handleEvent("turnstile:reset", () => {
-      this.input.value = "";
+      this.setToken("");
       if (this.widget !== undefined) window.turnstile.reset(this.widget);
     });
+  },
+  // The form's submit button stays greyed out (see app.css) until there's a token.
+  setToken(token) {
+    this.input.value = token;
+    this.input.toggleAttribute("data-pending", !token);
   },
   theme() {
     return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -204,7 +210,7 @@ Hooks.Turnstile = {
   renderWidget() {
     if (!this.el.isConnected) return;
     if (this.widget !== undefined) window.turnstile.remove(this.widget);
-    this.input.value = "";
+    this.setToken("");
     this.renderedTheme = this.theme();
     this.widget = window.turnstile.render(this.slot, {
       sitekey: this.el.dataset.sitekey,
@@ -212,9 +218,9 @@ Hooks.Turnstile = {
       theme: this.renderedTheme,
       size: "flexible",
       "response-field": false,
-      callback: (token) => (this.input.value = token),
-      "expired-callback": () => (this.input.value = ""),
-      "error-callback": () => (this.input.value = ""),
+      callback: (token) => this.setToken(token),
+      "expired-callback": () => this.setToken(""),
+      "error-callback": () => this.setToken(""),
     });
   },
   destroyed() {
