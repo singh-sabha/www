@@ -144,6 +144,41 @@ defmodule SinghSabhaWeb.CoreComponents do
     """
   end
 
+  @doc """
+  Cloudflare Turnstile widget, framed like a form field. Put it inside a form;
+  the token is submitted as `cf-turnstile-response`. Reset it after a failed
+  submit by pushing `"turnstile:reset"` from the server.
+  """
+  attr :id, :string, required: true
+  attr :class, :any, default: nil
+  attr :error, :string, default: nil
+  attr :action, :string, default: nil, doc: "label for Cloudflare analytics, e.g. signup"
+
+  def turnstile(assigns) do
+    assigns = assign(assigns, :site_key, SinghSabha.Turnstile.site_key())
+
+    ~H"""
+    <div class={["fieldset mb-2", @class]}>
+      <span class="label mb-1">Let us know you're human</span>
+      <div
+        id={@id}
+        phx-hook="Turnstile"
+        phx-update="ignore"
+        data-sitekey={@site_key}
+        data-action={@action}
+        class={[
+          "turnstile-frame h-[65px] w-full overflow-hidden rounded-field border bg-base-200",
+          if(@error, do: "border-error", else: "border-base-300")
+        ]}
+      >
+      </div>
+      <p :if={@error} id="turnstile-error" class="mt-1.5 flex items-center gap-2 text-sm text-error">
+        <.icon name="hero-exclamation-circle" class="size-5" /> {@error}
+      </p>
+    </div>
+    """
+  end
+
   slot :inner_block, required: true
 
   def modal_footer(assigns) do

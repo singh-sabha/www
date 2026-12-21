@@ -28,6 +28,7 @@ mix phx.server              # http://localhost:4000
 | `YOUTUBE_API_KEY`                                       | Live and scheduled stream status    |
 | `GOOGLE_API_KEY`                                        | Poster assistant (event extraction) |
 | `BUCKET_ACCESS_KEY`, `BUCKET_SECRET_KEY`, `BUCKET_HOST` | Poster/image storage                |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`            | Bot check on sign-up and guest booking (production only; dev uses Cloudflare's test keys) |
 
 Production also needs `DATABASE_URL`, `SECRET_KEY_BASE` and `PHX_HOST`; see [`config/runtime.exs`](singh_sabha/config/runtime.exs).
 

@@ -1,7 +1,7 @@
 defmodule SinghSabhaWeb.UserLive.Registration do
   use SinghSabhaWeb, :live_view
 
-  alias SinghSabha.Accounts
+  alias SinghSabha.{Accounts, Turnstile}
   alias SinghSabha.Accounts.User
 
   @impl true
@@ -37,7 +37,8 @@ defmodule SinghSabhaWeb.UserLive.Registration do
           autocomplete="username"
           required
         />
-        <.button phx-disable-with="Creating account..." class="btn btn-primary w-full">
+        <.turnstile id="registration-turnstile" action="signup" error={@turnstile_error} />
+        <.button phx-disable-with="Creating account..." class="btn btn-primary mt-4 w-full">
           Create an account
         </.button>
       </.form>
@@ -57,11 +58,33 @@ defmodule SinghSabhaWeb.UserLive.Registration do
     {:ok,
      socket
      |> assign(:page_title, "Register")
+     |> assign(:turnstile_error, nil)
      |> assign_form(changeset), temporary_assigns: [form: nil]}
   end
 
   @impl true
-  def handle_event("save", %{"user" => user_params}, socket) do
+  def handle_event("save", %{"user" => user_params} = params, socket) do
+    case Turnstile.verify_params(params) do
+      :ok ->
+        register(socket, user_params)
+
+      {:error, message} ->
+        changeset = Accounts.change_user_email(%User{}, user_params, validate_unique: false)
+
+        {:noreply,
+         socket
+         |> assign(:turnstile_error, message)
+         |> assign_form(changeset)
+         |> push_event("turnstile:reset", %{})}
+    end
+  end
+
+  def handle_event("validate", %{"user" => user_params}, socket) do
+    changeset = Accounts.change_user_email(%User{}, user_params, validate_unique: false)
+    {:noreply, assign_form(socket, Map.put(changeset, :action, :validate))}
+  end
+
+  defp register(socket, user_params) do
     case Accounts.register_user(user_params) do
       {:ok, user} ->
         {:ok, _} =
@@ -79,13 +102,13 @@ defmodule SinghSabhaWeb.UserLive.Registration do
          |> push_navigate(to: ~p"/users/log-in")}
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        {:noreply, assign_form(socket, changeset)}
+        # The token was used up by the check above, so a retry needs a new one.
+        {:noreply,
+         socket
+         |> assign(:turnstile_error, nil)
+         |> assign_form(changeset)
+         |> push_event("turnstile:reset", %{})}
     end
-  end
-
-  def handle_event("validate", %{"user" => user_params}, socket) do
-    changeset = Accounts.change_user_email(%User{}, user_params, validate_unique: false)
-    {:noreply, assign_form(socket, Map.put(changeset, :action, :validate))}
   end
 
   defp assign_form(socket, %Ecto.Changeset{} = changeset) do

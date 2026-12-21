@@ -34,6 +34,10 @@ config :singh_sabha,
   groq_base_url: System.get_env("GROQ_BASE_URL")
 
 if config_env() == :prod do
+  config :singh_sabha, :turnstile,
+    site_key: System.fetch_env!("TURNSTILE_SITE_KEY"),
+    secret_key: System.fetch_env!("TURNSTILE_SECRET_KEY")
+
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """

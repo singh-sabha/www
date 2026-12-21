@@ -50,6 +50,12 @@ config :singh_sabha, SinghSabhaWeb.Endpoint,
 # at the `config/runtime.exs`.
 config :singh_sabha, SinghSabha.Mailer, adapter: Swoosh.Adapters.Local
 
+# Cloudflare Turnstile test keys (always pass). Production overrides these in
+# runtime.exs from TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY.
+config :singh_sabha, :turnstile,
+  site_key: "1x00000000000000000000AA",
+  secret_key: "1x0000000000000000000000000000000AA"
+
 # Configure esbuild (the version is required)
 config :esbuild,
   version: "0.25.4",

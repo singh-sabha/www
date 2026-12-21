@@ -39,11 +39,14 @@ defmodule SinghSabhaWeb.UserLive.RegistrationTest do
     test "creates account but does not log in", %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/register")
 
+      Req.Test.stub(SinghSabha.Turnstile, &Req.Test.json(&1, %{"success" => true}))
+      Req.Test.allow(SinghSabha.Turnstile, self(), lv.pid)
+
       email = unique_user_email()
       form = form(lv, "#registration_form", user: valid_user_attributes(email: email))
 
       {:ok, _lv, html} =
-        render_submit(form)
+        render_submit(form, %{"cf-turnstile-response" => "token"})
         |> follow_redirect(conn, ~p"/users/log-in")
 
       assert html =~
@@ -53,6 +56,9 @@ defmodule SinghSabhaWeb.UserLive.RegistrationTest do
     test "renders errors for duplicated email", %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/register")
 
+      Req.Test.stub(SinghSabha.Turnstile, &Req.Test.json(&1, %{"success" => true}))
+      Req.Test.allow(SinghSabha.Turnstile, self(), lv.pid)
+
       user = user_fixture(%{email: "test@email.com"})
 
       result =
@@ -60,7 +66,7 @@ defmodule SinghSabhaWeb.UserLive.RegistrationTest do
         |> form("#registration_form",
           user: %{"email" => user.email}
         )
-        |> render_submit()
+        |> render_submit(%{"cf-turnstile-response" => "token"})
 
       assert result =~ "has already been taken"
     end
