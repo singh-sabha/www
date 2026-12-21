@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.5.1](https://github.com/singh-sabha/www/compare/v3.5.0...v3.5.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* hold the submit button until turnstile passes ([471c01c](https://github.com/singh-sabha/www/commit/471c01cb71085d66b80109b78a05b001246f8c5f))
+
 ## [3.5.0](https://github.com/singh-sabha/www/compare/v3.4.0...v3.5.0) (2026-12-21)
 
 
