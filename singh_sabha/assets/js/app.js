@@ -158,6 +158,71 @@ Hooks.Lightbox = {
   },
 };
 
+// Cloudflare Turnstile. The script loads once, on the first form that needs it.
+let turnstileReady;
+const loadTurnstile = () =>
+  (turnstileReady ||= new Promise((resolve, reject) => {
+    window.onTurnstileLoad = () => resolve(window.turnstile);
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+    s.async = true;
+    s.onerror = () => {
+      turnstileReady = null;
+      reject(new Error("Turnstile failed to load"));
+    };
+    document.head.appendChild(s);
+  }));
+
+Hooks.Turnstile = {
+  mounted() {
+    this.input = document.createElement("input");
+    this.input.type = "hidden";
+    this.input.name = "cf-turnstile-response";
+    this.el.appendChild(this.input);
+    // Turnstile draws its own 1px border; pull it under our frame's edge so the
+    // widget reads as part of the form field.
+    this.slot = document.createElement("div");
+    this.slot.style.margin = "-1px";
+    this.el.appendChild(this.slot);
+
+    loadTurnstile().then(() => this.renderWidget());
+
+    // Follow the site's light/dark toggle.
+    this.themeObserver = new MutationObserver(() => {
+      if (this.widget !== undefined && this.theme() !== this.renderedTheme) this.renderWidget();
+    });
+    this.themeObserver.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+
+    this.handleEvent("turnstile:reset", () => {
+      this.input.value = "";
+      if (this.widget !== undefined) window.turnstile.reset(this.widget);
+    });
+  },
+  theme() {
+    return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  },
+  renderWidget() {
+    if (!this.el.isConnected) return;
+    if (this.widget !== undefined) window.turnstile.remove(this.widget);
+    this.input.value = "";
+    this.renderedTheme = this.theme();
+    this.widget = window.turnstile.render(this.slot, {
+      sitekey: this.el.dataset.sitekey,
+      action: this.el.dataset.action,
+      theme: this.renderedTheme,
+      size: "flexible",
+      "response-field": false,
+      callback: (token) => (this.input.value = token),
+      "expired-callback": () => (this.input.value = ""),
+      "error-callback": () => (this.input.value = ""),
+    });
+  },
+  destroyed() {
+    this.themeObserver?.disconnect();
+    if (this.widget !== undefined) window.turnstile?.remove(this.widget);
+  },
+};
+
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },

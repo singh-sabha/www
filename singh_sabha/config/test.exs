@@ -54,3 +54,6 @@ config :singh_sabha, poll_live_stream: false
 # Gallery photos live in memory during tests, and the construction photos
 # aren't imported on boot.
 config :singh_sabha, storage: SinghSabha.Storage.Memory, import_gallery_seed: false
+
+# Stub Cloudflare's siteverify endpoint in tests
+config :singh_sabha, :turnstile_req_options, plug: {Req.Test, SinghSabha.Turnstile}

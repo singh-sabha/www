@@ -2,7 +2,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
   use SinghSabhaWeb, :live_component
 
   alias SinghSabha.Events.{Event, EventNotifier}
-  alias SinghSabha.Events
+  alias SinghSabha.{Events, Turnstile}
 
   attr :origin_path, :string, required: true
   attr :id, :string, required: true
@@ -97,6 +97,13 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
                 label="Public event (show on the public calendar)"
                 class="checkbox"
               />
+              <.turnstile
+                :if={!signed_in?(@current_scope)}
+                id="book-event-turnstile"
+                action="booking"
+                class="mt-2"
+                error={@turnstile_error}
+              />
             </div>
           </.modal_body>
 
@@ -131,7 +138,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
     init_params =
       prefill_registrant(init_params, socket.assigns[:current_scope] || assigns[:current_scope])
 
-    socket = assign(socket, assigns)
+    socket = socket |> assign(assigns) |> assign_new(:turnstile_error, fn -> nil end)
 
     # Only (re)build the form on first render or when opened with new defaults,
     # so parent re-renders don't wipe what the user has typed.
@@ -154,7 +161,29 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
     {:noreply, assign(socket, form: form)}
   end
 
-  def handle_event("book_event", %{"book_event" => params}, socket) do
+  def handle_event("book_event", %{"book_event" => event_params} = params, socket) do
+    if signed_in?(socket.assigns.current_scope) do
+      book(socket, event_params)
+    else
+      case Turnstile.verify_params(params) do
+        :ok ->
+          book(socket, event_params)
+
+        {:error, message} ->
+          form =
+            %Event{}
+            |> Events.guest_change_event(event_params)
+            |> to_form(as: :book_event)
+
+          {:noreply,
+           socket
+           |> assign(form: form, turnstile_error: message)
+           |> push_event("turnstile:reset", %{})}
+      end
+    end
+  end
+
+  defp book(socket, params) do
     case Events.book_event(params) do
       {:ok, event} ->
         Phoenix.PubSub.broadcast(
@@ -178,9 +207,16 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
         {:noreply, push_patch(socket, to: booked_month)}
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        {:noreply, assign(socket, form: to_form(changeset, as: :book_event))}
+        # A failed save used up the Turnstile token; get a fresh one for the retry.
+        {:noreply,
+         socket
+         |> assign(form: to_form(changeset, as: :book_event), turnstile_error: nil)
+         |> push_event("turnstile:reset", %{})}
     end
   end
+
+  defp signed_in?(%{user: user}) when not is_nil(user), do: true
+  defp signed_in?(_scope), do: false
 
   # Logged-in users shouldn't have to retype their name and email.
   defp prefill_registrant(params, %{user: user}) when not is_nil(user) do
