@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.5.0](https://github.com/singh-sabha/www/compare/v3.4.0...v3.5.0) (2026-12-21)
+
+
+### Features
+
+* require cloudflare turnstile for sign-up and guest booking ([2fc457e](https://github.com/singh-sabha/www/commit/2fc457ef40cb5c28d514455ce6bafafb5159ade6))
+
 ## [3.4.0](https://github.com/singh-sabha/www/compare/v3.3.0...v3.4.0) (2026-12-20)
 
 
