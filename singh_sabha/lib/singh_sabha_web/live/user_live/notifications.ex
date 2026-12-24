@@ -181,6 +181,16 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
 
   @impl true
   def mount(_params, _session, socket) do
+    if User.privileged?(socket.assigns.current_scope),
+      do: mount_staff(socket),
+      else:
+        {:ok,
+         socket
+         |> put_flash(:error, "Only staff can see notifications.")
+         |> redirect(to: ~p"/users/bookings")}
+  end
+
+  defp mount_staff(socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(SinghSabha.PubSub, "events")
     end

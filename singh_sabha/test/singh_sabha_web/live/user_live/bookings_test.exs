@@ -74,6 +74,16 @@ defmodule SinghSabhaWeb.UserLive.BookingsTest do
     assert html =~ ~s|value="2504752280"|
   end
 
+  test "regular users can't open notifications", %{conn: conn} do
+    conn = log_in_user(conn, user_fixture())
+
+    assert {:error, {:redirect, %{to: "/users/bookings", flash: %{"error" => _}}}} =
+             live(conn, ~p"/users/notifications")
+
+    {:ok, _view, html} = live(conn, ~p"/users/bookings")
+    refute html =~ ~s|href="/users/notifications"|
+  end
+
   test "staff are sent to notifications", %{conn: conn} do
     admin =
       user_fixture()

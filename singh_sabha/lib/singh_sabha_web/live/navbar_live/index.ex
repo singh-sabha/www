@@ -104,7 +104,7 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
                   <.icon name="hero-calendar-days" class="size-4" /> My bookings
                 </.link>
               </li>
-              <li>
+              <li :if={User.privileged?(@current_scope)}>
                 <.link href={~p"/users/notifications"} class="flex items-center gap-2">
                   <.icon
                     name={if length(@pending_events) > 0, do: "hero-bell-alert", else: "hero-bell"}
