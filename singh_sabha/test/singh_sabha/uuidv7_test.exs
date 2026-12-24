@@ -21,15 +21,12 @@ defmodule SinghSabha.UUIDv7Test do
     assert <<_::binary-size(14), "7", _::binary>> = event.id
   end
 
-  test "get_event/1 finds events by UUID or by their old integer id" do
+  test "get_event/1 finds events by UUID and ignores malformed ids" do
     event = event_fixture()
 
-    {1, _} =
-      Repo.update_all(from(e in Events.Event, where: e.id == ^event.id), set: [old_id: 123])
-
     assert Events.get_event(event.id).id == event.id
-    assert Events.get_event("123").id == event.id
-    assert Events.get_event(123).id == event.id
+    assert Events.get_event("123") == nil
+    assert Events.get_event(123) == nil
     assert Events.get_event("not-an-id") == nil
     assert Events.get_event(Ecto.UUID.generate()) == nil
   end

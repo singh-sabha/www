@@ -313,12 +313,7 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   defp apply_action(socket, :show, %{"id" => event_id}) do
     with event when not is_nil(event) <- Events.get_event(event_id),
          true <- event.is_public or User.privileged?(socket.assigns.current_scope) do
-      socket = assign(socket, :selected_event, event)
-
-      # An old integer-id link: move the address bar to the event's UUID.
-      if event_id == event.id,
-        do: socket,
-        else: push_patch(socket, to: ~p"/calendar/#{event.id}", replace: true)
+      assign(socket, :selected_event, event)
     else
       nil ->
         socket

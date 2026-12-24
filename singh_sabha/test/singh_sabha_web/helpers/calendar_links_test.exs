@@ -24,9 +24,6 @@ defmodule SinghSabhaWeb.Helpers.CalendarLinksTest do
     assert ics =~ "BEGIN:VCALENDAR\r\n"
     assert ics =~ "UID:event-019fa02f-7e98-7940-8ec3-f02af5bde69a@singhsabha.net"
 
-    assert CalendarLinks.ics([event(%{old_id: 7})], url_for: fn _ -> "" end) =~
-             "UID:event-7@singhsabha.net"
-
     assert ics =~ "DTSTART:20270103T180000Z"
     assert ics =~ "DTEND:20270103T210000Z"
     assert ics =~ "SUMMARY:Kirtan\\, Langar\\; and more"
