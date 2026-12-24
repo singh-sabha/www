@@ -57,6 +57,52 @@ defmodule SinghSabha.Events do
     |> Repo.all()
   end
 
+  # Set from the signed-in user, never from form params.
+  defp put_creator(changeset, %SinghSabha.Accounts.User{id: id}),
+    do: Ecto.Changeset.put_change(changeset, :user_id, id)
+
+  defp put_creator(changeset, _user), do: changeset
+
+  @doc """
+  Events a user created or booked, newest first. Guest bookings made with the
+  user's (confirmed) email before they signed in count as theirs too.
+  """
+  def list_user_events(%SinghSabha.Accounts.User{} = user) do
+    from(e in Event,
+      where: is_nil(e.draft_id),
+      where: ^owned_by(user),
+      order_by: [desc: e.inserted_at],
+      preload: [:event_type]
+    )
+    |> Repo.all()
+  end
+
+  @doc "The phone number from the user's most recent booking, to prefill the next one."
+  def last_phone_number(%SinghSabha.Accounts.User{} = user) do
+    from(e in Event,
+      where: ^owned_by(user),
+      where: not is_nil(e.registrant_phone_number),
+      order_by: [desc: e.inserted_at],
+      limit: 1,
+      select: e.registrant_phone_number
+    )
+    |> Repo.one()
+  end
+
+  defp owned_by(user) do
+    if user.confirmed_at do
+      email = String.downcase(user.email)
+
+      dynamic(
+        [e],
+        e.user_id == ^user.id or
+          (is_nil(e.user_id) and fragment("lower(?)", e.registrant_email) == ^email)
+      )
+    else
+      dynamic([e], e.user_id == ^user.id)
+    end
+  end
+
   defp base_query do
     from(e in Event,
       where: is_nil(e.draft_id) and is_nil(e.denied_at),
@@ -154,8 +200,9 @@ defmodule SinghSabha.Events do
   @doc """
   Creates a event.
   """
-  def create_event(attrs \\ %{}) do
+  def create_event(attrs \\ %{}, user \\ nil) do
     case Event.changeset(%Event{}, attrs)
+         |> put_creator(user)
          |> Repo.insert() do
       {:ok, event} -> {:ok, Repo.preload(event, :event_type)}
       {:error, changeset} -> {:error, changeset}
@@ -165,8 +212,9 @@ defmodule SinghSabha.Events do
   @doc """
   Books an event.
   """
-  def book_event(attrs \\ %{}) do
+  def book_event(attrs \\ %{}, user \\ nil) do
     case Event.guest_changeset(%Event{}, attrs)
+         |> put_creator(user)
          |> Repo.insert() do
       {:ok, event} -> {:ok, Repo.preload(event, :event_type)}
       {:error, changeset} -> {:error, changeset}

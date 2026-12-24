@@ -26,36 +26,22 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
         </p>
       </div>
 
-      <nav
+      <.tab_nav
         id="notification-tabs"
-        class="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-base-300)]"
-        aria-label="Notification lists"
-      >
-        <.link
-          :for={{key, label, icon} <- @tabs}
-          patch={tab_path(key)}
-          aria-current={@tab == key && "page"}
-          class={[
-            "flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition-colors",
-            if(@tab == key,
-              do: "border-base-content font-medium text-base-content",
-              else: "border-transparent text-base-content/60 hover:text-base-content"
-            )
-          ]}
-        >
-          <.icon name={icon} class="hidden size-4 sm:inline-block" />
-          {label}
-          <span
-            :if={@counts[key] > 0}
-            class={[
-              "rounded-full px-1.5 text-xs tabular-nums",
-              if(key == "requests", do: "bg-base-content text-base-100", else: "bg-base-200")
-            ]}
-          >
-            {@counts[key]}
-          </span>
-        </.link>
-      </nav>
+        label="Notification lists"
+        current={@tab}
+        tabs={
+          for {key, label, icon} <- @tabs,
+              do: %{
+                key: key,
+                label: label,
+                icon: icon,
+                path: tab_path(key),
+                count: @counts[key],
+                accent: key == "requests"
+              }
+        }
+      />
 
       <%= if @rows == [] do %>
         <div class="flex flex-col items-center justify-center gap-2 py-12 text-center">
@@ -144,22 +130,6 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
         name="hero-chevron-right"
         class="size-4 shrink-0 text-base-content/40 sm:hidden"
       />
-    </div>
-    """
-  end
-
-  attr :date, Date, required: true
-
-  # Same square tile as the calendar page header, one size smaller.
-  defp date_tile(assigns) do
-    ~H"""
-    <div class="flex size-12 shrink-0 flex-col overflow-hidden rounded-lg border border-base-300 sm:size-14">
-      <p class="flex h-5 w-full items-center justify-center bg-primary text-center text-[10px] font-semibold uppercase text-primary-content sm:h-6 sm:text-xs">
-        {Calendar.strftime(@date, "%b")}
-      </p>
-      <p class="flex w-full flex-1 items-center justify-center text-base font-bold tabular-nums sm:text-lg">
-        {@date.day}
-      </p>
     </div>
     """
   end

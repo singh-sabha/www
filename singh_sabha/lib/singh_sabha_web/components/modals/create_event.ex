@@ -133,7 +133,7 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
       |> Map.merge(%{"is_deposit_paid" => true, "is_verified" => true})
       |> Timezone.convert_datetime_params()
 
-    case Events.create_event(updated_params) do
+    case Events.create_event(updated_params, socket.assigns.current_scope.user) do
       {:ok, event} ->
         Phoenix.PubSub.broadcast(SinghSabha.PubSub, "events", {:event_created, event})
         send(self(), {:put_flash, :success, "Event created successfully!"})

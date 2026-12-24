@@ -217,6 +217,67 @@ defmodule SinghSabhaWeb.CoreComponents do
   end
 
   @doc """
+  Underlined tabs that patch the URL, with an optional count pill per tab.
+  Each tab is a map with `:key`, `:label`, `:icon`, `:path`, and optionally
+  `:count` and `:accent` (a solid count pill, for lists that need action).
+  """
+  attr :id, :string, required: true
+  attr :label, :string, required: true
+  attr :tabs, :list, required: true
+  attr :current, :string, required: true
+
+  def tab_nav(assigns) do
+    ~H"""
+    <nav
+      id={@id}
+      class="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-base-300)]"
+      aria-label={@label}
+    >
+      <.link
+        :for={tab <- @tabs}
+        patch={tab.path}
+        aria-current={@current == tab.key && "page"}
+        class={[
+          "flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition-colors",
+          if(@current == tab.key,
+            do: "border-base-content font-medium text-base-content",
+            else: "border-transparent text-base-content/60 hover:text-base-content"
+          )
+        ]}
+      >
+        <.icon name={tab.icon} class="hidden size-4 sm:inline-block" />
+        {tab.label}
+        <span
+          :if={(tab[:count] || 0) > 0}
+          class={[
+            "rounded-full px-1.5 text-xs tabular-nums",
+            if(tab[:accent], do: "bg-base-content text-base-100", else: "bg-base-200")
+          ]}
+        >
+          {tab.count}
+        </span>
+      </.link>
+    </nav>
+    """
+  end
+
+  @doc "A small calendar-page tile: month on a coloured band, day below."
+  attr :date, Date, required: true
+
+  def date_tile(assigns) do
+    ~H"""
+    <div class="flex size-12 shrink-0 flex-col overflow-hidden rounded-lg border border-base-300 sm:size-14">
+      <p class="flex h-5 w-full items-center justify-center bg-primary text-center text-[10px] font-semibold uppercase text-primary-content sm:h-6 sm:text-xs">
+        {Calendar.strftime(@date, "%b")}
+      </p>
+      <p class="flex w-full flex-1 items-center justify-center text-base font-bold tabular-nums sm:text-lg">
+        {@date.day}
+      </p>
+    </div>
+    """
+  end
+
+  @doc """
   Renders the centred title + description used at the top of each home page section.
 
   ## Examples
