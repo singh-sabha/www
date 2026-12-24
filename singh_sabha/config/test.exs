@@ -57,3 +57,6 @@ config :singh_sabha, storage: SinghSabha.Storage.Memory, import_gallery_seed: fa
 
 # Stub Cloudflare's siteverify endpoint in tests
 config :singh_sabha, :turnstile_req_options, plug: {Req.Test, SinghSabha.Turnstile}
+
+# Look up Stripe Checkout sessions from a stub instead of Stripe
+config :singh_sabha, :checkout_sessions, SinghSabha.CheckoutSessionStub

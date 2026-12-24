@@ -56,7 +56,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Donations do
             href={@stripe_url}
             target="_blank"
             rel="noopener noreferrer"
-            class="btn btn-sm mt-auto gap-2"
+            class="btn btn-sm mt-auto gap-2 border-base-300"
           >
             Donate with Stripe
           </a>

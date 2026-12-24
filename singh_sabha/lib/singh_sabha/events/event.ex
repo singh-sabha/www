@@ -20,11 +20,15 @@ defmodule SinghSabha.Events.Event do
     field :status_token, :string
     field :denied_at, :utc_datetime
     field :denial_reason, :string
+    field :approved_at, :utc_datetime
+    field :form_reminded_at, :utc_datetime
+    field :form_overdue_at, :utc_datetime
 
     belongs_to :event_type, SinghSabha.Events.EventType, foreign_key: :type
     belongs_to :draft, SinghSabha.Drafts.Draft
     # Who created it: the account that booked it, or the staff member who added it.
     belongs_to :user, SinghSabha.Accounts.User
+    has_one :anand_karaj_form, SinghSabha.AnandKaraj.Form
 
     timestamps()
   end
@@ -41,7 +45,8 @@ defmodule SinghSabha.Events.Event do
       :note,
       :is_verified,
       :is_public,
-      :is_deposit_paid
+      :is_deposit_paid,
+      :approved_at
     ])
     |> validate_required([:type, :start, :end, :occasion])
     |> validate_event_period()

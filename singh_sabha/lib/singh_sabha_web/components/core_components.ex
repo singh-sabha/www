@@ -53,7 +53,13 @@ defmodule SinghSabhaWeb.CoreComponents do
   slot :inner_block, doc: "the optional inner block that renders the flash message"
 
   def flash(assigns) do
-    assigns = assign_new(assigns, :id, fn -> "flash-#{assigns.kind}" end)
+    assigns =
+      assigns
+      |> assign_new(:id, fn -> "flash-#{assigns.kind}" end)
+      # Flash messages close on their own (errors stay up longer); the
+      # connection notices, which pass their own text, stay until fixed.
+      |> assign(:auto_close, assigns.inner_block == [])
+      |> assign(:duration, if(assigns.kind == :error, do: 8000, else: 5000))
 
     ~H"""
     <div
@@ -62,10 +68,11 @@ defmodule SinghSabhaWeb.CoreComponents do
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
       class="toast toast-top toast-end z-50 mt-16"
+      phx-hook={@auto_close && "AutoCloseFlash"}
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
+        "alert relative w-80 sm:w-96 max-w-80 sm:max-w-96 overflow-hidden text-wrap",
         @kind == :info && Colour.alert_colour(:blue),
         @kind == :warning && Colour.alert_colour(:yellow),
         @kind == :success && Colour.alert_colour(:green),
@@ -83,6 +90,12 @@ defmodule SinghSabhaWeb.CoreComponents do
         <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
           <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
         </button>
+        <div
+          :if={@auto_close}
+          data-flash-countdown
+          class="flash-countdown absolute inset-x-0 bottom-0 h-0.5 origin-left bg-base-content/30"
+          style={"animation-duration: #{@duration}ms"}
+        />
       </div>
     </div>
     """
@@ -480,14 +493,14 @@ defmodule SinghSabhaWeb.CoreComponents do
           disabled={@rest[:disabled]}
           form={@rest[:form]}
         />
-        <span class="label">
+        <span class="label items-start whitespace-normal leading-snug">
           <input
             type="checkbox"
             id={@id}
             name={@name}
             value="true"
             checked={@checked}
-            class={@class || "checkbox checkbox-sm"}
+            class={@class || "checkbox checkbox-sm mt-px shrink-0"}
             {@rest}
           />{@label}
         </span>

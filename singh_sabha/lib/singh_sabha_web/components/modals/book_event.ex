@@ -83,6 +83,28 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
                 The preferred day. We'll confirm the exact time with you.
               </p>
 
+              <div
+                :if={anand_karaj?(@form, @event_types)}
+                id="anand-karaj-guidance"
+                class="alert mb-3 border-base-300 bg-base-200/60 text-sm"
+              >
+                <.icon name="hero-information-circle" class="size-5 shrink-0" />
+                <div>
+                  <p class="font-medium">Planning an Anand Karaj</p>
+                  <ul class="mt-1 list-disc space-y-0.5 pl-4 text-base-content/70">
+                    <li>Choose a date at least 4 weeks away.</li>
+                    <li>
+                      Once we approve the date, you'll sign the
+                      <a href={SinghSabha.AnandKaraj.pdf_path()} target="_blank" class="link">
+                        booking form
+                      </a>
+                      and upload it with the bride's and groom's ID.
+                    </li>
+                    <li>After we've checked the form, you pay the deposit online.</li>
+                  </ul>
+                </div>
+              </div>
+
               <.input
                 field={@form[:note]}
                 type="textarea"
@@ -195,16 +217,11 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
         EventNotifier.event_confirmation(event)
         EventNotifier.admin_notification(event)
 
-        send(
-          self(),
-          {:put_flash, :success,
-           "Event booking submitted successfully! Please check your email for confirmation."}
-        )
-
-        # land on the month that was booked so the request isn't "lost"
-        booked_month = ~p"/calendar?#{[view: "month", date: Date.to_iso8601(event.requested)]}"
-
-        {:noreply, push_patch(socket, to: booked_month)}
+        # The booking page shows what happens next and stays up to date.
+        {:noreply,
+         socket
+         |> put_flash(:success, "Request sent. We've emailed you a link to this page.")
+         |> push_navigate(to: ~p"/bookings/#{event.status_token}")}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         # A failed save used up the Turnstile token; get a fresh one for the retry.
@@ -231,4 +248,9 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
   end
 
   defp prefill_registrant(params, _scope), do: params
+
+  defp anand_karaj?(form, event_types) do
+    selected = to_string(form[:type].value)
+    Enum.any?(event_types, &(&1.display_name == "Anand Karaj" and to_string(&1.id) == selected))
+  end
 end

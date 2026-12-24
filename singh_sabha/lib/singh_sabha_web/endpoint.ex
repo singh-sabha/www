@@ -43,6 +43,8 @@ defmodule SinghSabhaWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
+  plug SinghSabhaWeb.Plugs.StripeWebhook, handler: SinghSabhaWeb.StripeHandler
+
   plug Plug.Parsers,
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],

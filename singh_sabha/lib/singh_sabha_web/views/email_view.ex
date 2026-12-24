@@ -11,6 +11,16 @@ defmodule SinghSabhaWeb.EmailView do
 
   def status_url(_event), do: nil
 
+  # Staff links: each email sent to admins and mods opens the thing to act on.
+  @doc "The request's review screen in Notifications."
+  def review_url(event), do: SinghSabhaWeb.Endpoint.url() <> "/users/notifications/" <> event.id
+
+  @doc "The staff page for an Anand Karaj booking form."
+  def staff_form_url(event), do: SinghSabhaWeb.Endpoint.url() <> "/users/anand-karaj/" <> event.id
+
+  @doc "The event on the calendar."
+  def event_url(event), do: SinghSabhaWeb.Endpoint.url() <> "/calendar/" <> event.id
+
   # Events are stored in UTC; emails always show the Gurdwara's local time.
   # Plain dates (e.g. an event's `requested` day) have no zone and pass through.
   defp local(%DateTime{} = datetime), do: Timezone.utc_to_local(datetime)

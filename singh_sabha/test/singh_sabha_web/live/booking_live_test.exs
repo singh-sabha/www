@@ -46,10 +46,10 @@ defmodule SinghSabhaWeb.BookingLiveTest do
       refute html =~ "Pay deposit"
     end
 
-    test "offers payment and calendar links once approved", %{conn: conn} do
+    test "offers payment once approved, and calendar links once confirmed", %{conn: conn} do
       event = booking()
 
-      {:ok, _} =
+      {:ok, approved} =
         Events.update_event(event, %{
           start: ~U[2027-05-01 17:00:00Z],
           end: ~U[2027-05-01 19:00:00Z],
@@ -60,6 +60,11 @@ defmodule SinghSabhaWeb.BookingLiveTest do
 
       assert html =~ "Deposit due"
       assert html =~ "Pay deposit"
+      refute html =~ "Add to Google Calendar"
+
+      {:ok, _} = Events.update_event(approved, %{is_deposit_paid: true})
+      {:ok, _view, html} = live(conn, ~p"/bookings/#{event.status_token}")
+
       assert html =~ "Add to Google Calendar"
       assert html =~ ~p"/bookings/#{event.status_token}/event.ics"
     end

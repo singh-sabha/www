@@ -12,15 +12,15 @@
         <span class="label">
           {if event.all_day, do: "All day", else: format_time(event.start)}:
         </span>
-        {event.occasion}
+        <a href={event_url(event)}>{event.occasion}</a>
       </p>
     <% end %>
   </div>
 <% end %>
 
-<p class="text">
-  Please review this week's scheduled events.
-</p>
+<a href={SinghSabhaWeb.Endpoint.url() <> "/calendar?view=week"} class="button">
+  Open the Calendar
+</a>
 
 <div class="footer">
   <img

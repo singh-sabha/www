@@ -21,7 +21,7 @@ defmodule SinghSabhaWeb.Components.Footer do
         <.link navigate={~p"/calendar"} class="link link-hover py-1">Calendar</.link>
         <.link navigate={~p"/calendar/new"} class="link link-hover py-1">Book an event</.link>
         <a
-          href={String.replace(url(~p"/calendar/feed.ics"), ~r/^https?:/, "webcal:")}
+          href={feed_url()}
           class="link link-hover py-1"
           title="Add the Gurdwara's public events to your calendar app"
         >
@@ -90,5 +90,15 @@ defmodule SinghSabhaWeb.Components.Footer do
       </nav>
     </footer>
     """
+  end
+
+  # Calendar apps fetch webcal:// over HTTPS, so only offer it where the site has
+  # HTTPS. In local dev the plain link downloads the .ics file instead.
+  defp feed_url do
+    url = url(~p"/calendar/feed.ics")
+
+    if String.starts_with?(url, "https:"),
+      do: String.replace(url, ~r/^https:/, "webcal:"),
+      else: url
   end
 end

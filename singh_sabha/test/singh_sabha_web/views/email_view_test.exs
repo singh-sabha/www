@@ -59,12 +59,13 @@ defmodule SinghSabhaWeb.EmailViewTest do
     end
 
     test "anand_karaj_approved shows local times" do
-      assert {:ok, _} = EventNotifier.anand_karaj_approved(event())
+      assert {:ok, _} = EventNotifier.anand_karaj_approved(event(%{status_token: "tok123"}))
 
       assert_email_sent(fn email ->
         assert email.html_body =~ "Anand Karaj Date Approved"
         assert email.html_body =~ local_range()
-        assert email.html_body =~ "Download Booking Form"
+        assert email.html_body =~ "Upload the Booking Form"
+        assert email.html_body =~ "/bookings/tok123/anand-karaj"
       end)
     end
 
@@ -102,6 +103,21 @@ defmodule SinghSabhaWeb.EmailViewTest do
         )
 
       refute html =~ "Additional Notes"
+    end
+
+    test "staff emails link to what needs their attention" do
+      id = "019fa02f-7e98-7940-8ec3-f02af5bde69a"
+
+      assert Phoenix.View.render_to_string(EmailView, "admin_notification.html", event: event()) =~
+               ~s|href="#{SinghSabhaWeb.Endpoint.url()}/users/notifications/#{id}"|
+
+      assert Phoenix.View.render_to_string(EmailView, "anand_karaj_form_submitted.html",
+               event: event()
+             ) =~ ~s|href="#{SinghSabhaWeb.Endpoint.url()}/users/anand-karaj/#{id}"|
+
+      assert Phoenix.View.render_to_string(EmailView, "admin_weekly_events.html",
+               events_by_day: [{"Monday", [event()]}]
+             ) =~ ~s|href="#{SinghSabhaWeb.Endpoint.url()}/calendar/#{id}"|
     end
 
     test "admin_upcoming_events lists events by day" do

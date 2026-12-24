@@ -5,7 +5,7 @@ defmodule SinghSabhaWeb.BookingLive.Show do
   """
   use SinghSabhaWeb, :live_view
 
-  alias SinghSabha.{Events, Payments}
+  alias SinghSabha.{AnandKaraj, Events, Payments}
   alias SinghSabhaWeb.Helpers.{BookingStatus, CalendarLinks, Colour, EventType, Timezone}
 
   @impl true
@@ -13,7 +13,17 @@ defmodule SinghSabhaWeb.BookingLive.Show do
     ~H"""
     <div class="mx-auto max-w-2xl space-y-6">
       <div class="space-y-1">
-        <p class="text-sm text-base-content/60">Booking request</p>
+        <.link
+          :if={back = back_link(@current_scope)}
+          id="booking-back"
+          navigate={elem(back, 0)}
+          class="inline-flex items-center gap-1 text-sm text-base-content/60 hover:text-base-content"
+        >
+          <.icon name="hero-arrow-left" class="size-4" /> {elem(back, 1)}
+        </.link>
+        <p :if={!back_link(@current_scope)} class="text-sm text-base-content/60">
+          Booking request
+        </p>
         <h1 class="text-3xl font-semibold tracking-tight">{@event.occasion}</h1>
       </div>
 
@@ -53,7 +63,10 @@ defmodule SinghSabhaWeb.BookingLive.Show do
         </.detail_item>
       </.detail_list>
 
-      <ol class="grid grid-cols-3 gap-2 text-xs">
+      <ol class={[
+        "grid gap-2 text-xs",
+        if(AnandKaraj.applies?(@event), do: "grid-cols-4", else: "grid-cols-3")
+      ]}>
         <li :for={{label, state} <- steps(@event)} class="space-y-1.5">
           <div class={[
             "h-1 rounded-full",
@@ -69,6 +82,14 @@ defmodule SinghSabhaWeb.BookingLive.Show do
       </ol>
 
       <div class="flex flex-wrap gap-2">
+        <.link
+          :if={AnandKaraj.stage(@event) == :upload}
+          id="complete-form"
+          navigate={~p"/bookings/#{@event.status_token}/anand-karaj"}
+          class="btn btn-primary"
+        >
+          <.icon name="hero-arrow-up-tray" class="size-4" /> Upload booking form
+        </.link>
         <button
           :if={awaiting_payment?(@event)}
           type="button"
@@ -78,7 +99,8 @@ defmodule SinghSabhaWeb.BookingLive.Show do
         >
           <.icon name="hero-credit-card" class="size-4" /> Pay deposit
         </button>
-        <%= if @event.start && is_nil(@event.denied_at) do %>
+        <%!-- Only a confirmed booking is final enough to put in a calendar. --%>
+        <%= if @event.start && is_nil(@event.denied_at) && @event.is_verified && paid_or_free?(@event) do %>
           <a
             href={CalendarLinks.google_url(@event, url(~p"/bookings/#{@event.status_token}"))}
             target="_blank"
@@ -164,6 +186,24 @@ defmodule SinghSabhaWeb.BookingLive.Show do
     do: "We've received your request and will email you once we've confirmed a time."
 
   defp status_message(event) do
+    form = AnandKaraj.form(event)
+
+    case AnandKaraj.stage(event) do
+      :upload when is_binary(form.changes_note) ->
+        "We need a new copy of your booking form: #{form.changes_note}"
+
+      :upload ->
+        "Your date is approved. Upload the signed booking form and IDs, then pay the deposit."
+
+      :review ->
+        "Thanks, we've received your booking form. We'll email you once it's checked."
+
+      _ ->
+        status_message_paid(event)
+    end
+  end
+
+  defp status_message_paid(event) do
     if paid_or_free?(event),
       do: "Your booking is confirmed. We look forward to seeing you.",
       else: "Your time is set. Pay the deposit to confirm your booking."
@@ -181,10 +221,35 @@ defmodule SinghSabhaWeb.BookingLive.Show do
       cond do
         event.denied_at -> {"Deposit", :stopped}
         event.is_verified and paid_or_free?(event) -> {"Confirmed", :done}
+        AnandKaraj.form_due?(event) -> {"Deposit", :todo}
         event.is_verified -> {"Deposit due", :current}
         true -> {"Deposit", :todo}
       end
 
-    [{"Received", :done}, reviewed, paid]
+    if AnandKaraj.applies?(event),
+      do: [{"Received", :done}, reviewed, form_step(event), paid],
+      else: [{"Received", :done}, reviewed, paid]
   end
+
+  defp form_step(event) do
+    cond do
+      event.denied_at -> {"Booking form", :stopped}
+      true -> form_step_for(AnandKaraj.stage(event))
+    end
+  end
+
+  defp form_step_for(:complete), do: {"Form accepted", :done}
+  defp form_step_for(:review), do: {"Form being checked", :current}
+  defp form_step_for(:upload), do: {"Form due", :current}
+  defp form_step_for(nil), do: {"Booking form", :todo}
+
+  # Signed-in visitors came from My bookings (or Notifications, for staff);
+  # guests arrive from an email link and have nowhere to go back to.
+  defp back_link(%{user: %{}} = scope) do
+    if SinghSabhaWeb.Helpers.User.privileged?(scope),
+      do: {~p"/users/notifications", "Notifications"},
+      else: {~p"/users/bookings", "My bookings"}
+  end
+
+  defp back_link(_scope), do: nil
 end

@@ -1,24 +1,48 @@
 defmodule SinghSabhaWeb.ErrorHTML do
   @moduledoc """
-  This module is invoked by your endpoint in case of errors on HTML requests.
-
-  See config/config.exs.
+  Error pages for HTML requests: 404 and 500 get a styled page, anything else
+  falls back to the plain status message. Rendered inside the root layout (see
+  `render_errors` in config/config.exs), so they pick up the site's styles and theme.
   """
   use SinghSabhaWeb, :html
 
-  # If you want to customize your error pages,
-  # uncomment the embed_templates/1 call below
-  # and add pages to the error directory:
-  #
-  #   * lib/singh_sabha_web/controllers/error_html/404.html.heex
-  #   * lib/singh_sabha_web/controllers/error_html/500.html.heex
-  #
-  # embed_templates "error_html/*"
+  embed_templates "error_html/*"
 
-  # The default is to render a plain text page based on
-  # the template name. For example, "404.html" becomes
-  # "Not Found".
   def render(template, _assigns) do
     Phoenix.Controller.status_message_from_template(template)
+  end
+
+  attr :code, :string, required: true
+  attr :title, :string, required: true
+  slot :inner_block, required: true
+
+  def error_page(assigns) do
+    ~H"""
+    <main id="main-content" class="flex flex-1 items-center justify-center px-6 py-16">
+      <div class="w-full max-w-md text-center">
+        <a href={~p"/"} class="inline-flex items-center gap-2 text-sm font-semibold">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-5"
+            aria-hidden="true"
+          >
+            <path d="M18 22V2.8a.8.8 0 0 0-1.17-.71L5.45 7.78a.8.8 0 0 0 0 1.44L18 15.5" />
+          </svg>
+          Gurdwara Singh Sabha
+        </a>
+
+        <p class="mt-12 text-sm font-medium tabular-nums text-base-content/50">{@code}</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight">{@title}</h1>
+
+        {render_slot(@inner_block)}
+      </div>
+    </main>
+    """
   end
 end

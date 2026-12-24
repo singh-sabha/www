@@ -1,0 +1,44 @@
+<h1 class="heading">Please Send a New Copy</h1>
+
+<p class="text">
+  Hi {@event.registrant_full_name}, we looked over your Anand Karaj booking form and need a new copy before we can continue.
+</p>
+
+<div class="card">
+  <p class="card-title">
+    {@event.occasion}
+  </p>
+
+  <p class="card-text">
+    <span class="label">Date:</span>
+    {format_date_range(@event.start, @event.end)}
+  </p>
+</div>
+
+<%= if note = @event.anand_karaj_form && @event.anand_karaj_form.changes_note do %>
+  <div class="card">
+    <p class="card-title">Note from our team</p>
+    <p class="card-text" style="white-space: pre-line;">{note}</p>
+  </div>
+<% end %>
+
+<%= if url = status_url(@event) do %>
+  <a href={url <> "/anand-karaj"} class="button">
+    Upload a New Copy
+  </a>
+<% end %>
+
+<p class="text muted italic" style="font-size: 0.875rem;">
+  Please note: This inbox is not monitored. For questions, contact us directly at <a href="mailto:bookings@singhsabha.net">bookings@singhsabha.net</a>.
+</p>
+
+<div class="footer">
+  <img
+    src="https://singhsabha.net/images/logo-email.png"
+    alt="Singh Sabha Logo"
+    class="logo"
+  />
+  <p>
+    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
+  </p>
+</div>

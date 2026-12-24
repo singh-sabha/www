@@ -173,6 +173,16 @@ const loadTurnstile = () =>
     document.head.appendChild(s);
   }));
 
+// Closes a flash message once its countdown bar runs out. Hovering pauses it.
+Hooks.AutoCloseFlash = {
+  mounted() {
+    this.bar = this.el.querySelector("[data-flash-countdown]")
+    this.bar?.addEventListener("animationend", () => {
+      this.liveSocket.execJS(this.el, this.el.getAttribute("phx-click"))
+    })
+  },
+}
+
 Hooks.Turnstile = {
   mounted() {
     this.input = document.createElement("input");
@@ -310,6 +320,14 @@ if (process.env.NODE_ENV === "development") {
     },
   );
 }
+
+// After a failed submit, bring the first highlighted field into view.
+window.addEventListener("phx:scroll-to-error", () => {
+  requestAnimationFrame(() => {
+    const el = document.querySelector("[data-field-error], .text-error, .input-error, .border-error")
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" })
+  })
+})
 
 window.addEventListener("scroll-to-content", (e) => {
   const target = document.querySelector(e.detail.target);

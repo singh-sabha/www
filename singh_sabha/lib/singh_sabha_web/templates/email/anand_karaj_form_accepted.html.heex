@@ -1,0 +1,39 @@
+<h1 class="heading">Your Booking Form Is Complete</h1>
+
+<p class="text">
+  Hi {@event.registrant_full_name}, thank you. We've checked your signed booking form and ID copies, and everything is in order.
+</p>
+
+<div class="card">
+  <p class="card-title">
+    {@event.occasion}
+  </p>
+
+  <p class="card-text">
+    <span class="label">Date:</span>
+    {format_date_range(@event.start, @event.end)}
+  </p>
+</div>
+
+<%= if url = status_url(@event) do %>
+  <p class="text">The last step is the deposit, which confirms your booking.</p>
+
+  <a href={url} class="button">
+    Pay the Deposit
+  </a>
+<% end %>
+
+<p class="text muted italic" style="font-size: 0.875rem;">
+  Please note: This inbox is not monitored. For questions, contact us directly at <a href="mailto:bookings@singhsabha.net">bookings@singhsabha.net</a>.
+</p>
+
+<div class="footer">
+  <img
+    src="https://singhsabha.net/images/logo-email.png"
+    alt="Singh Sabha Logo"
+    class="logo"
+  />
+  <p>
+    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
+  </p>
+</div>
