@@ -44,11 +44,14 @@ defmodule SinghSabha.Drafts do
   Get a draft and it's associated events
   """
   def get_draft(id) do
-    from(d in Draft,
-      where: d.id == ^id,
-      preload: [events: [:event_type]]
-    )
-    |> Repo.one()
+    case Ecto.UUID.cast(id) do
+      {:ok, uuid} ->
+        from(d in Draft, where: d.id == ^uuid, preload: [events: [:event_type]])
+        |> Repo.one()
+
+      :error ->
+        nil
+    end
   end
 
   @doc """

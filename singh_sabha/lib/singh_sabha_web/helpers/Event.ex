@@ -1,14 +1,6 @@
 defmodule SinghSabhaWeb.Helpers.Event do
-  def find_event(event_id, events) when is_binary(event_id) do
-    Enum.find(events, fn event ->
-      event.id == String.to_integer(event_id)
-    end)
-  end
-
-  def find_event(event_id, events) when is_integer(event_id) do
-    Enum.find(events, fn event ->
-      event.id == event_id
-    end)
+  def find_event(event_id, events) do
+    Enum.find(events, &(&1.id == event_id))
   end
 
   def partition_events(events) do

@@ -1,5 +1,5 @@
 defmodule SinghSabha.Accounts.UserToken do
-  use Ecto.Schema
+  use SinghSabha.Schema
   import Ecto.Query
   alias SinghSabha.Accounts.UserToken
 

@@ -245,7 +245,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
   attr :icon, :string, required: true
   attr :label, :string, required: true
   attr :event, :string, required: true
-  attr :id, :integer, required: true
+  attr :id, :string, required: true
   attr :dir, :string, default: nil
   attr :confirm, :string, default: nil
 
@@ -466,8 +466,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
   defp apply_action(socket, :index, _params), do: assign(socket, :selected, nil)
 
   defp apply_action(socket, :show, %{"id" => id}) do
-    with {photo_id, ""} <- Integer.parse(id),
-         %{} = selected <- find_photo(socket.assigns.albums, photo_id) do
+    with %{} = selected <- find_photo(socket.assigns.albums, id) do
       assign(socket, :selected, selected)
     else
       _ ->

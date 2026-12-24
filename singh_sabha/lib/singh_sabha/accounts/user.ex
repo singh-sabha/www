@@ -1,5 +1,5 @@
 defmodule SinghSabha.Accounts.User do
-  use Ecto.Schema
+  use SinghSabha.Schema
   import Ecto.Changeset
 
   @valid_roles ~w(user mod admin)

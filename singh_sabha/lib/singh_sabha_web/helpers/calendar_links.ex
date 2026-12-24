@@ -63,7 +63,9 @@ defmodule SinghSabhaWeb.Helpers.CalendarLinks do
   defp vevent(event, url, now) do
     [
       "BEGIN:VEVENT",
-      "UID:event-#{event.id}@singhsabha.net",
+      # Events from before UUID ids keep their old UID, so calendars that
+      # subscribed to the feed update them instead of adding duplicates.
+      "UID:event-#{event.old_id || event.id}@singhsabha.net",
       "DTSTAMP:#{now}"
     ] ++
       dtstart_dtend(event) ++

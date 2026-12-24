@@ -1,5 +1,5 @@
 defmodule SinghSabha.Events.EventType do
-  use Ecto.Schema
+  use SinghSabha.Schema
   import Ecto.Changeset
 
   schema "event_types" do

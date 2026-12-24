@@ -313,7 +313,12 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   defp apply_action(socket, :show, %{"id" => event_id}) do
     with event when not is_nil(event) <- Events.get_event(event_id),
          true <- event.is_public or User.privileged?(socket.assigns.current_scope) do
-      assign(socket, :selected_event, event)
+      socket = assign(socket, :selected_event, event)
+
+      # An old integer-id link: move the address bar to the event's UUID.
+      if event_id == event.id,
+        do: socket,
+        else: push_patch(socket, to: ~p"/calendar/#{event.id}", replace: true)
     else
       nil ->
         socket
@@ -457,12 +462,7 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   # `?type=<id>` pre-selects an event type (e.g. from a home page service card),
   # but only if it is one the current user is allowed to book.
   defp selected_type(%{"type" => type}, event_types) do
-    with {id, ""} <- Integer.parse(type),
-         true <- Enum.any?(event_types, &(&1.id == id)) do
-      id
-    else
-      _ -> nil
-    end
+    if Enum.any?(event_types, &(&1.id == type)), do: type
   end
 
   defp selected_type(_params, _event_types), do: nil

@@ -1,5 +1,5 @@
 defmodule SinghSabha.Gallery.Album do
-  use Ecto.Schema
+  use SinghSabha.Schema
   import Ecto.Changeset
 
   schema "albums" do

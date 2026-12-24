@@ -23,9 +23,12 @@ defmodule SinghSabhaWeb.EmailViewTest do
   defp event(attrs \\ %{}) do
     struct!(
       %Event{
-        id: 42,
+        id: "019fa02f-7e98-7940-8ec3-f02af5bde69a",
         occasion: "Anand Karaj",
-        event_type: %EventType{id: 1, display_name: "Anand Karaj"},
+        event_type: %EventType{
+          id: "019fa02f-0000-7000-8000-000000000001",
+          display_name: "Anand Karaj"
+        },
         requested: ~D[2027-03-01],
         start: @start,
         end: @finish,
