@@ -106,6 +106,7 @@ defmodule SinghSabhaWeb.Router do
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
 
+      live "/users/bookings", UserLive.Bookings, :index
       live "/users/notifications", UserLive.Notifications, :index
       live "/users/notifications/:id", UserLive.Notifications, :review
     end

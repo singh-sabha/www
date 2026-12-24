@@ -23,6 +23,8 @@ defmodule SinghSabha.Events.Event do
 
     belongs_to :event_type, SinghSabha.Events.EventType, foreign_key: :type
     belongs_to :draft, SinghSabha.Drafts.Draft
+    # Who created it: the account that booked it, or the staff member who added it.
+    belongs_to :user, SinghSabha.Accounts.User
 
     timestamps()
   end

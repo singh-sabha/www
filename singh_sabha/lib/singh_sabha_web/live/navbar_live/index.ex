@@ -99,6 +99,11 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
                   </span>
                 </span>
               </li>
+              <li :if={!User.privileged?(@current_scope)}>
+                <.link navigate={~p"/users/bookings"} class="flex items-center gap-2">
+                  <.icon name="hero-calendar-days" class="size-4" /> My bookings
+                </.link>
+              </li>
               <li>
                 <.link href={~p"/users/notifications"} class="flex items-center gap-2">
                   <.icon

@@ -58,7 +58,7 @@ defmodule SinghSabhaWeb.BookingLiveTest do
 
       {:ok, _view, html} = live(conn, ~p"/bookings/#{event.status_token}")
 
-      assert html =~ "Approved – deposit due"
+      assert html =~ "Deposit due"
       assert html =~ "Pay deposit"
       assert html =~ "Add to Google Calendar"
       assert html =~ ~p"/bookings/#{event.status_token}/event.ics"

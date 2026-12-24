@@ -6,7 +6,7 @@ defmodule SinghSabhaWeb.BookingLive.Show do
   use SinghSabhaWeb, :live_view
 
   alias SinghSabha.{Events, Payments}
-  alias SinghSabhaWeb.Helpers.{CalendarLinks, Colour, EventType, Timezone}
+  alias SinghSabhaWeb.Helpers.{BookingStatus, CalendarLinks, Colour, EventType, Timezone}
 
   @impl true
   def render(assigns) do
@@ -58,7 +58,7 @@ defmodule SinghSabhaWeb.BookingLive.Show do
           <div class={[
             "h-1 rounded-full",
             state == :done && "bg-base-content",
-            state == :current && "bg-base-content/40",
+            state == :current && "animate-pulse bg-base-content/40",
             state in [:todo, :stopped] && "bg-base-300"
           ]}>
           </div>
@@ -152,20 +152,9 @@ defmodule SinghSabhaWeb.BookingLive.Show do
     |> assign(:status, status(event))
   end
 
-  defp awaiting_payment?(event),
-    do: is_nil(event.denied_at) and event.is_verified and not paid_or_free?(event)
-
-  defp paid_or_free?(event),
-    do: event.is_deposit_paid or not Payments.deposit_required?(event)
-
-  defp status(%{denied_at: %DateTime{}}), do: {"Not approved", :red, "hero-x-circle"}
-  defp status(%{is_verified: false}), do: {"Under review", :yellow, "hero-clock"}
-
-  defp status(event) do
-    if paid_or_free?(event),
-      do: {"Confirmed", :green, "hero-check-circle"},
-      else: {"Approved – deposit due", :yellow, "hero-currency-dollar"}
-  end
+  defdelegate awaiting_payment?(event), to: BookingStatus
+  defdelegate paid_or_free?(event), to: BookingStatus
+  defdelegate status(event), to: BookingStatus
 
   defp status_message(%{denied_at: %DateTime{}}),
     do:

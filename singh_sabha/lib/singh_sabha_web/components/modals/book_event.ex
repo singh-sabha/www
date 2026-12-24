@@ -184,7 +184,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
   end
 
   defp book(socket, params) do
-    case Events.book_event(params) do
+    case Events.book_event(params, current_user(socket.assigns.current_scope)) do
       {:ok, event} ->
         Phoenix.PubSub.broadcast(
           SinghSabha.PubSub,
@@ -215,14 +215,19 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
     end
   end
 
+  defp current_user(%{user: user}), do: user
+  defp current_user(_scope), do: nil
+
   defp signed_in?(%{user: user}) when not is_nil(user), do: true
   defp signed_in?(_scope), do: false
 
-  # Logged-in users shouldn't have to retype their name and email.
+  # Logged-in users shouldn't have to retype their name, email, or the phone
+  # number from their last booking.
   defp prefill_registrant(params, %{user: user}) when not is_nil(user) do
     params
     |> Map.put_new("registrant_full_name", user.full_name)
     |> Map.put_new("registrant_email", user.email)
+    |> Map.put_new_lazy("registrant_phone_number", fn -> Events.last_phone_number(user) end)
   end
 
   defp prefill_registrant(params, _scope), do: params
