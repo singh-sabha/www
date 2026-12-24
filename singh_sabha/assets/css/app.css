@@ -208,3 +208,17 @@ form:has(input[name="cf-turnstile-response"][data-pending])
   pointer-events: none;
   cursor: not-allowed;
 }
+
+/* Flash messages: a bar that shrinks until the message closes itself. */
+@keyframes flash-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.flash-countdown {
+  animation-name: flash-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.alert:hover .flash-countdown {
+  animation-play-state: paused;
+}

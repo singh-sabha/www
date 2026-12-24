@@ -1,7 +1,7 @@
 defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
   use SinghSabhaWeb, :live_component
 
-  alias SinghSabha.Payments
+  alias SinghSabha.{AnandKaraj, Payments}
 
   alias SinghSabhaWeb.Helpers.{
     CalendarLinks,
@@ -66,7 +66,13 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
           >
             <div class="flex items-start gap-3">
               <.icon name="hero-currency-dollar" class="size-5 shrink-0" />
-              <span>
+              <span :if={AnandKaraj.stage(@selected_event) == :upload}>
+                Waiting on the signed booking form. The link was sent to {@selected_event.registrant_email}.
+              </span>
+              <span :if={AnandKaraj.stage(@selected_event) == :review}>
+                The family uploaded their booking form. It needs checking before the deposit.
+              </span>
+              <span :if={!AnandKaraj.form_due?(@selected_event)}>
                 Awaiting the deposit.<%= if @selected_event.registrant_email do %>
                   The payment link was sent to {@selected_event.registrant_email}.
                 <% end %>
@@ -94,6 +100,21 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
               </button>
             </div>
           </div>
+
+          <.link
+            :if={User.privileged?(@current_scope) && AnandKaraj.stage(@selected_event)}
+            id="view-anand-karaj-form"
+            navigate={~p"/users/anand-karaj/#{@selected_event.id}"}
+            class="flex items-center justify-between rounded-md border border-base-300 p-3 text-sm transition-colors hover:bg-base-200"
+          >
+            <span class="flex items-center gap-2">
+              <.icon name="hero-document-check" class="size-5" />
+              Booking form · {form_stage_label(AnandKaraj.stage(@selected_event))}
+            </span>
+            <span class="flex items-center gap-1 text-base-content/60">
+              View <.icon name="hero-chevron-right" class="size-4" />
+            </span>
+          </.link>
 
           <.detail_list>
             <.detail_item icon="hero-user" label="Organizer">
@@ -182,4 +203,8 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
   def update(assigns, socket) do
     {:ok, assign(socket, assigns)}
   end
+
+  defp form_stage_label(:upload), do: "waiting on the family"
+  defp form_stage_label(:review), do: "ready to check"
+  defp form_stage_label(:complete), do: "complete"
 end

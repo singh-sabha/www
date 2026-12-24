@@ -117,5 +117,30 @@ defmodule SinghSabhaWeb.TurnstileTest do
       refute_received {:siteverify, _}
       assert Repo.get_by(Event, occasion: "Sehaj Path for Grandpa")
     end
+
+    test "a sent request opens its booking page", %{conn: conn, type: type} do
+      conn = log_in_user(conn, user_fixture())
+      {:ok, lv, _html} = live(conn, ~p"/calendar/new")
+
+      {:error, {:live_redirect, %{to: to}}} =
+        lv
+        |> form("form[phx-submit=book_event]", book_event: booking_params(type))
+        |> render_submit()
+
+      event = Repo.get_by(Event, occasion: "Sehaj Path for Grandpa")
+      assert to == "/bookings/#{event.status_token}"
+    end
+
+    test "picking Anand Karaj explains the steps", %{conn: conn, type: type} do
+      ak = event_type_fixture(%{display_name: "Anand Karaj", is_requestable: true})
+      {:ok, lv, _html} = live(log_in_user(conn, user_fixture()), ~p"/calendar/new")
+      refute has_element?(lv, "#anand-karaj-guidance")
+
+      lv |> form("form[phx-submit=book_event]", book_event: %{type: ak.id}) |> render_change()
+      assert has_element?(lv, "#anand-karaj-guidance", "at least 4 weeks away")
+
+      lv |> form("form[phx-submit=book_event]", book_event: %{type: type.id}) |> render_change()
+      refute has_element?(lv, "#anand-karaj-guidance")
+    end
   end
 end

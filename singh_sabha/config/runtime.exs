@@ -28,6 +28,9 @@ config :elixir, :time_zone_database, Tzdata.TimeZoneDatabase
 config :stripity_stripe,
   api_key: System.get_env("STRIPE_SECRET_KEY")
 
+# Signing secret for the Stripe webhook at /stripe/webhook (whsec_...).
+config :singh_sabha, stripe_webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET")
+
 config :singh_sabha,
   youtube_api_key: System.get_env("YOUTUBE_API_KEY"),
   groq_qpi_key: System.get_env("GROQ_API_KEY"),

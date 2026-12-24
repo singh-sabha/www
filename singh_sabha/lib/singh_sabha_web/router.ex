@@ -66,14 +66,12 @@ defmodule SinghSabhaWeb.Router do
       live "/gallery", GalleryLive.Index, :index
       live "/gallery/:id", GalleryLive.Index, :show
       live "/bookings/:token", BookingLive.Show, :show
+      live "/bookings/:token/anand-karaj", BookingLive.AnandKaraj, :new
     end
 
-    live_session :empty,
-      on_mount: [
-        {SinghSabhaWeb.Live.Layouts, :empty}
-      ] do
-      live "/payment/:status", PaymentsLive.Index, :index
-    end
+    # Stripe Checkout returns here; both redirect to the booking's status page.
+    get "/payment/success", PaymentController, :success
+    get "/payment/cancel", PaymentController, :cancel
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
@@ -98,6 +96,8 @@ defmodule SinghSabhaWeb.Router do
   scope "/", SinghSabhaWeb do
     pipe_through [:browser, :require_authenticated_user]
 
+    get "/staff/files/*path", StaffFileController, :show
+
     live_session :require_authenticated_user,
       on_mount: [
         {SinghSabhaWeb.UserAuth, :require_authenticated},
@@ -107,6 +107,7 @@ defmodule SinghSabhaWeb.Router do
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
 
       live "/users/bookings", UserLive.Bookings, :index
+      live "/users/anand-karaj/:id", UserLive.AnandKarajForm, :show
       live "/users/notifications", UserLive.Notifications, :index
       live "/users/notifications/:id", UserLive.Notifications, :review
     end
@@ -134,12 +135,7 @@ defmodule SinghSabhaWeb.Router do
   scope "/", SinghSabhaWeb do
     pipe_through :browser
 
-    live_session :not_found,
-      on_mount: [
-        {SinghSabhaWeb.UserAuth, :mount_current_scope},
-        {SinghSabhaWeb.Live.Layouts, :empty}
-      ] do
-      live "/*path", NotFoundLive.Index, :index
-    end
+    # Anything no other route matched.
+    get "/*path", PageController, :not_found
   end
 end

@@ -72,7 +72,7 @@ defmodule SinghSabha.Events do
       where: is_nil(e.draft_id),
       where: ^owned_by(user),
       order_by: [desc: e.inserted_at],
-      preload: [:event_type]
+      preload: [:event_type, :anand_karaj_form]
     )
     |> Repo.all()
   end
@@ -107,7 +107,7 @@ defmodule SinghSabha.Events do
     from(e in Event,
       where: is_nil(e.draft_id) and is_nil(e.denied_at),
       order_by: e.start,
-      preload: [:event_type]
+      preload: [:event_type, :anand_karaj_form]
     )
   end
 
@@ -164,7 +164,7 @@ defmodule SinghSabha.Events do
   def get_event_by_status_token(token) when is_binary(token) do
     Event
     |> Repo.get_by(status_token: token)
-    |> Repo.preload(:event_type)
+    |> Repo.preload([:event_type, :anand_karaj_form])
   end
 
   def get_event_by_status_token(_token), do: nil
@@ -192,7 +192,7 @@ defmodule SinghSabha.Events do
   """
   def get_event(id) do
     case fetch_event(id) do
-      %Event{denied_at: nil} = event -> Repo.preload(event, :event_type)
+      %Event{denied_at: nil} = event -> Repo.preload(event, [:event_type, :anand_karaj_form])
       _ -> nil
     end
   end
@@ -214,6 +214,7 @@ defmodule SinghSabha.Events do
   """
   def book_event(attrs \\ %{}, user \\ nil) do
     case Event.guest_changeset(%Event{}, attrs)
+         |> validate_notice()
          |> put_creator(user)
          |> Repo.insert() do
       {:ok, event} -> {:ok, Repo.preload(event, :event_type)}
@@ -234,6 +235,7 @@ defmodule SinghSabha.Events do
   Deletes a Event.
   """
   def delete_event(%Event{} = event) do
+    SinghSabha.AnandKaraj.delete_files(event)
     Repo.delete(event)
   end
 
@@ -248,7 +250,28 @@ defmodule SinghSabha.Events do
   Returns a data structure for tracking event changes.
   """
   def guest_change_event(%Event{} = event, attrs \\ %{}) do
-    Event.guest_changeset(event, attrs)
+    event |> Event.guest_changeset(attrs) |> validate_notice()
+  end
+
+  @anand_karaj_notice_days 28
+
+  # Anand Karaj requests need at least four weeks' notice. Staff adding events
+  # on the calendar aren't held to this.
+  defp validate_notice(changeset) do
+    with type_id when not is_nil(type_id) <- Ecto.Changeset.get_field(changeset, :type),
+         %EventType{display_name: "Anand Karaj"} <- get_event_type(type_id),
+         %Date{} = date <- Ecto.Changeset.get_field(changeset, :requested),
+         earliest =
+           Date.add(DateTime.to_date(DateTime.now!(Timezone.local())), @anand_karaj_notice_days),
+         :lt <- Date.compare(date, earliest) do
+      Ecto.Changeset.add_error(
+        changeset,
+        :requested,
+        "Anand Karaj needs at least 4 weeks' notice. Choose #{Calendar.strftime(earliest, "%B %-d, %Y")} or later."
+      )
+    else
+      _ -> changeset
+    end
   end
 
   @doc """

@@ -24,7 +24,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
             id="toggle-manage"
             phx-click="toggle_manage"
             aria-pressed={to_string(@managing?)}
-            class={["btn btn-sm", @managing? && "btn-active"]}
+            class={["btn btn-sm border-base-300", @managing? && "btn-active"]}
           >
             <.icon
               name={if @managing?, do: "hero-check", else: "hero-adjustments-horizontal"}
@@ -72,7 +72,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
               id={"upload-to-#{album.id}"}
               phx-click="open_upload"
               phx-value-id={album.id}
-              class="btn btn-sm"
+              class="btn btn-sm border-base-300"
             >
               <.icon name="hero-arrow-up-tray" class="size-4" /> Upload
             </.button>

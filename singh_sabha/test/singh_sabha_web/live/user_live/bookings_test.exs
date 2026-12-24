@@ -124,4 +124,24 @@ defmodule SinghSabhaWeb.UserLive.BookingsTest do
     assert has_element?(view, "#past-events li", "Past booking 12")
     refute has_element?(view, "button", "Show more")
   end
+
+  test "a booking opened from My bookings links back to it", %{conn: conn} do
+    user = user_fixture()
+
+    {:ok, event} =
+      SinghSabha.Events.book_event(%{
+        type: SinghSabha.EventsFixtures.event_type_fixture().id,
+        requested: Date.add(Date.utc_today(), 30),
+        occasion: "Sehaj Path",
+        registrant_full_name: "Test User",
+        registrant_email: user.email,
+        registrant_phone_number: "2505551234"
+      })
+
+    {:ok, view, _} = live(log_in_user(conn, user), ~p"/bookings/#{event.status_token}")
+    assert has_element?(view, ~s|#booking-back[href="/users/bookings"]|)
+
+    {:ok, guest_view, _} = live(build_conn(), ~p"/bookings/#{event.status_token}")
+    refute has_element?(guest_view, "#booking-back")
+  end
 end

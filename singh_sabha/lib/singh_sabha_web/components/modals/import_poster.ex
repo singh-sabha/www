@@ -242,7 +242,7 @@ defmodule SinghSabhaWeb.Components.Modals.ImportPoster do
                 <button
                   :if={Enum.all?(@uploaded_files, &(&1.status == :error))}
                   type="button"
-                  class="btn"
+                  class="btn border-base-300"
                   phx-click="reset_uploads"
                   phx-target={@myself}
                 >

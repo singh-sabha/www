@@ -2,13 +2,14 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
   alias SinghSabhaWeb.Helpers.Event
   use SinghSabhaWeb, :live_view
 
-  alias SinghSabha.Events
+  alias SinghSabha.{AnandKaraj, Events}
   alias SinghSabha.Events.EventNotifier
   alias SinghSabhaWeb.Helpers.{User, EventType, Timezone, Colour}
   alias SinghSabhaWeb.Components.Modals.ReviewEvent
 
   @tabs [
     {"requests", "Requests", "hero-inbox"},
+    {"form", "Form due", "hero-document-text"},
     {"awaiting", "Deposit due", "hero-currency-dollar"},
     {"denied", "Denied", "hero-x-circle"}
   ]
@@ -22,7 +23,7 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
       <div class="space-y-1">
         <h1 class="text-3xl font-semibold tracking-tight">Notifications</h1>
         <p class="text-sm text-base-content/60">
-          Booking requests from the sangat, and approved bookings still waiting on a deposit.
+          Booking requests from the sangat, and approved bookings still waiting on a form or deposit.
         </p>
       </div>
 
@@ -62,8 +63,8 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
               <.row tab={@tab} event={event} action="Review" />
             </.link>
             <.link
-              :if={@tab == "awaiting"}
-              navigate={~p"/calendar/#{event.id}"}
+              :if={@tab in ["form", "awaiting"]}
+              navigate={awaiting_path(event)}
               class="block transition-colors hover:bg-base-200"
             >
               <.row tab={@tab} event={event} action="Open" />
@@ -142,18 +143,48 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
 
   defp row_date(event), do: event.requested
 
+  # Submitted Anand Karaj forms open on their own page; everything else on the calendar.
+  defp awaiting_path(event) do
+    if AnandKaraj.applies?(event),
+      do: ~p"/users/anand-karaj/#{event.id}",
+      else: ~p"/calendar/#{event.id}"
+  end
+
+  defp overdue(%{form_overdue_at: %DateTime{}}), do: " · Overdue"
+  defp overdue(_event), do: ""
+
   defp row_note("requests", event), do: "Requested #{relative_time(event.inserted_at)}"
 
-  defp row_note("awaiting", event),
-    do: "Approved #{relative_time(event.updated_at)} · #{Timezone.time_label(event)}"
+  defp row_note("form", event) do
+    form = AnandKaraj.form(event)
+
+    case AnandKaraj.stage(event) do
+      :review ->
+        "Signed form uploaded #{relative_time(form.uploaded_at)} · Ready to check"
+
+      _ when form != nil and is_binary(form.changes_note) ->
+        "New copy requested · Waiting on the family" <> overdue(event)
+
+      _ ->
+        "Approved #{relative_time(event.approved_at || event.updated_at)} · Waiting on the signed form" <>
+          overdue(event)
+    end
+  end
+
+  defp row_note("awaiting", event) do
+    base = "Approved #{relative_time(event.updated_at)} · #{Timezone.time_label(event)}"
+    if AnandKaraj.stage(event) == :complete, do: base <> " · Booking form complete", else: base
+  end
 
   defp row_note("denied", event), do: "Denied #{relative_time(event.denied_at)}"
 
   defp empty_icon("requests"), do: "hero-inbox"
+  defp empty_icon("form"), do: "hero-document-text"
   defp empty_icon("awaiting"), do: "hero-currency-dollar"
   defp empty_icon("denied"), do: "hero-x-circle"
 
   defp empty_text("requests"), do: "No booking requests to review"
+  defp empty_text("form"), do: "No Anand Karaj bookings are waiting on a booking form"
   defp empty_text("awaiting"), do: "No bookings are waiting on a deposit"
   defp empty_text("denied"), do: "No requests denied in the last 30 days"
 
@@ -210,7 +241,7 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
   end
 
   defp apply_action(socket, :index, params) do
-    tab = if params["tab"] in ["awaiting", "denied"], do: params["tab"], else: "requests"
+    tab = if params["tab"] in ["form", "awaiting", "denied"], do: params["tab"], else: "requests"
 
     socket
     |> assign(selected_event: nil, tab: tab)
@@ -239,6 +270,7 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
     params =
       params
       |> Map.put("is_verified", true)
+      |> Map.put("approved_at", DateTime.utc_now(:second))
       |> Map.put("is_deposit_paid", not SinghSabha.Payments.deposit_required?(event))
       |> Timezone.convert_datetime_params()
 
@@ -314,10 +346,21 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
         {[], [], []}
       end
 
+    # Anand Karaj bookings need their form before the deposit can be paid.
+    # Forms ready to check come first.
+    {form_due, awaiting} = Enum.split_with(awaiting, &AnandKaraj.form_due?/1)
+    form_due = Enum.sort_by(form_due, &(AnandKaraj.stage(&1) != :review))
+
     socket
-    |> assign(pending_events: pending, awaiting_events: awaiting, denied_events: denied)
+    |> assign(
+      pending_events: pending,
+      form_events: form_due,
+      awaiting_events: awaiting,
+      denied_events: denied
+    )
     |> assign(:counts, %{
       "requests" => length(pending),
+      "form" => length(form_due),
       "awaiting" => length(awaiting),
       "denied" => length(denied)
     })
@@ -328,6 +371,7 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
     rows =
       case socket.assigns.tab do
         "requests" -> socket.assigns.pending_events
+        "form" -> socket.assigns.form_events
         "awaiting" -> socket.assigns.awaiting_events
         "denied" -> socket.assigns.denied_events
       end

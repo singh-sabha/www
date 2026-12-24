@@ -19,16 +19,20 @@ defmodule SinghSabha.Events.EventNotifier do
   end
 
   def event_approved(event) do
-    if Payments.deposit_required?(event) do
-      approved_with_payment(event)
-    else
-      new()
-      |> to(event.registrant_email)
-      |> from(@from)
-      |> subject("Event confirmed: #{event.occasion}")
-      |> render_body("event_approved.html", %{event: event, payment_url: nil})
-      |> Mailer.deliver()
+    cond do
+      SinghSabha.AnandKaraj.applies?(event) -> anand_karaj_approved(event)
+      Payments.deposit_required?(event) -> approved_with_payment(event)
+      true -> approved_free(event)
     end
+  end
+
+  defp approved_free(event) do
+    new()
+    |> to(event.registrant_email)
+    |> from(@from)
+    |> subject("Event confirmed: #{event.occasion}")
+    |> render_body("event_approved.html", %{event: event, payment_url: nil})
+    |> Mailer.deliver()
   end
 
   defp approved_with_payment(event) do
@@ -84,6 +88,87 @@ defmodule SinghSabha.Events.EventNotifier do
         |> from(@from)
         |> subject("New event booking: #{event.occasion}")
         |> render_body("admin_notification.html", %{event: event})
+        |> Mailer.deliver()
+    end
+  end
+
+  def anand_karaj_form_submitted(event) do
+    case Accounts.list_staff_emails() do
+      [] ->
+        {:ok, :no_staff}
+
+      emails ->
+        new()
+        |> to(emails)
+        |> from(@from)
+        |> subject("Anand Karaj booking form received: #{event.occasion}")
+        |> render_body("anand_karaj_form_submitted.html", %{event: event})
+        |> Mailer.deliver()
+    end
+  end
+
+  def anand_karaj_form_accepted(event) do
+    new()
+    |> to(event.registrant_email)
+    |> from(@from)
+    |> subject("Anand Karaj booking form accepted: #{event.occasion}")
+    |> render_body("anand_karaj_form_accepted.html", %{event: event})
+    |> Mailer.deliver()
+  end
+
+  def anand_karaj_form_returned(event) do
+    new()
+    |> to(event.registrant_email)
+    |> from(@from)
+    |> subject("Please send a new copy of your Anand Karaj form: #{event.occasion}")
+    |> render_body("anand_karaj_form_returned.html", %{event: event})
+    |> Mailer.deliver()
+  end
+
+  def anand_karaj_form_reminder(event) do
+    new()
+    |> to(event.registrant_email)
+    |> from(@from)
+    |> subject("Reminder: upload your Anand Karaj booking form: #{event.occasion}")
+    |> render_body("anand_karaj_form_reminder.html", %{event: event})
+    |> Mailer.deliver()
+  end
+
+  def anand_karaj_form_overdue(event, days) do
+    case Accounts.list_staff_emails() do
+      [] ->
+        {:ok, :no_staff}
+
+      emails ->
+        new()
+        |> to(emails)
+        |> from(@from)
+        |> subject("Anand Karaj booking form overdue: #{event.occasion}")
+        |> render_body("anand_karaj_form_overdue.html", %{event: event, days: days})
+        |> Mailer.deliver()
+    end
+  end
+
+  def deposit_paid(event) do
+    new()
+    |> to(event.registrant_email)
+    |> from(@from)
+    |> subject("Booking confirmed: #{event.occasion}")
+    |> render_body("deposit_paid.html", %{event: event})
+    |> Mailer.deliver()
+  end
+
+  def deposit_received(event) do
+    case Accounts.list_staff_emails() do
+      [] ->
+        {:ok, :no_staff}
+
+      emails ->
+        new()
+        |> to(emails)
+        |> from(@from)
+        |> subject("Deposit received: #{event.occasion}")
+        |> render_body("deposit_received.html", %{event: event})
         |> Mailer.deliver()
     end
   end

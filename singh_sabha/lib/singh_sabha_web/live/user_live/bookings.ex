@@ -54,7 +54,7 @@ defmodule SinghSabhaWeb.UserLive.Bookings do
       <% else %>
         <.event_list id={"#{@tab}-events"} events={Enum.take(events, @shown)} />
         <div :if={length(events) > @shown} class="flex justify-center">
-          <button type="button" class="btn btn-sm" phx-click="show_more">
+          <button type="button" class="btn btn-sm border-base-300" phx-click="show_more">
             Show more <span class="text-base-content/60">({length(events) - @shown})</span>
           </button>
         </div>

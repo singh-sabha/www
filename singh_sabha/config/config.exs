@@ -28,7 +28,11 @@ config :singh_sabha,
 config :singh_sabha, Oban,
   engine: Oban.Engines.Basic,
   repo: SinghSabha.Repo,
-  queues: [default: 10, posters: 5]
+  queues: [default: 10, posters: 5],
+  plugins: [
+    # 9 AM in Victoria (17:00 UTC in winter, 16:00 in summer)
+    {Oban.Plugins.Cron, crontab: [{"0 17 * * *", SinghSabha.Workers.FormReminders}]}
+  ]
 
 # Configure the endpoint
 config :singh_sabha, SinghSabhaWeb.Endpoint,
@@ -36,6 +40,7 @@ config :singh_sabha, SinghSabhaWeb.Endpoint,
   adapter: Bandit.PhoenixAdapter,
   render_errors: [
     formats: [html: SinghSabhaWeb.ErrorHTML, json: SinghSabhaWeb.ErrorJSON],
+    root_layout: [html: {SinghSabhaWeb.Layouts, :root}],
     layout: false
   ],
   pubsub_server: SinghSabha.PubSub,

@@ -1,7 +1,7 @@
 <h1 class="heading">Event Booking Request</h1>
 
 <p class="text">
-  A new event booking request has been submitted and requires your review.
+  {@event.registrant_full_name} asked to book {@event.occasion}. Approve it with a time, or deny it with a reason.
 </p>
 
 <div class="card">
@@ -53,9 +53,7 @@
   </div>
 <% end %>
 
-<p class="text">
-  Please review this event request and take appropriate action.
-</p>
+<a href={review_url(@event)} class="button">Review the Request</a>
 
 <div class="footer">
   <img

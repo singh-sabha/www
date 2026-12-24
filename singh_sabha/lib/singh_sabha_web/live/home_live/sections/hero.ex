@@ -31,18 +31,18 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Hero do
               Come, O beloved Sikhs of the True Guru, and sing the True Word of His Bani
             </p>
           </div>
-          <div class="flex flex-wrap justify-center gap-4">
+          <div class="flex flex-wrap justify-center gap-2">
             <.link
               phx-click={JS.dispatch("scroll-to-content", detail: %{target: "#services"})}
               class="btn btn-primary"
             >
-              <.icon name="hero-hand-raised" class="mr-2 h-5 w-5" /> Our services
+              <.icon name="hero-hand-raised" class="size-5" /> Our services
             </.link>
             <.link
               phx-click={JS.dispatch("scroll-to-content", detail: %{target: "#donations"})}
               class="btn"
             >
-              <.icon name="hero-currency-dollar" class="mr-2 h-5 w-5" /> Donate
+              <.icon name="hero-currency-dollar" class="size-5" /> Donate
             </.link>
           </div>
         </div>
