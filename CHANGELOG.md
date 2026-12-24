@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.0](https://github.com/singh-sabha/www/compare/v3.5.1...v3.6.0) (2026-12-24)
+
+
+### Features
+
+* use uuidv7 for all primary and foreign keys ([fd5be26](https://github.com/singh-sabha/www/commit/fd5be26db90c484f9f9c69065583272fd2c147a7))
+
 ## [3.5.1](https://github.com/singh-sabha/www/compare/v3.5.0...v3.5.1) (2026-12-21)
 
 
