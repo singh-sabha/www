@@ -20,8 +20,6 @@ defmodule SinghSabha.Events.Event do
     field :status_token, :string
     field :denied_at, :utc_datetime
     field :denial_reason, :string
-    # The integer id from before ids became UUIDs, for links sent out earlier.
-    field :old_id, :integer
 
     belongs_to :event_type, SinghSabha.Events.EventType, foreign_key: :type
     belongs_to :draft, SinghSabha.Drafts.Draft
