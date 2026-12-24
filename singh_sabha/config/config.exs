@@ -23,7 +23,7 @@ config :singh_sabha, :scopes,
 config :singh_sabha,
   timezone: "America/Vancouver",
   ecto_repos: [SinghSabha.Repo],
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime, binary_id: true]
 
 config :singh_sabha, Oban,
   engine: Oban.Engines.Basic,

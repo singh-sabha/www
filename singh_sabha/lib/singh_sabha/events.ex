@@ -104,6 +104,25 @@ defmodule SinghSabha.Events do
     |> Repo.preload(:event_type)
   end
 
+  # Looks an event up by its UUID, or by the integer id it had before ids
+  # became UUIDs (old calendar links and Stripe checkouts carry those).
+  defp fetch_event(id) when is_integer(id), do: Repo.get_by(Event, old_id: id)
+
+  defp fetch_event(id) when is_binary(id) do
+    case Ecto.UUID.cast(id) do
+      {:ok, uuid} ->
+        Repo.get(Event, uuid)
+
+      :error ->
+        case Integer.parse(id) do
+          {old_id, ""} -> fetch_event(old_id)
+          _ -> nil
+        end
+    end
+  end
+
+  defp fetch_event(_id), do: nil
+
   @doc """
   Gets a guest booking by its status-page token, including denied ones.
   """
@@ -137,7 +156,7 @@ defmodule SinghSabha.Events do
   Gets a single event.
   """
   def get_event(id) do
-    case Repo.get(Event, id) do
+    case fetch_event(id) do
       %Event{denied_at: nil} = event -> Repo.preload(event, :event_type)
       _ -> nil
     end
@@ -222,7 +241,10 @@ defmodule SinghSabha.Events do
   Gets a single event_type.
   """
   def get_event_type(id) do
-    Repo.get(EventType, id)
+    case Ecto.UUID.cast(id) do
+      {:ok, uuid} -> Repo.get(EventType, uuid)
+      :error -> nil
+    end
   end
 
   @doc """

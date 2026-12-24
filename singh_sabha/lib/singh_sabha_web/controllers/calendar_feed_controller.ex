@@ -21,8 +21,7 @@ defmodule SinghSabhaWeb.CalendarFeedController do
 
   @doc "A single calendar event, for public events or staff."
   def event(conn, %{"id" => id}) do
-    with {_, ""} <- Integer.parse(id),
-         %{start: %DateTime{}} = event <- Events.get_event(id),
+    with %{start: %DateTime{}} = event <- Events.get_event(id),
          true <- visible?(event, conn.assigns[:current_scope]) do
       send_ics(conn, [event], "event-#{event.id}.ics")
     else

@@ -1,5 +1,5 @@
 defmodule SinghSabha.MailingList do
-  use Ecto.Schema
+  use SinghSabha.Schema
   import Ecto.Changeset
 
   alias SinghSabha.Events.Event

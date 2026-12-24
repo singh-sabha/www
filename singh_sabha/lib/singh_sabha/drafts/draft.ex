@@ -1,5 +1,5 @@
 defmodule SinghSabha.Drafts.Draft do
-  use Ecto.Schema
+  use SinghSabha.Schema
   import Ecto.Changeset
 
   schema "drafts" do
