@@ -1,169 +1,105 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <meta name="supported-color-schemes" content="light dark" />
     <style>
-      :root {
-        color-scheme: light dark;
-        supported-color-schemes: light dark;
-      }
+      :root { color-scheme: light dark; supported-color-schemes: light dark; }
       body {
-        background-color: #ffffff;
+        margin: 0; padding: 0; background-color: #f4f4f5; color: #0d0d0d;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        margin: 0;
-        padding: 0;
-        color: #0d0d0d;
         -webkit-text-size-adjust: 100%;
       }
-      .container {
-        max-width: 560px;
-        margin: 32px auto;
-        padding: 0 16px;
-      }
-      .heading {
-        font-size: 24px;
-        line-height: 1.25;
-        font-weight: 700;
-        color: #0d0d0d;
-        margin: 32px 0 16px;
-      }
-      .text {
-        color: #0d0d0d;
-        font-size: 16px;
-        margin: 0 0 20px;
-        line-height: 1.5;
-      }
-      .card {
-        background-color: #ffffff;
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-        padding: 16px 20px;
-        margin: 0 0 16px;
-      }
-      .card-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #0d0d0d;
-        margin: 0 0 12px;
-      }
-      .card-text {
-        color: #0d0d0d;
-        font-size: 14px;
-        line-height: 1.5;
-        margin: 0 0 6px;
-      }
-      .label {
-        font-weight: 600;
-      }
-      .small-text {
-        font-size: 12px;
-        line-height: 1.5;
-        margin: 8px 0 0;
-      }
-      .italic {
-        font-style: italic;
-      }
-      .muted {
-        color: #525252;
-      }
+      a { color: #0d0d0d; text-decoration: underline; }
+      .wrap { width: 100%; background-color: #f4f4f5; padding: 32px 0; }
+      .container { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+      .brand { margin: 0 0 24px; padding: 0 0 20px; border-bottom: 1px solid #e4e4e7; font-size: 15px; font-weight: 600; color: #0d0d0d; }
+      .brand img { height: 24px; width: 24px; vertical-align: middle; margin-right: 8px; }
+      .brand span { vertical-align: middle; }
+      .card { background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 32px; }
+      .status { margin: 0 0 12px; font-size: 13px; font-weight: 500; color: #52525b; }
+      .dot { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; margin-right: 6px; vertical-align: 1px; }
+      .dot-green { background-color: #16a34a; } .dot-yellow { background-color: #ca8a04; }
+      .dot-red { background-color: #dc2626; } .dot-blue { background-color: #2563eb; }
+      .dot-neutral { background-color: #a1a1aa; }
+      h1 { margin: 0 0 12px; font-size: 22px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; color: #0d0d0d; }
+      .text { margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #27272a; }
+      .muted { color: #71717a; }
+      .small { font-size: 13px; line-height: 1.5; }
+      .details { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #e4e4e7; border-radius: 8px; margin: 0 0 20px; }
+      .details td { padding: 10px 14px; font-size: 14px; line-height: 1.5; border-top: 1px solid #e4e4e7; vertical-align: top; }
+      .details tr:first-child td { border-top: 0; }
+      .details .k { width: 110px; color: #71717a; white-space: nowrap; }
+      .details .v { color: #0d0d0d; word-break: break-word; }
+      .note { background-color: #f4f4f5; border-radius: 8px; padding: 14px 16px; margin: 0 0 20px; }
+      .note-title { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #0d0d0d; }
+      .note-body { margin: 0; font-size: 14px; line-height: 1.6; color: #27272a; white-space: pre-line; }
       .button {
-        display: block;
-        box-sizing: border-box;
-        background-color: #0d0d0d;
-        color: #ffffff !important;
-        font-weight: 600;
-        font-size: 15px;
-        padding: 12px 24px;
-        border-radius: 6px;
-        text-decoration: none;
-        text-align: center;
-        margin: 24px 0;
+        display: inline-block; background-color: #0d0d0d; color: #ffffff !important; text-decoration: none;
+        font-size: 15px; font-weight: 600; padding: 12px 22px; border-radius: 8px; margin: 4px 0 20px;
       }
-      .footer {
-        border-top: 1px solid #e5e5e5;
-        color: #525252;
-        font-size: 12px;
-        line-height: 1.6;
-        padding: 20px 0 0;
-        margin-top: 32px;
+      .steps { margin: 0 0 20px; padding: 0 0 0 20px; }
+      .steps li { margin: 0 0 6px; font-size: 14px; line-height: 1.6; color: #27272a; }
+      .section-title { margin: 24px 0 8px; font-size: 14px; font-weight: 600; color: #0d0d0d; }
+      .fallback { margin: 8px 0 0; padding: 16px 0 0; border-top: 1px solid #e4e4e7; }
+      .fallback-label { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: #71717a; }
+      .fallback-url {
+        margin: 0; padding: 8px 10px; background-color: #f4f4f5; border-radius: 6px; color: #3f3f46;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; word-break: break-all;
       }
-      .footer p {
-        margin: 0;
-      }
-      .logo {
-        height: 40px;
-        width: 40px;
-        margin-bottom: 8px;
-      }
-      .warning-box,
-      .error-box {
-        background-color: #ffffff;
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-        padding: 14px 16px;
-        margin: 24px 0;
-      }
-      .warning-box {
-        border-left: 4px solid #ca8a04;
-      }
-      .error-box {
-        border-left: 4px solid #dc2626;
-      }
-      .warning-text,
-      .error-text {
-        color: #0d0d0d;
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 1.5;
-        margin: 0;
-      }
-      a {
-        color: #0d0d0d;
-        text-decoration: underline;
-      }
-      .checklist {
-        list-style: disc;
-        padding: 0 0 0 20px;
-        margin: 4px 0 0;
-      }
-      .checklist li {
-        font-size: 14px;
-        color: #0d0d0d;
-        padding: 3px 0;
-        line-height: 1.5;
+      .footer { padding: 20px 4px 0; font-size: 12px; line-height: 1.6; color: #71717a; }
+      .footer p { margin: 0 0 4px; }
+      .footer a { color: #71717a; }
+      @media (max-width: 480px) {
+        .card { padding: 24px 20px; }
+        .button { display: block; text-align: center; }
+        .details .k { width: 90px; }
       }
       @media (prefers-color-scheme: dark) {
-        body {
-          background-color: #0f0f0f !important;
-          color: #f2f2f2 !important;
-        }
-        .heading, .text, .card-title, .card-text, .warning-text, .error-text, .checklist li {
-          color: #f2f2f2 !important;
-        }
-        .card, .warning-box, .error-box {
-          background-color: #1a1a1a !important;
-          border-color: #333333 !important;
-        }
-        .warning-box { border-left-color: #eab308 !important; }
-        .error-box { border-left-color: #ef4444 !important; }
-        .muted, .footer { color: #a3a3a3 !important; }
-        .footer { border-top-color: #333333 !important; }
-        .button {
-          background-color: #f2f2f2 !important;
-          color: #0d0d0d !important;
-        }
-        a { color: #f2f2f2 !important; }
+        body, .wrap { background-color: #0f0f0f !important; color: #f4f4f5 !important; }
+        .card { background-color: #171717 !important; border-color: #2a2a2a !important; }
+        h1, .brand, .details .v, .note-title, .section-title, a { color: #f4f4f5 !important; }
+        .text, .note-body, .steps li { color: #d4d4d8 !important; }
+        .status, .muted, .details .k, .fallback-label, .footer, .footer a { color: #a1a1aa !important; }
+        .fallback { border-top-color: #2a2a2a !important; }
+        .fallback-url { background-color: #232323 !important; color: #d4d4d8 !important; }
+        .details, .details td { border-color: #2a2a2a !important; }
+        .note { background-color: #232323 !important; }
+        .button { background-color: #f4f4f5 !important; color: #0d0d0d !important; }
         a.button { color: #0d0d0d !important; }
-        .logo { filter: invert(1); mix-blend-mode: screen; }
+        .brand { border-bottom-color: #2a2a2a !important; }
+        .brand img { filter: invert(1); mix-blend-mode: screen; }
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      {@inner_content}
+    <div class="wrap">
+      <div class="container">
+        <div class="card">
+          <div class="brand">
+            <img src="https://singhsabha.net/images/logo-email.png" alt="" />
+            <span>Gurdwara Singh Sabha</span>
+          </div>
+          {@inner_content}
+        </div>
+        <div class="footer">
+          <%= if assigns[:staff] do %>
+            <p>You're getting this because you're staff on singhsabha.net.</p>
+          <% else %>
+            <p>
+              Questions? Email <a href="mailto:bookings@singhsabha.net">bookings@singhsabha.net</a>{SinghSabhaWeb.EmailView.reference_text(
+                assigns[:event]
+              )}. Replies to this email aren't read.
+            </p>
+          <% end %>
+          <p>
+            <a href="https://singhsabha.net/">Gurdwara Singh Sabha</a>
+            · 470 Cecelia Rd, Victoria, BC V8T 4T5
+          </p>
+        </div>
+      </div>
     </div>
   </body>
 </html>

@@ -1,35 +1,14 @@
-<h1 class="heading">Deposit Received</h1>
-
+<.status tone={:green}>Deposit paid</.status>
+<h1>Deposit Received</h1>
 <p class="text">
   {@event.registrant_full_name} paid the deposit, so this booking is now confirmed.
 </p>
 
-<div class="card">
-  <p class="card-title">
-    {@event.occasion}
-  </p>
+<.details>
+  <:row label="Event">{@event.occasion}</:row>
+  <:row label="Date">{format_date_range(@event.start, @event.end)}</:row>
+  <:row label="Time">{format_event_time(@event)}</:row>
+  <:row label="Deposit">${@event.event_type.deposit}</:row>
+</.details>
 
-  <p class="card-text">
-    <span class="label">Date:</span>
-    {format_date_range(@event.start, @event.end)}
-  </p>
-
-  <p class="card-text">
-    <span class="label">Deposit:</span> ${@event.event_type.deposit}
-  </p>
-</div>
-
-<a href={event_url(@event)} class="button">
-  Open the Booking
-</a>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
-</div>
+<.button href={event_url(@event)}>Open the Booking</.button>

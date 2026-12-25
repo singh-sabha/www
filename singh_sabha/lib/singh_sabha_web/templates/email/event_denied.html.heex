@@ -1,53 +1,19 @@
-<h1 class="heading">Event Booking Update</h1>
+<.status tone={:red}>Not approved</.status>
+<h1>We Can't Approve This Request</h1>
+<p class="text">
+  Hi {@event.registrant_full_name}, we're sorry, but we're unable to approve your booking request for this day.
+</p>
+
+<.event_details event={@event} requested />
+
+<.note :if={@event.denial_reason} title="A note from the Gurdwara" body={@event.denial_reason} />
 
 <p class="text">
-  Hi {@event.registrant_full_name}, we regret to inform you that we are unable to approve your event request at this time.
+  You're welcome to request another day. If you'd like to talk it through, email us and we'll help.
 </p>
 
-<div class="card">
-  <p class="card-title">
-    {@event.occasion}
-  </p>
+<.button href={SinghSabhaWeb.Endpoint.url() <> "/calendar/new"}>Request Another Day</.button>
 
-  <p class="card-text">
-    <span class="label">Type:</span>
-    {@event.event_type.display_name}
-  </p>
-
-  <p class="card-text">
-    <span class="label">Date:</span>
-    {format_date(@event.requested)}
-  </p>
-</div>
-
-<%= if @event.denial_reason do %>
-  <div class="card">
-    <p class="card-title">Note from our team</p>
-    <p class="card-text" style="white-space: pre-line;">{@event.denial_reason}</p>
-  </div>
-<% end %>
-
-<p class="text">
-  If you would like to discuss this further or have any questions, please don't hesitate to reach out to us.
+<p :if={status_url(@event)} class="text small muted">
+  Your request stays on <a href={status_url(@event)}>your booking page</a> for reference.
 </p>
-
-<%= if url = status_url(@event) do %>
-  <p class="small-text muted">
-    Your request is kept on <a href={url}>your booking page</a> for reference.
-  </p>
-<% end %>
-
-<p class="text muted italic" style="font-size: 0.875rem;">
-  Please note: This inbox is not monitored. For questions, contact us directly at <a href="mailto:bookings@singhsabha.net">bookings@singhsabha.net</a>.
-</p>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
-</div>

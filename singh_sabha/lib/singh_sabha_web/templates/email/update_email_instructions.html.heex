@@ -1,38 +1,16 @@
-<h1 class="heading">Update Email Instructions</h1>
-
+<.status tone={:blue}>Email change</.status>
+<h1>Confirm Your New Email</h1>
 <p class="text">
-  Hi {@user.full_name || @user.email},
+  Hi {@user.full_name || @user.email}, you asked to change the email address on your account. Confirm it to make the switch.
 </p>
 
-<p class="text">
-  You've requested to change your email address. Click the button below to proceed with updating your email.
+<.button href={@url}>Update Email Address</.button>
+
+<p class="text small muted">
+  If you didn't ask for this, you can ignore this email. Your email address won't change.
 </p>
 
-<a href={@url} class="button">
-  Update Email Address
-</a>
-
-<div class="card">
-  <p class="card-title">Alternative Method</p>
-  <p class="card-text">
-    If the button above doesn't work, copy and paste this link into your browser:
-  </p>
-  <p class="card-text" style="word-break: break-all;">
-    {@url}
-  </p>
-</div>
-
-<p class="text muted italic" style="font-size: 0.875rem;">
-  If you didn't request this change, please ignore this email. Your email address will not be changed.
-</p>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
+<div class="fallback">
+  <p class="fallback-label">Button not working? Paste this link into your browser:</p>
+  <p class="fallback-url">{@url}</p>
 </div>

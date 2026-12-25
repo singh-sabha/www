@@ -1,57 +1,16 @@
-<h1 class="heading">Event Booking Confirmation</h1>
-
+<.status tone={:yellow}>Request received</.status>
+<h1>We've Got Your Request</h1>
 <p class="text">
-  Hi {@event.registrant_full_name}, we've received your event request.
+  Hi {@event.registrant_full_name}, thank you for your booking request. We'll check the calendar and email you once we've confirmed a time.
 </p>
 
-<div class="card">
-  <p class="card-title">
-    {@event.occasion}
-  </p>
+<.event_details event={@event} requested />
 
-  <p class="card-text">
-    <span class="label">Type:</span>
-    {@event.event_type.display_name}
-  </p>
+<p class="section-title">What happens next</p>
+<ol class="steps">
+  <li>We review your request and find a time that works.</li>
+  <li>We email you to approve it, or to suggest another day.</li>
+  <li>If a deposit is needed, you pay it from your booking page.</li>
+</ol>
 
-  <p class="card-text">
-    <span class="label">Date:</span>
-    {format_date(@event.requested)}
-  </p>
-</div>
-
-<div class="card">
-  <p class="card-title">Reference Number</p>
-
-  <p class="card-text">
-    <span class="label">Event ID:</span>
-    {@event.id}
-  </p>
-
-  <p class="small-text muted">
-    Please include this reference number in any communications about your event.
-  </p>
-</div>
-
-<p class="text">
-  We'll review your request, find an available time slot, and get back to you soon.
-</p>
-
-<%= if url = status_url(@event) do %>
-  <a href={url} class="button">Track your request</a>
-<% end %>
-
-<p class="text muted italic" style="font-size: 0.875rem;">
-  Please note: This inbox is not monitored. For questions, contact us directly at <a href="mailto:bookings@singhsabha.net">bookings@singhsabha.net</a>.
-</p>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
-</div>
+<.button :if={status_url(@event)} href={status_url(@event)}>Follow Your Booking</.button>

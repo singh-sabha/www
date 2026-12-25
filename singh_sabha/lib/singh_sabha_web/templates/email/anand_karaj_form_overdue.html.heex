@@ -1,36 +1,14 @@
-<h1 class="heading">Anand Karaj Booking Form Overdue</h1>
-
+<.status tone={:red}>Form overdue</.status>
+<h1>Booking Form Overdue</h1>
 <p class="text">
-  {@event.registrant_full_name} still hasn't uploaded the booking form, {@days} days after approval. They were sent a reminder a week ago. Follow up with the family, or release the date.
+  {@event.registrant_full_name} still hasn't uploaded the Anand Karaj booking form, {@days} days after approval. They were sent a reminder a week ago. Follow up with the family, or release the date.
 </p>
 
-<div class="card">
-  <p class="card-title">
-    {@event.occasion}
-  </p>
+<.details>
+  <:row label="Event">{@event.occasion}</:row>
+  <:row label="Date">{format_date_range(@event.start, @event.end)}</:row>
+  <:row label="Email">{@event.registrant_email}</:row>
+  <:row label="Phone">{@event.registrant_phone_number}</:row>
+</.details>
 
-  <p class="card-text">
-    <span class="label">Date:</span>
-    {format_date_range(@event.start, @event.end)}
-  </p>
-
-  <p class="card-text">
-    <span class="label">Contact:</span>
-    {@event.registrant_email} · {@event.registrant_phone_number}
-  </p>
-</div>
-
-<a href={staff_form_url(@event)} class="button">
-  Open the Booking
-</a>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
-</div>
+<.button href={staff_form_url(@event)}>Open the Booking</.button>

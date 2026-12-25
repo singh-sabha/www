@@ -15,7 +15,7 @@ defmodule SinghSabhaWeb.EmailViewTest do
   # Emails show local time. Derive the expectation from the tz database in use
   # rather than hard-coding an offset, which differs between tzdata releases.
   defp local_time(datetime) do
-    datetime |> Timezone.utc_to_local() |> Calendar.strftime("%I:%M %p")
+    datetime |> Timezone.utc_to_local() |> Calendar.strftime("%-I:%M %p")
   end
 
   defp local_range, do: "#{local_time(@start)} - #{local_time(@finish)}"
@@ -47,22 +47,22 @@ defmodule SinghSabhaWeb.EmailViewTest do
       assert {:ok, _} = EventNotifier.event_confirmation(event())
 
       assert_email_sent(fn email ->
-        assert email.html_body =~ "Event Booking Confirmation"
+        assert email.html_body =~ "We've Got Your Request"
         assert email.html_body =~ "March 1, 2027"
-        assert email.html_body =~ "Singh Sabha Logo"
+        assert email.html_body =~ "logo-email.png"
       end)
     end
 
     test "event_denied" do
       assert {:ok, _} = EventNotifier.event_denied(event())
-      assert_email_sent(fn email -> assert email.html_body =~ "Event Booking Update" end)
+      assert_email_sent(fn email -> assert email.html_body =~ "We Can't Approve This Request" end)
     end
 
     test "anand_karaj_approved shows local times" do
       assert {:ok, _} = EventNotifier.anand_karaj_approved(event(%{status_token: "tok123"}))
 
       assert_email_sent(fn email ->
-        assert email.html_body =~ "Anand Karaj Date Approved"
+        assert email.html_body =~ "Your Anand Karaj Date Is Approved"
         assert email.html_body =~ local_range()
         assert email.html_body =~ "Upload the Booking Form"
         assert email.html_body =~ "/bookings/tok123/anand-karaj"
@@ -76,7 +76,7 @@ defmodule SinghSabhaWeb.EmailViewTest do
           payment_url: "https://example.com/pay"
         )
 
-      assert html =~ "Event Booking Approved"
+      assert html =~ "Your Booking Is Approved"
       assert html =~ ~s(href="https://example.com/pay")
       assert html =~ local_range()
     end
@@ -94,15 +94,15 @@ defmodule SinghSabhaWeb.EmailViewTest do
 
     test "admin_notification hides an empty note" do
       html = Phoenix.View.render_to_string(EmailView, "admin_notification.html", event: event())
-      assert html =~ "Registrant Details"
-      assert html =~ "Additional Notes"
+      assert html =~ "Hosted by"
+      assert html =~ "Their note"
 
       html =
         Phoenix.View.render_to_string(EmailView, "admin_notification.html",
           event: event(%{note: ""})
         )
 
-      refute html =~ "Additional Notes"
+      refute html =~ "Their note"
     end
 
     test "staff emails link to what needs their attention" do

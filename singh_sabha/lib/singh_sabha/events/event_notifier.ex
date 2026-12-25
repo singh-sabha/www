@@ -83,7 +83,7 @@ defmodule SinghSabha.Events.EventNotifier do
         |> to(emails)
         |> from(@from)
         |> subject("New event booking: #{event.occasion}")
-        |> render_body("admin_notification.html", %{event: event})
+        |> render_body("admin_notification.html", %{staff: true, event: event})
         |> Mailer.deliver()
     end
   end
@@ -98,7 +98,7 @@ defmodule SinghSabha.Events.EventNotifier do
         |> to(emails)
         |> from(@from)
         |> subject("Anand Karaj booking form received: #{event.occasion}")
-        |> render_body("anand_karaj_form_submitted.html", %{event: event})
+        |> render_body("anand_karaj_form_submitted.html", %{staff: true, event: event})
         |> Mailer.deliver()
     end
   end
@@ -140,7 +140,7 @@ defmodule SinghSabha.Events.EventNotifier do
         |> to(emails)
         |> from(@from)
         |> subject("Anand Karaj booking form overdue: #{event.occasion}")
-        |> render_body("anand_karaj_form_overdue.html", %{event: event, days: days})
+        |> render_body("anand_karaj_form_overdue.html", %{staff: true, event: event, days: days})
         |> Mailer.deliver()
     end
   end
@@ -164,7 +164,7 @@ defmodule SinghSabha.Events.EventNotifier do
         |> to(emails)
         |> from(@from)
         |> subject("Deposit received: #{event.occasion}")
-        |> render_body("deposit_received.html", %{event: event})
+        |> render_body("deposit_received.html", %{staff: true, event: event})
         |> Mailer.deliver()
     end
   end
@@ -174,7 +174,7 @@ defmodule SinghSabha.Events.EventNotifier do
     |> to(admin_emails)
     |> from(@from)
     |> subject("Weekly events schedule")
-    |> render_body("admin_weekly_events.html", %{events_by_day: events_by_day})
+    |> render_body("admin_weekly_events.html", %{staff: true, events_by_day: events_by_day})
     |> Mailer.deliver()
   end
 end

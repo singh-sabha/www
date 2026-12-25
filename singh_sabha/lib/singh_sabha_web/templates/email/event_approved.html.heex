@@ -1,78 +1,24 @@
-<h1 class="heading">Event Booking Approved</h1>
-
-<p class="text">
-  Hi {@event.registrant_full_name}, we're pleased to inform you that your event booking request has been approved.
-</p>
-
-<div class="card">
-  <p class="card-title">
-    {@event.occasion}
-  </p>
-
-  <p class="card-text">
-    <span class="label">Type:</span>
-    {@event.event_type.display_name}
-  </p>
-
-  <p class="card-text">
-    <span class="label">Date:</span>
-    {format_date_range(@event.start, @event.end)}
-  </p>
-
-  <p class="card-text">
-    <span class="label">Time:</span>
-    {format_event_time(@event)}
-  </p>
-</div>
-
-<div class="card">
-  <p class="card-title">Reference Number</p>
-
-  <p class="card-text">
-    <span class="label">Event ID:</span>
-    {@event.id}
-  </p>
-
-  <p class="small-text muted">
-    Please include this reference number in any communications about your event.
-  </p>
-</div>
-
 <%= if @payment_url do %>
+  <.status tone={:yellow}>Approved · deposit due</.status>
+  <h1>Your Booking Is Approved</h1>
   <p class="text">
-    To confirm your booking, pay the deposit from your booking page:
+    Hi {@event.registrant_full_name}, good news: we've approved your booking. Pay the deposit to confirm it.
   </p>
-
-  <a href={@payment_url} class="button">Pay the Deposit</a>
-
-  <div class="warning-box">
-    <p class="warning-text">
-      Important: The remaining balance must be paid in full on the day of the event.
-    </p>
-  </div>
 <% else %>
-  <p class="text">Your booking is confirmed. No deposit is needed for this service.</p>
-
-  <%= if url = status_url(@event) do %>
-    <a href={url} class="button">View your booking</a>
-  <% end %>
+  <.status tone={:green}>Confirmed</.status>
+  <h1>Your Booking Is Confirmed</h1>
+  <p class="text">
+    Hi {@event.registrant_full_name}, good news: your booking is confirmed. No deposit is needed for this service.
+  </p>
 <% end %>
 
-<p class="text">
-  If you need to make any changes or have any questions, please don't hesitate to contact us.
-</p>
+<.event_details event={@event} />
 
-<p class="text muted italic" style="font-size: 0.875rem;">
-  Please note: This inbox is not monitored. For questions, contact us directly at <a href="mailto:bookings@singhsabha.net">bookings@singhsabha.net</a>.
-</p>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
+<%= if @payment_url do %>
+  <.button href={@payment_url}>Pay the Deposit</.button>
+  <p class="text small muted">
+    The remaining balance is paid in full on the day of the event.
   </p>
-</div>
+<% else %>
+  <.button :if={status_url(@event)} href={status_url(@event)}>View Your Booking</.button>
+<% end %>
