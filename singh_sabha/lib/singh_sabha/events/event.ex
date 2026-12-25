@@ -126,7 +126,7 @@ defmodule SinghSabha.Events.Event do
       today = DateTime.to_date(now)
 
       if Date.compare(requested_date, today) != :gt do
-        add_error(changeset, :requested, "must be in the future")
+        add_error(changeset, :requested, "Choose a date after today.")
       else
         changeset
       end

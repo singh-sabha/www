@@ -39,7 +39,17 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
                   prompt="Select an event type"
                   required
                 />
-                <.input field={@form[:requested]} type="date" label="Preferred date" required />
+                <.input
+                  field={@form[:requested]}
+                  type="date"
+                  label="Preferred date"
+                  min={
+                    Date.to_iso8601(
+                      SinghSabha.Events.earliest_request_date(anand_karaj?(@form, @event_types))
+                    )
+                  }
+                  required
+                />
               </div>
               <.input
                 field={@form[:occasion]}

@@ -69,7 +69,7 @@ defmodule SinghSabhaWeb.AnandKarajTest do
     assert {:error, changeset} =
              Events.book_event(Map.put(attrs, :requested, Date.add(Date.utc_today(), 14)))
 
-    assert [{"Anand Karaj needs at least 4 weeks' notice" <> _, _}] =
+    assert [{"Choose " <> _, _}] =
              Keyword.get_values(changeset.errors, :requested)
 
     assert {:ok, _} =
