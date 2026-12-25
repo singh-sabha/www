@@ -21,12 +21,6 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
           <p class="text-sm text-base-content/70">
             Add an event straight to the calendar. It's published as soon as you create it.
           </p>
-          <.link
-            patch={@import_path}
-            class="inline-flex items-center gap-1.5 pt-1 text-sm font-medium hover:underline"
-          >
-            <.icon name="hero-sparkles" class="size-4" /> Import from a poster instead
-          </.link>
         </:header>
         <.form
           for={@form}
@@ -35,17 +29,7 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
           phx-target={@myself}
         >
           <.modal_body>
-            <div class="grid grid-cols-1 w-full">
-              <.input
-                field={@form[:occasion]}
-                type="text"
-                placeholder="Add the occasion"
-                label="Occasion"
-                required
-              />
-
-              <.event_time_fields form={@form} />
-
+            <div class="grid w-full grid-cols-1">
               <.input
                 field={@form[:type]}
                 type="select"
@@ -54,7 +38,14 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
                 prompt="Select an event type"
                 required
               />
-
+              <.input
+                field={@form[:occasion]}
+                type="text"
+                placeholder="Add the occasion"
+                label="Occasion"
+                required
+              />
+              <.event_time_fields form={@form} />
               <.input
                 field={@form[:note]}
                 type="textarea"
@@ -62,17 +53,20 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
                 placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
                 rows="4"
               />
-
               <.input
                 field={@form[:is_public]}
                 type="checkbox"
-                label="Public event"
-                class="checkbox"
+                label="Show it on the public calendar"
               />
             </div>
           </.modal_body>
 
           <.modal_footer>
+            <.link patch={@import_path} class="btn mr-auto border-base-300">
+              <.icon name="hero-sparkles" class="size-4" />
+              <span class="sm:hidden">Poster</span>
+              <span class="hidden sm:inline">Import from a poster</span>
+            </.link>
             <.button type="button" class="btn btn-ghost" phx-click={JS.patch(@origin_path)}>
               Cancel
             </.button>

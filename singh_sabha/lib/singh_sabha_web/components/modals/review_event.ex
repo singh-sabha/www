@@ -74,7 +74,7 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
         >
           <.modal_body class="space-y-6">
             <.detail_list>
-              <.detail_item icon="hero-user" label="Organizer">
+              <.detail_item icon="hero-user" label="Hosted by">
                 {@selected_event.registrant_full_name}
               </.detail_item>
               <.detail_item icon="hero-envelope" label="Contact">
@@ -98,10 +98,7 @@ defmodule SinghSabhaWeb.Components.Modals.ReviewEvent do
               </.detail_item>
             </.detail_list>
 
-            <div>
-              <p class="mb-1 text-sm font-semibold">Confirm the time</p>
-              <.event_time_fields form={@form} />
-            </div>
+            <.event_time_fields form={@form} label="Confirm the time" />
           </.modal_body>
 
           <.modal_footer>

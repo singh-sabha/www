@@ -17,7 +17,6 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
         title="Book an event"
         subtitle="Tell us about your event. We'll confirm the time by email once it's reviewed."
         on_close={JS.patch(@origin_path)}
-        size="lg"
       >
         <.form
           for={@form}
@@ -25,68 +24,34 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
           phx-submit="book_event"
           phx-target={@myself}
         >
-          <.modal_body class="flex flex-col justify-between space-y-4 md:flex-row md:space-y-0 md:space-x-4">
-            <div class="grid grid-cols-1 h-fit w-full md:w-1/3">
-              <p class="mb-1 text-sm font-semibold">Your details</p>
-              <.input
-                field={@form[:registrant_full_name]}
-                type="text"
-                placeholder="Add full name"
-                label="Full name"
-                required
-              />
-              <.input
-                field={@form[:registrant_email]}
-                type="email"
-                placeholder="Add email"
-                label="Email"
-                required
-              />
-              <.input
-                field={@form[:registrant_phone_number]}
-                type="text"
-                placeholder="Add phone number"
-                label="Phone number"
-                required
-              />
-            </div>
-
-            <div class="divider my-0 mb-4 md:hidden"></div>
-            <div class="divider divider-horizontal mx-0 mr-4 hidden md:flex"></div>
-
-            <div class="grid grid-cols-1 w-full md:w-2/3">
-              <p class="mb-1 text-sm font-semibold">Event</p>
-              <.input
-                field={@form[:type]}
-                type="select"
-                label="Type"
-                options={Enum.map(@event_types, &{&1.display_name, &1.id})}
-                prompt="Select an event type"
-                required
-              />
-
+          <.modal_body class="space-y-6">
+            <section class="space-y-1">
+              <h4 class="text-sm font-semibold">Your event</h4>
+              <p class="mb-2 text-xs text-base-content/60">
+                Pick the day you'd like. We'll confirm the exact time with you.
+              </p>
+              <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                <.input
+                  field={@form[:type]}
+                  type="select"
+                  label="Type"
+                  options={Enum.map(@event_types, &{&1.display_name, &1.id})}
+                  prompt="Select an event type"
+                  required
+                />
+                <.input field={@form[:requested]} type="date" label="Preferred date" required />
+              </div>
               <.input
                 field={@form[:occasion]}
                 type="text"
-                placeholder="Add the occasion"
+                placeholder="For example, Sukhmani Sahib for baby Jasleen"
                 label="Occasion"
                 required
               />
-
-              <.input
-                field={@form[:requested]}
-                type="date"
-                label="Date"
-                required
-              />
-              <p class="-mt-2 mb-2 text-xs text-base-content/60">
-                The preferred day. We'll confirm the exact time with you.
-              </p>
-
               <div
                 :if={anand_karaj?(@form, @event_types)}
                 id="anand-karaj-guidance"
-                class="alert mb-3 border-base-300 bg-base-200/60 text-sm"
+                class="alert mb-3 items-start border-base-300 bg-base-200/60 text-sm"
               >
                 <.icon name="hero-information-circle" class="size-5 shrink-0" />
                 <div>
@@ -104,21 +69,48 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
                   </ul>
                 </div>
               </div>
-
               <.input
                 field={@form[:note]}
                 type="textarea"
                 label="Notes"
                 placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
-                rows="4"
+                rows="3"
               />
-
               <.input
                 field={@form[:is_public]}
                 type="checkbox"
-                label="Public event (show on the public calendar)"
-                class="checkbox"
+                label="Show it on the public calendar"
               />
+            </section>
+
+            <section class="space-y-1 border-t border-base-300 pt-6">
+              <h4 class="text-sm font-semibold">Your details</h4>
+              <p class="mb-2 text-xs text-base-content/60">
+                We'll email you a link to follow your booking.
+              </p>
+              <.input
+                field={@form[:registrant_full_name]}
+                type="text"
+                placeholder="Add full name"
+                label="Full name"
+                required
+              />
+              <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                <.input
+                  field={@form[:registrant_email]}
+                  type="email"
+                  placeholder="Add email"
+                  label="Email"
+                  required
+                />
+                <.input
+                  field={@form[:registrant_phone_number]}
+                  type="tel"
+                  placeholder="Add phone number"
+                  label="Phone number"
+                  required
+                />
+              </div>
               <.turnstile
                 :if={!signed_in?(@current_scope)}
                 id="book-event-turnstile"
@@ -126,7 +118,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
                 class="mt-2"
                 error={@turnstile_error}
               />
-            </div>
+            </section>
           </.modal_body>
 
           <.modal_footer>

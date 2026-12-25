@@ -41,19 +41,22 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
             <.icon name="hero-clock" class="size-4 shrink-0" />
             {Timezone.datetime_range(@selected_event)}
           </p>
-          <div :if={User.privileged?(@current_scope)} class="flex flex-wrap gap-2 pt-2">
-            <span class={["badge badge-sm gap-1.5", Colour.neutral_colour()]}>
-              <span class={["size-1.5 rounded-full", Colour.dot_colour(elem(@status, 1))]}></span>
+          <p
+            :if={User.privileged?(@current_scope)}
+            class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm text-base-content/70"
+          >
+            <span class="inline-flex items-center gap-1.5">
+              <span class={["size-2 rounded-full", Colour.dot_colour(elem(@status, 1))]}></span>
               {elem(@status, 0)}
             </span>
-            <span class={["badge badge-sm gap-1.5", Colour.neutral_colour()]}>
+            <span class="inline-flex items-center gap-1.5">
               <.icon
                 name={if @selected_event.is_public, do: "hero-eye", else: "hero-eye-slash"}
-                class="size-3"
+                class="size-4"
               />
               {if @selected_event.is_public, do: "Public", else: "Private"}
             </span>
-          </div>
+          </p>
         </:header>
 
         <.modal_body class="space-y-4">
@@ -64,7 +67,7 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
               Colour.alert_colour(:yellow)
             ]}
           >
-            <div class="flex min-w-0 flex-1 items-start gap-3">
+            <div class="flex w-full min-w-0 items-start gap-3 sm:w-auto sm:flex-1">
               <.icon
                 name="hero-currency-dollar"
                 class={["size-5 shrink-0", Colour.icon_colour(:yellow)]}
@@ -83,7 +86,7 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
             </div>
             <div
               :if={User.privileged?(@current_scope) && !AnandKaraj.form_due?(@selected_event)}
-              class="ml-auto flex shrink-0 gap-2"
+              class="flex shrink-0 gap-2 pl-8 sm:ml-auto sm:pl-0"
             >
               <button
                 :if={@selected_event.registrant_email && Payments.deposit_required?(@selected_event)}
