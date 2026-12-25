@@ -45,12 +45,11 @@ defmodule SinghSabhaWeb.UserLive.RegistrationTest do
       email = unique_user_email()
       form = form(lv, "#registration_form", user: valid_user_attributes(email: email))
 
-      {:ok, _lv, html} =
-        render_submit(form, %{"cf-turnstile-response" => "token"})
-        |> follow_redirect(conn, ~p"/users/log-in")
+      html = render_submit(form, %{"cf-turnstile-response" => "token"})
 
-      assert html =~
-               ~r/An email was sent to .*, please access it to confirm your account/
+      assert html =~ "Check your email"
+      assert html =~ email
+      assert html =~ "Resend the link"
     end
 
     test "renders errors for duplicated email", %{conn: conn} do

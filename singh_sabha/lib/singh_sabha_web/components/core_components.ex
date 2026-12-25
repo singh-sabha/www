@@ -174,9 +174,11 @@ defmodule SinghSabhaWeb.CoreComponents do
   end
 
   @doc """
-  Cloudflare Turnstile widget, framed like a form field. Put it inside a form;
-  the token is submitted as `cf-turnstile-response`. Reset it after a failed
-  submit by pushing `"turnstile:reset"` from the server.
+  Cloudflare Turnstile, framed like a form field. It runs in the background and
+  only appears when Cloudflare needs the visitor to click (interaction-only), or
+  when there's an error. Put it inside a form; the token is submitted as
+  `cf-turnstile-response`. Reset it after a failed submit by pushing
+  `"turnstile:reset"` from the server.
   """
   attr :id, :string, required: true
   attr :class, :any, default: nil
@@ -187,7 +189,7 @@ defmodule SinghSabhaWeb.CoreComponents do
     assigns = assign(assigns, :site_key, SinghSabha.Turnstile.site_key())
 
     ~H"""
-    <div class={["fieldset mb-2", @class]}>
+    <div id={"#{@id}-field"} class={["fieldset mb-2", @class, !@error && "hidden"]}>
       <span class="label mb-1">Let us know you're human</span>
       <div
         id={@id}
@@ -204,6 +206,39 @@ defmodule SinghSabhaWeb.CoreComponents do
       <p :if={@error} id="turnstile-error" class="mt-1.5 flex items-center gap-2 text-sm text-error">
         <.icon name="hero-exclamation-circle" class="size-5" /> {@error}
       </p>
+    </div>
+    """
+  end
+
+  @doc "What log in and register show once the email link is on its way."
+  attr :email, :string, required: true
+  attr :resend, :string, default: "resend", doc: "event for the resend button"
+  attr :reset, :string, default: "reset", doc: "event for using a different email"
+  slot :inner_block
+
+  def check_email(assigns) do
+    ~H"""
+    <div id="check-email" class="text-center">
+      <.icon name="hero-envelope" class="size-6 text-base-content/60" />
+      <p class="mt-3 text-sm text-base-content/80">
+        We've sent a link to <span class="font-medium text-base-content">{@email}</span>.
+        It works once and expires soon.
+      </p>
+      <p :if={@inner_block != []} class="mt-2 text-xs text-base-content/60">
+        {render_slot(@inner_block)}
+      </p>
+      <div class="mt-6 flex flex-col gap-2">
+        <button type="button" phx-click={@resend} class="btn w-full border-base-300">
+          Resend the link
+        </button>
+        <button
+          type="button"
+          phx-click={@reset}
+          class="text-sm text-base-content/70 hover:text-base-content hover:underline"
+        >
+          Use a different email
+        </button>
+      </div>
     </div>
     """
   end

@@ -7,10 +7,24 @@ defmodule SinghSabhaWeb.UserLive.Registration do
   @impl true
   def render(assigns) do
     ~H"""
-    <.auth_card title="Create an account">
-      <:subtitle>Book events and follow your bookings.</:subtitle>
+    <.auth_card title={if @sent_to, do: "Check your email", else: "Create an account"}>
+      <:subtitle>
+        {if @sent_to,
+          do: "Open the link to confirm your account.",
+          else: "Book events and follow your bookings."}
+      </:subtitle>
 
-      <.form for={@form} id="registration_form" phx-submit="save" phx-change="validate">
+      <.check_email :if={@sent_to} email={@sent_to}>
+        No email? Check your spam folder.
+      </.check_email>
+
+      <.form
+        :if={!@sent_to}
+        for={@form}
+        id="registration_form"
+        phx-submit="save"
+        phx-change="validate"
+      >
         <.input
           field={@form[:full_name]}
           type="text"
@@ -55,7 +69,7 @@ defmodule SinghSabhaWeb.UserLive.Registration do
     {:ok,
      socket
      |> assign(:page_title, "Register")
-     |> assign(:turnstile_error, nil)
+     |> assign(turnstile_error: nil, sent_to: nil)
      |> assign_form(changeset), temporary_assigns: [form: nil]}
   end
 
@@ -76,6 +90,22 @@ defmodule SinghSabhaWeb.UserLive.Registration do
     end
   end
 
+  def handle_event("resend", _params, socket) do
+    if user = Accounts.get_user_by_email(socket.assigns.sent_to) do
+      Accounts.deliver_login_instructions(user, &url(~p"/users/log-in/#{&1}"))
+    end
+
+    {:noreply,
+     socket
+     |> put_flash(:info, "We've sent another link.")
+     |> assign_form(Accounts.change_user_email(%User{}, %{}, validate_unique: false))}
+  end
+
+  def handle_event("reset", _params, socket) do
+    changeset = Accounts.change_user_email(%User{}, %{}, validate_unique: false)
+    {:noreply, socket |> assign(:sent_to, nil) |> assign_form(changeset)}
+  end
+
   def handle_event("validate", %{"user" => user_params}, socket) do
     changeset = Accounts.change_user_email(%User{}, user_params, validate_unique: false)
     {:noreply, assign_form(socket, Map.put(changeset, :action, :validate))}
@@ -90,13 +120,7 @@ defmodule SinghSabhaWeb.UserLive.Registration do
             &url(~p"/users/log-in/#{&1}")
           )
 
-        {:noreply,
-         socket
-         |> put_flash(
-           :info,
-           "An email was sent to #{user.email}, please access it to confirm your account."
-         )
-         |> push_navigate(to: ~p"/users/log-in")}
+        {:noreply, assign(socket, :sent_to, user.email)}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         # The token was used up by the check above, so a retry needs a new one.
