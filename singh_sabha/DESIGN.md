@@ -27,7 +27,7 @@ Modelled on [big-calendar](https://github.com/lramos33/big-calendar)'s "dot" sty
   Emails are the exception: their headings use title case.
 - Page title: `text-3xl font-semibold tracking-tight`, then a `text-sm text-base-content/60` line under it.
 - Section heading: `text-lg font-semibold`, or `text-sm font-semibold` for small labelled groups (Files, History).
-- Body: `text-sm`. Times and counts use `tabular-nums`.
+- Body: `text-sm`. Long reading pages (About) use `text-base leading-7` for prose. Times and counts use `tabular-nums`.
 
 ## Layout
 
