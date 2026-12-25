@@ -48,8 +48,13 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
     ~H"""
     <div class="flex h-full flex-col items-center justify-center gap-2 border-t border-base-300 text-base-content/60 sm:hidden">
       <.icon name="hero-device-phone-mobile" class="size-10" />
-      <p class="text-sm">Weekly view is not available on smaller devices.</p>
-      <p class="text-sm">Please switch to daily or monthly view.</p>
+      <p class="text-sm">The week view needs a wider screen.</p>
+      <.link
+        patch={Path.calendar(%{@origin_path | view: :day})}
+        class="btn btn-sm mt-2"
+      >
+        Open the day view
+      </.link>
     </div>
 
     <div class="hidden sm:flex flex-col border-t border-base-300 h-full">
