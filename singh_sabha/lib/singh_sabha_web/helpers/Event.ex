@@ -6,7 +6,8 @@ defmodule SinghSabhaWeb.Helpers.Event do
   `:gurdwara` for its own programmes, or `:private` when the name is hidden.
   """
   def host(%{registrant_full_name: name} = event, scope) when is_binary(name) and name != "" do
-    if User.privileged?(scope) or event.is_public, do: name, else: :private
+    owner? = scope && SinghSabha.Events.owned_by?(event, scope.user)
+    if User.privileged?(scope) or event.is_public or owner?, do: name, else: :private
   end
 
   def host(_event, _scope), do: :gurdwara
@@ -31,6 +32,13 @@ defmodule SinghSabhaWeb.Helpers.Event do
     Enum.count(events, fn event ->
       event_start = DateTime.to_date(event.start)
       event_start.year == date.year && event_start.month == date.month
+    end)
+  end
+
+  def get_total_events(events, date, :year) do
+    Enum.count(events, fn event ->
+      DateTime.to_date(event.start).year <= date.year and
+        DateTime.to_date(event.end).year >= date.year
     end)
   end
 
