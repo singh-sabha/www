@@ -7,4 +7,7 @@ defmodule SinghSabhaWeb.Helpers.User do
   def privileged?(%SinghSabha.Accounts.Scope{user: user}), do: user.role in ~w(mod admin)
   def privileged?(%{current_scope: scope}), do: privileged?(scope)
   def privileged?(_), do: false
+
+  def admin?(%SinghSabha.Accounts.Scope{user: user}), do: user.role == "admin"
+  def admin?(_), do: false
 end

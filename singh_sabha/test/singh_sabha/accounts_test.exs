@@ -394,4 +394,97 @@ defmodule SinghSabha.AccountsTest do
       refute inspect(%User{password: "123456"}) =~ "password: \"123456\""
     end
   end
+
+  describe "user management" do
+    alias SinghSabha.Accounts.Scope
+
+    defp with_role(user, role), do: user |> User.role_changeset(%{role: role}) |> Repo.update!()
+    defp scope(user), do: Scope.for_user(user)
+
+    setup do
+      %{admin: user_fixture(%{full_name: "Asha Admin"}) |> with_role("admin")}
+    end
+
+    test "list_users/2 searches, filters and pages for admins only", %{admin: admin} do
+      mod =
+        user_fixture(%{full_name: "Manpreet Mod", email: "x_y%z@example.com"}) |> with_role("mod")
+
+      member = unconfirmed_user_fixture(%{full_name: "Uday User"})
+
+      ids = fn users -> users |> Enum.map(& &1.id) |> MapSet.new() end
+
+      assert ids.(Accounts.list_users(scope(admin))) == MapSet.new([admin.id, mod.id, member.id])
+      assert [%{id: id}] = Accounts.list_users(scope(admin), search: "manPREET")
+      assert id == mod.id
+      # LIKE wildcards are literal: unescaped, "_y" would also match "Uday".
+      assert [%{id: ^id}] = Accounts.list_users(scope(admin), search: "_y%z")
+      assert [%{id: uid}] = Accounts.list_users(scope(admin), role: "user")
+      assert uid == member.id
+      assert length(Accounts.list_users(scope(admin), limit: 2)) == 2
+      assert length(Accounts.list_users(scope(admin), limit: 2, offset: 2)) == 1
+
+      assert Accounts.list_users(scope(mod)) == []
+      assert Accounts.list_users(nil) == []
+
+      assert Accounts.count_users_by_role(scope(admin)) ==
+               %{"all" => 3, "admin" => 1, "mod" => 1, "user" => 1}
+
+      assert Accounts.count_users_by_role(scope(admin), "uday")["all"] == 1
+    end
+
+    test "an admin promotes and demotes others and the change is broadcast", %{admin: admin} do
+      Accounts.subscribe_users()
+      member = user_fixture()
+
+      assert {:ok, %User{role: "mod"}} = Accounts.change_user_role(scope(admin), member, "mod")
+      assert_receive {:user_role_changed, %User{role: "mod"}}
+
+      assert {:ok, %User{role: "admin"}} =
+               Accounts.change_user_role(scope(admin), member, "admin")
+
+      assert {:ok, %User{role: "user"}} = Accounts.change_user_role(scope(admin), member, "user")
+      assert Repo.get!(User, member.id).role == "user"
+    end
+
+    test "rejects an invalid role", %{admin: admin} do
+      member = user_fixture()
+
+      assert {:error, %Ecto.Changeset{}} =
+               Accounts.change_user_role(scope(admin), member, "owner")
+
+      assert Repo.get!(User, member.id).role == "user"
+    end
+
+    test "an admin can't change their own role", %{admin: admin} do
+      _other_admin = user_fixture() |> with_role("admin")
+      assert {:error, :self} = Accounts.change_user_role(scope(admin), admin, "mod")
+      assert Repo.get!(User, admin.id).role == "admin"
+    end
+
+    test "the last admin is never demoted", %{admin: admin} do
+      assert {:error, :self} = Accounts.change_user_role(scope(admin), admin, "user")
+
+      # A stale admin scope can't demote them either.
+      stale = user_fixture() |> with_role("admin")
+      {:ok, _} = Accounts.change_user_role(scope(admin), stale, "mod")
+
+      assert {:error, :unauthorized} = Accounts.change_user_role(scope(stale), admin, "user")
+      assert Repo.get!(User, admin.id).role == "admin"
+    end
+
+    test "mods, users and signed-out callers can't change roles", %{admin: admin} do
+      mod = user_fixture() |> with_role("mod")
+      member = user_fixture()
+
+      assert {:error, :unauthorized} = Accounts.change_user_role(scope(mod), member, "mod")
+      assert {:error, :unauthorized} = Accounts.change_user_role(scope(member), member, "admin")
+      assert {:error, :unauthorized} = Accounts.change_user_role(nil, admin, "user")
+      assert Repo.get!(User, member.id).role == "user"
+    end
+
+    test "a missing user is reported", %{admin: admin} do
+      assert {:error, :not_found} =
+               Accounts.change_user_role(scope(admin), %User{id: Ecto.UUID.generate()}, "mod")
+    end
+  end
 end

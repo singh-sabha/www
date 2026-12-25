@@ -110,6 +110,9 @@ defmodule SinghSabhaWeb.Router do
       live "/users/anand-karaj/:id", UserLive.AnandKarajForm, :show
       live "/users/notifications", UserLive.Notifications, :index
       live "/users/notifications/:id", UserLive.Notifications, :review
+
+      # Admins only: UserLive.Manage adds its own {UserAuth, :require_admin} on_mount.
+      live "/users/manage", UserLive.Manage, :index
     end
 
     post "/users/update-password", UserSessionController, :update_password
