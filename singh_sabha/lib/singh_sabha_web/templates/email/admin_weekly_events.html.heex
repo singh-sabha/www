@@ -1,34 +1,15 @@
-<h1 class="heading">Weekly Events Schedule</h1>
-
-<p class="text">
-  Here's the schedule of all events for this week, organized by day.
-</p>
+<.status tone={:blue}>This week</.status>
+<h1>This Week's Events</h1>
+<p class="text">Everything on the calendar this week, by day.</p>
 
 <%= for {day_name, day_events} <- @events_by_day do %>
-  <div class="card">
-    <p class="card-title">{day_name}</p>
-    <%= for event <- day_events do %>
-      <p class="card-text">
-        <span class="label">
-          {if event.all_day, do: "All day", else: format_time(event.start)}:
-        </span>
-        <a href={event_url(event)}>{event.occasion}</a>
-      </p>
-    <% end %>
-  </div>
+  <p class="section-title">{day_name}</p>
+  <table class="details" role="presentation" cellpadding="0" cellspacing="0">
+    <tr :for={event <- day_events}>
+      <td class="k">{if event.all_day, do: "All day", else: format_time(event.start)}</td>
+      <td class="v"><a href={event_url(event)}>{event.occasion}</a></td>
+    </tr>
+  </table>
 <% end %>
 
-<a href={SinghSabhaWeb.Endpoint.url() <> "/calendar?view=week"} class="button">
-  Open the Calendar
-</a>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
-</div>
+<.button href={SinghSabhaWeb.Endpoint.url() <> "/calendar?view=week"}>Open the Calendar</.button>

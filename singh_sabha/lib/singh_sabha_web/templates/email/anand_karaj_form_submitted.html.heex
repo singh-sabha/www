@@ -1,31 +1,9 @@
-<h1 class="heading">Anand Karaj Booking Form Received</h1>
-
+<.status tone={:blue}>Ready to check</.status>
+<h1>Booking Form Received</h1>
 <p class="text">
-  {@event.registrant_full_name} uploaded the booking form and ID copies. Please check them and mark the form complete, or ask the family for a new copy.
+  {@event.registrant_full_name} uploaded the Anand Karaj booking form and ID copies. Check them, then mark the form complete or send it back with what to fix.
 </p>
 
-<div class="card">
-  <p class="card-title">
-    {@event.occasion}
-  </p>
+<.event_details event={@event} />
 
-  <p class="card-text">
-    <span class="label">Date:</span>
-    {format_date_range(@event.start, @event.end)}
-  </p>
-</div>
-
-<a href={staff_form_url(@event)} class="button">
-  Check the Form
-</a>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
-</div>
+<.button href={staff_form_url(@event)}>Check the Form</.button>

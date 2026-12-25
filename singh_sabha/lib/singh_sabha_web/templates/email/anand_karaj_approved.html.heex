@@ -1,103 +1,23 @@
-<h1 class="heading">Anand Karaj Date Approved</h1>
-
+<.status tone={:yellow}>Date approved · form needed</.status>
+<h1>Your Anand Karaj Date Is Approved</h1>
 <p class="text">
-  Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh. We're pleased to confirm your requested date for your Anand Karaj at our Gurdwara Sahib. To proceed, please download the booking form, fill it in, then upload it with a copy of the bride's and groom's ID. Once we've checked it, you can pay the deposit.
+  Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh. We're pleased to confirm your date at our Gurdwara Sahib. There are two more steps before your booking is confirmed.
 </p>
 
-<div class="card">
-  <p class="card-title">
-    {@event.occasion}
-  </p>
+<.event_details event={@event} />
 
-  <p class="card-text">
-    <span class="label">Type:</span>
-    {@event.event_type.display_name}
-  </p>
+<p class="section-title">Next steps</p>
+<ol class="steps">
+  <li>
+    Download the <a href={SinghSabhaWeb.Endpoint.url() <> SinghSabha.AnandKaraj.pdf_path()}>booking form</a>, fill it in, and upload it with a copy of the bride's and groom's ID.
+  </li>
+  <li>Once we've checked the form, pay the deposit from your booking page.</li>
+</ol>
 
-  <p class="card-text">
-    <span class="label">Date:</span>
-    {format_date_range(@event.start, @event.end)}
-  </p>
+<.button :if={status_url(@event)} href={status_url(@event) <> "/anand-karaj"}>
+  Upload the Booking Form
+</.button>
 
-  <p class="card-text">
-    <span class="label">Time:</span>
-    {format_event_time(@event)}
-  </p>
-</div>
-
-<div class="card">
-  <p class="card-title">Reference Number</p>
-
-  <p class="card-text">
-    <span class="label">Event ID:</span>
-    {@event.id}
-  </p>
-
-  <p class="small-text muted">
-    Please include this reference number in any communications about your event.
-  </p>
-</div>
-
-<%= if url = status_url(@event) do %>
-  <a href={url <> "/anand-karaj"} class="button">Upload the Booking Form</a>
-<% end %>
-
-<div class="card">
-  <p class="card-title">What You'll Need</p>
-  <ul class="checklist">
-    <li>
-      Both the bride and groom must be Sikh and/or accept Sri Guru Granth Sahib Ji as their eternal Guru.
-    </li>
-    <li>Bookings must be made at least <span class="label">4–6 weeks in advance</span>.</li>
-    <li>Government-issued ID copies of both the bride and groom are required.</li>
-    <li>The deposit is paid online once we've accepted your booking form.</li>
-    <li>A consultation with Gurdwara representatives may be required.</li>
-  </ul>
-</div>
-
-<div class="card">
-  <p class="card-title">Important Reminders</p>
-  <ul class="checklist">
-    <li>
-      <span class="label">Dress code:</span>
-      Head coverings are mandatory for all. Attire must be modest and respectful.
-    </li>
-    <li>
-      <span class="label">Music:</span>
-      Only Gurbani Kirtan is permitted in the Darbar Hall. No drones indoors.
-    </li>
-    <li>
-      <span class="label">Decor:</span>
-      No flower petals, confetti, or candles. All external vendors must be pre-approved.
-    </li>
-    <li>
-      <span class="label">Langar:</span>
-      Only vegetarian food is allowed. Must be coordinated with the Langar Committee.
-    </li>
-    <li>
-      <span class="label">Prohibited:</span>
-      No alcohol, drugs, smoking, or dowry exchanges on Gurdwara grounds.
-    </li>
-  </ul>
-</div>
-
-<p class="text">
-  The form includes the full guidelines to read, ID uploads, and contact details for the bride, groom and their families. Once it's in, you can pay the deposit from <a href={
-    status_url(@event)
-  }>your booking page</a>, and a Gurdwara representative will be in touch about next steps.
+<p class="text small muted">
+  The booking form also sets out the Gurdwara's guidelines for the day. Please read them with your families.
 </p>
-
-<p class="text muted italic" style="font-size: 0.875rem;">
-  Please note: This inbox is not monitored. For questions, contact us directly at <a href="mailto:bookings@singhsabha.net">bookings@singhsabha.net</a>.
-</p>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
-</div>

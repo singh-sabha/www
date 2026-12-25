@@ -1,38 +1,14 @@
-<h1 class="heading">Log In to Your Account</h1>
-
+<.status tone={:blue}>Log in</.status>
+<h1>Your Log-In Link</h1>
 <p class="text">
-  Hi {@user.full_name || @user.email},
+  Hi {@user.full_name || @user.email}, use the button below to log in. The link only works once and expires soon.
 </p>
 
-<p class="text">
-  Click the button below to securely log into your account.
-</p>
+<.button href={@url}>Log In</.button>
 
-<a href={@url} class="button">
-  Log In Now
-</a>
+<p class="text small muted">If you didn't ask to log in, you can ignore this email.</p>
 
-<div class="card">
-  <p class="card-title">Alternative Method</p>
-  <p class="card-text">
-    If the button above doesn't work, copy and paste this link into your browser:
-  </p>
-  <p class="card-text" style="word-break: break-all;">
-    {@url}
-  </p>
-</div>
-
-<p class="text muted italic" style="font-size: 0.875rem;">
-  If you didn't request this login link, please ignore this email. This link will expire soon for your security.
-</p>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
+<div class="fallback">
+  <p class="fallback-label">Button not working? Paste this link into your browser:</p>
+  <p class="fallback-url">{@url}</p>
 </div>

@@ -1,67 +1,21 @@
-<h1 class="heading">Event Booking Request</h1>
-
+<.status tone={:yellow}>Needs review</.status>
+<h1>New Booking Request</h1>
 <p class="text">
   {@event.registrant_full_name} asked to book {@event.occasion}. Approve it with a time, or deny it with a reason.
 </p>
 
-<div class="card">
-  <p class="card-title">
-    {@event.occasion}
-  </p>
+<.details>
+  <:row label="Event">{@event.occasion}</:row>
+  <:row :if={Ecto.assoc_loaded?(@event.event_type)} label="Type">
+    {@event.event_type.display_name}
+  </:row>
+  <:row label="Requested">{format_date(@event.requested)}</:row>
+  <:row label="Hosted by">{@event.registrant_full_name}</:row>
+  <:row label="Email">{@event.registrant_email}</:row>
+  <:row label="Phone">{@event.registrant_phone_number}</:row>
+  <:row label="Visibility">{if @event.is_public, do: "Public", else: "Private"}</:row>
+</.details>
 
-  <p class="card-text">
-    <span class="label">Event ID:</span>
-    {@event.id}
-  </p>
+<.note :if={@event.note not in [nil, ""]} title="Their note" body={@event.note} />
 
-  <p class="card-text">
-    <span class="label">Date:</span>
-    {format_date(@event.requested)}
-  </p>
-
-  <p class="card-text">
-    <span class="label">Public:</span>
-    {if @event.is_public, do: "Yes", else: "No"}
-  </p>
-</div>
-
-<div class="card">
-  <p class="card-title">Registrant Details</p>
-
-  <p class="card-text">
-    <span class="label">Name:</span>
-    {@event.registrant_full_name}
-  </p>
-
-  <p class="card-text">
-    <span class="label">Email:</span>
-    {@event.registrant_email}
-  </p>
-
-  <p class="card-text">
-    <span class="label">Phone:</span>
-    {@event.registrant_phone_number}
-  </p>
-</div>
-
-<%= if @event.note not in [nil, ""] do %>
-  <div class="card">
-    <p class="card-title">Additional Notes</p>
-    <p class="card-text">
-      {@event.note}
-    </p>
-  </div>
-<% end %>
-
-<a href={review_url(@event)} class="button">Review the Request</a>
-
-<div class="footer">
-  <img
-    src="https://singhsabha.net/images/logo-email.png"
-    alt="Singh Sabha Logo"
-    class="logo"
-  />
-  <p>
-    <a href="https://singhsabha.net/" target="_blank">SinghSabha.net</a>, serving the Sikh community with devotion and compassion.
-  </p>
-</div>
+<.button href={review_url(@event)}>Review the Request</.button>
