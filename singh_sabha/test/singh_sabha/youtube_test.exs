@@ -14,6 +14,28 @@ defmodule SinghSabha.YouTubeTest do
     assert first.thumbnail == "https://i.ytimg.com/vi/SAPVVwevqhg/hqdefault.jpg"
   end
 
+  test "parse_uploads/1 reads the uploads playlist and skips private videos" do
+    items = [
+      %{
+        "snippet" => %{
+          "title" => "Gurdwara Singh Sabha (Victoria) is live! Sukhmani Sahib",
+          "publishedAt" => "2026-12-20T18:00:00Z"
+        },
+        "contentDetails" => %{"videoId" => "abc123", "videoPublishedAt" => "2026-12-20T17:00:00Z"}
+      },
+      %{
+        "snippet" => %{"title" => "Private video", "publishedAt" => "2026-12-19T18:00:00Z"},
+        "contentDetails" => %{"videoId" => "hidden1"}
+      }
+    ]
+
+    assert [video] = SinghSabha.YouTube.parse_uploads(items)
+    assert video.video_id == "abc123"
+    assert video.title == "Sukhmani Sahib"
+    assert video.published == ~U[2026-12-20 17:00:00Z]
+    assert video.thumbnail == "https://i.ytimg.com/vi/abc123/hqdefault.jpg"
+  end
+
   test "clean_title/1 drops the channel's default prefix" do
     assert YouTube.clean_title("Gurdwara Singh Sabha (Victoria) is live!") == nil
 
