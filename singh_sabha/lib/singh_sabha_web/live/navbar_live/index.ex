@@ -117,6 +117,15 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
                   <.icon name="hero-sparkles" class="size-4" /> Assistant
                 </.link>
               </li>
+              <li :if={User.admin?(@current_scope)}>
+                <.link
+                  id="navbar-users-link"
+                  navigate={~p"/users/manage"}
+                  class="flex items-center gap-2"
+                >
+                  <.icon name="hero-user-group" class="size-4" /> Users
+                </.link>
+              </li>
               <li>
                 <.link navigate={~p"/users/settings"} class="flex items-center gap-2">
                   <.icon name="hero-cog-6-tooth" class="size-4" /> Settings

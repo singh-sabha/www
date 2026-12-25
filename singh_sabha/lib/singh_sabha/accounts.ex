@@ -6,7 +6,7 @@ defmodule SinghSabha.Accounts do
   import Ecto.Query, warn: false
   alias SinghSabha.Repo
 
-  alias SinghSabha.Accounts.{User, UserToken, UserNotifier}
+  alias SinghSabha.Accounts.{Scope, User, UserToken, UserNotifier}
 
   ## Database getters
 
@@ -71,6 +71,134 @@ defmodule SinghSabha.Accounts do
 
   """
   def get_user!(id), do: Repo.get!(User, id)
+
+  ## User management (admins only)
+
+  @users_topic "users"
+
+  @doc "PubSub topic for role changes, broadcast as `{:user_role_changed, user}`."
+  def users_topic, do: @users_topic
+
+  @doc "Subscribes the caller to role changes."
+  def subscribe_users, do: Phoenix.PubSub.subscribe(SinghSabha.PubSub, @users_topic)
+
+  @doc """
+  Lists users for an admin, newest first.
+
+  ## Options
+
+    * `:search` - matches name or email, case-insensitively
+    * `:role` - `"user"`, `"mod"` or `"admin"`; anything else lists every role
+    * `:limit` and `:offset` - for paging
+
+  Non-admin scopes get an empty list.
+  """
+  def list_users(scope, opts \\ [])
+
+  def list_users(%Scope{user: %User{role: "admin"}}, opts) do
+    User
+    |> search_users(opts[:search])
+    |> filter_role(opts[:role])
+    |> order_by([u], desc: u.inserted_at, desc: u.id)
+    |> limit(^Keyword.get(opts, :limit, 25))
+    |> offset(^Keyword.get(opts, :offset, 0))
+    |> Repo.all()
+  end
+
+  def list_users(_scope, _opts), do: []
+
+  @doc """
+  Counts users matching `search`, per role, for an admin:
+  `%{"all" => 3, "admin" => 1, "mod" => 0, "user" => 2}`.
+  """
+  def count_users_by_role(scope, search \\ nil)
+
+  def count_users_by_role(%Scope{user: %User{role: "admin"}}, search) do
+    counts =
+      User
+      |> search_users(search)
+      |> group_by([u], u.role)
+      |> select([u], {u.role, count(u.id)})
+      |> Repo.all()
+      |> Map.new()
+
+    base = %{"admin" => 0, "mod" => 0, "user" => 0}
+    counts = Map.merge(base, Map.take(counts, Map.keys(base)))
+    Map.put(counts, "all", counts |> Map.values() |> Enum.sum())
+  end
+
+  def count_users_by_role(_scope, _search),
+    do: %{"all" => 0, "admin" => 0, "mod" => 0, "user" => 0}
+
+  defp search_users(query, search) when is_binary(search) do
+    case String.trim(search) do
+      "" ->
+        query
+
+      term ->
+        pattern = "%" <> String.replace(term, ~r/[\\%_]/, "\\\\\\0") <> "%"
+        where(query, [u], ilike(u.full_name, ^pattern) or ilike(u.email, ^pattern))
+    end
+  end
+
+  defp search_users(query, _search), do: query
+
+  defp filter_role(query, role) when role in ~w(user mod admin), do: where(query, role: ^role)
+  defp filter_role(query, _role), do: query
+
+  @doc """
+  Changes `user`'s role on behalf of the admin in `scope`.
+
+  The rules hold here, not only in the UI:
+
+    * only admins can change roles (re-checked against the database, so a
+      demoted admin's stale session can't keep doing it)
+    * an admin can't change their own role
+    * the last remaining admin can't be demoted
+
+  Admin rows are locked for the check, so two admins demoting each other at
+  the same moment can't leave the site without an admin. On success,
+  `{:user_role_changed, user}` is broadcast on `users_topic/0`.
+
+  Returns `{:ok, user}`, `{:error, reason}` with reason one of
+  `:unauthorized`, `:self`, `:last_admin` or `:not_found`, or
+  `{:error, changeset}` for an invalid role.
+  """
+  def change_user_role(%Scope{user: %User{id: actor_id}}, %User{id: user_id}, role) do
+    result =
+      Repo.transact(fn ->
+        admin_ids =
+          Repo.all(
+            from u in User,
+              where: u.role == "admin",
+              order_by: u.id,
+              select: u.id,
+              lock: "FOR UPDATE"
+          )
+
+        target = Repo.one(from u in User, where: u.id == ^user_id, lock: "FOR UPDATE")
+
+        cond do
+          actor_id not in admin_ids -> {:error, :unauthorized}
+          actor_id == user_id -> {:error, :self}
+          is_nil(target) -> {:error, :not_found}
+          last_admin?(target, role, admin_ids) -> {:error, :last_admin}
+          true -> target |> User.role_changeset(%{role: role}) |> Repo.update()
+        end
+      end)
+
+    with {:ok, user} <- result do
+      Phoenix.PubSub.broadcast(SinghSabha.PubSub, @users_topic, {:user_role_changed, user})
+      {:ok, user}
+    end
+  end
+
+  def change_user_role(_scope, _user, _role), do: {:error, :unauthorized}
+
+  defp last_admin?(%User{role: "admin"}, role, admin_ids) when role != "admin",
+    do: length(admin_ids) <= 1
+
+  defp last_admin?(_target, _role, _admin_ids), do: false
 
   ## User registration
 
