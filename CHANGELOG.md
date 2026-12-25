@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.8.0](https://github.com/singh-sabha/www/compare/v3.7.1...v3.8.0) (2026-12-25)
+
+
+### Features
+
+* quieter turnstile and a check your email step ([1abfb0a](https://github.com/singh-sabha/www/commit/1abfb0a0e876c35c5a97d0694c55c2c448a95c15))
+* redesign the about page ([2ad100a](https://github.com/singh-sabha/www/commit/2ad100a0e1d061d9a2c9420dfc9a2e7e69582b82))
+* redesign the email templates ([30e39fb](https://github.com/singh-sabha/www/commit/30e39fbbd34f1243542e310ffb3159ca411b9587))
+
+
+### Bug Fixes
+
+* fall back to the youtube api when the channel feed fails ([8e1b939](https://github.com/singh-sabha/www/commit/8e1b93934b2dfb3a1b57bd402c1049d10bdc51bf))
+* mobile layout, bottom-sheet modals and web font loading ([7de90aa](https://github.com/singh-sabha/www/commit/7de90aa041862b9e0dec1dba90661c4d6241503c))
+* one short date error on the booking form ([3c9be07](https://github.com/singh-sabha/www/commit/3c9be07c7064f1c4ad03763fba0e80a449e3fe83))
+
 ## [3.7.1](https://github.com/singh-sabha/www/compare/v3.7.0...v3.7.1) (2026-12-25)
 
 
