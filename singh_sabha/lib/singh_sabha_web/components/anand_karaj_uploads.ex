@@ -123,11 +123,11 @@ defmodule SinghSabhaWeb.AnandKarajUploads do
           <.live_img_preview
             :if={entry.client_type in ["image/jpeg", "image/png"]}
             entry={entry}
-            class="size-12 shrink-0 rounded object-cover"
+            class="size-12 shrink-0 rounded-md object-cover"
           />
           <div
             :if={entry.client_type not in ["image/jpeg", "image/png"]}
-            class="flex size-12 shrink-0 items-center justify-center rounded bg-base-200"
+            class="flex size-12 shrink-0 items-center justify-center rounded-md bg-base-200"
           >
             <.icon name="hero-document" class="size-6 text-base-content/50" />
           </div>
