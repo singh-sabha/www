@@ -161,11 +161,9 @@ defmodule SinghSabhaWeb.AboutLive.Index do
         <div class="grid gap-3 sm:grid-cols-2">
           <div
             :for={p <- @principles}
-            class="flex gap-4 rounded-lg border border-base-300 p-4 last:odd:sm:col-span-2"
+            class="flex gap-3 rounded-lg border border-base-300 p-4 last:odd:sm:col-span-2"
           >
-            <span class="flex size-9 shrink-0 items-center justify-center rounded-md bg-base-200">
-              <.icon name={p.icon} class="size-5 text-base-content/70" />
-            </span>
+            <.icon name={p.icon} class="mt-0.5 size-5 shrink-0 text-base-content/60" />
             <div class="min-w-0 space-y-1">
               <h3 class="text-sm font-semibold">{p.title}</h3>
               <p class="text-sm leading-6 text-base-content/70">{p.text}</p>
@@ -195,11 +193,9 @@ defmodule SinghSabhaWeb.AboutLive.Index do
       href={@href}
       target="_blank"
       rel="noopener"
-      class="flex items-center gap-4 rounded-lg border border-base-300 px-4 py-3 transition-colors hover:bg-base-200"
+      class="flex items-center gap-3 rounded-lg border border-base-300 px-4 py-3 transition-colors hover:bg-base-200 sm:px-6"
     >
-      <span class="flex size-9 shrink-0 items-center justify-center rounded-md bg-base-200">
-        <.icon name="hero-document-text" class="size-5 text-base-content/70" />
-      </span>
+      <.icon name="hero-document-text" class="size-5 shrink-0 text-base-content/60" />
       <span class="min-w-0 flex-1">
         <span class="block text-sm font-medium">{@title}</span>
         <span class="block truncate text-sm text-base-content/60">{@subtitle}</span>

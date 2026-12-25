@@ -55,7 +55,16 @@ Modelled on [big-calendar](https://github.com/lramos33/big-calendar)'s "dot" sty
 - `<.detail_list>` / `<.detail_item>` for label and value rows with an icon.
 - `<.tab_nav>` for tabs with counts. `<.date_tile>` for the month and day tile on lists.
 - `<.flash>`: auto-closes with a shrinking bar. `<.turnstile>`: the "Let us know you're human" field.
-- `<.animal_avatar>` for people. Staff get a ring and a shield badge.
+- `<.animal_avatar>` for people.
+
+## Icons
+
+- Icons sit bare beside their text, never in a tinted square or circle: `size-4` in buttons and
+  rows, `size-5` leading a list row or card, muted `text-base-content/60` (hints and trailing
+  arrows `/50`). Colour only via `Colour.icon_colour/1` when the icon carries a status.
+- Circles are only for things in a sequence: timeline markers (`size-6`/`size-7`, `border-base-300`,
+  `bg-base-100`, a `size-3.5` icon), numbered steps, and avatars.
+- A missing image thumbnail is a `rounded-md bg-base-200` box the same size as the image, with a muted icon.
 - Empty states are a short muted sentence in the list's place, not a card or illustration.
 
 ## Writing
