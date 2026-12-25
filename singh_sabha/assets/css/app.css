@@ -216,12 +216,30 @@ body {
   font-family: "Noto Sans Gurmukhi", sans-serif;
 }
 
-/* Hold the submit button until Turnstile has a token (set by the Turnstile hook). */
+/* Hold the submit button until Turnstile has a token (set by the Turnstile hook).
+   It keeps its colour and reads "Verifying…", so it never looks broken. */
 form:has(input[name="cf-turnstile-response"][data-pending])
-  :is(button[type="submit"], button:not([type])) {
-  opacity: 0.5;
+  :is(button[type="submit"], button:not([type])):not(.btn-ghost) {
+  position: relative;
+  color: transparent;
   pointer-events: none;
-  cursor: not-allowed;
+  cursor: progress;
+}
+form:has(input[name="cf-turnstile-response"][data-pending])
+  :is(button[type="submit"], button:not([type])):not(.btn-ghost)::after {
+  content: "Verifying…";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary-content);
+}
+
+/* Field labels: readable next to 16px inputs. */
+.fieldset .label {
+  font-size: 0.875rem;
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
 }
 
 /* Flash messages: a bar that shrinks until the message closes itself. */

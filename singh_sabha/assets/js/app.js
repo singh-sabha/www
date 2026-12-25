@@ -214,6 +214,12 @@ Hooks.Turnstile = {
     this.input.value = token;
     this.input.toggleAttribute("data-pending", !token);
   },
+  showField(show) {
+    const field = document.getElementById(`${this.el.id}-field`);
+    if (!field) return;
+    // JS commands stick across LiveView patches, unlike a plain class change.
+    show ? this.js().show(field, { display: "block" }) : this.js().hide(field);
+  },
   theme() {
     return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   },
@@ -228,6 +234,10 @@ Hooks.Turnstile = {
       theme: this.renderedTheme,
       size: "flexible",
       "response-field": false,
+      appearance: "interaction-only",
+      // The field stays hidden unless Cloudflare needs a click.
+      "before-interactive-callback": () => this.showField(true),
+      "after-interactive-callback": () => this.showField(false),
       callback: (token) => this.setToken(token),
       "expired-callback": () => this.setToken(""),
       "error-callback": () => this.setToken(""),
