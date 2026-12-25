@@ -265,19 +265,32 @@ defmodule SinghSabha.Events do
 
   @anand_karaj_notice_days 28
 
+  @doc """
+  The first day a guest can ask for: tomorrow, or four weeks out for an Anand
+  Karaj. Used for the date picker's `min` and the notice check.
+  """
+  def earliest_request_date(anand_karaj?) do
+    today = DateTime.to_date(DateTime.now!(Timezone.local()))
+    Date.add(today, if(anand_karaj?, do: @anand_karaj_notice_days, else: 1))
+  end
+
   # Anand Karaj requests need at least four weeks' notice. Staff adding events
   # on the calendar aren't held to this.
-  defp validate_notice(changeset) do
+  defp validate_notice(%{errors: errors} = changeset) when is_list(errors) do
+    # One message at a time: a past date already says what's wrong.
+    if Keyword.has_key?(errors, :requested), do: changeset, else: do_validate_notice(changeset)
+  end
+
+  defp do_validate_notice(changeset) do
     with type_id when not is_nil(type_id) <- Ecto.Changeset.get_field(changeset, :type),
          %EventType{display_name: "Anand Karaj"} <- get_event_type(type_id),
          %Date{} = date <- Ecto.Changeset.get_field(changeset, :requested),
-         earliest =
-           Date.add(DateTime.to_date(DateTime.now!(Timezone.local())), @anand_karaj_notice_days),
+         earliest = earliest_request_date(true),
          :lt <- Date.compare(date, earliest) do
       Ecto.Changeset.add_error(
         changeset,
         :requested,
-        "Anand Karaj needs at least 4 weeks' notice. Choose #{Calendar.strftime(earliest, "%B %-d, %Y")} or later."
+        "Choose #{Calendar.strftime(earliest, "%B %-d, %Y")} or later."
       )
     else
       _ -> changeset
