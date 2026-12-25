@@ -23,31 +23,35 @@ defmodule SinghSabhaWeb.Components.Modals.EditEvent do
           phx-submit="update_event"
         >
           <.modal_body>
-            <.input
-              field={@form[:occasion]}
-              type="text"
-              placeholder="Add the occasion"
-              label="Occasion"
-              required
-            />
-
-            <.event_time_fields form={@form} />
-
-            <.input
-              field={@form[:type]}
-              type="select"
-              label="Type"
-              options={Enum.map(@event_types, &{&1.display_name, &1.id})}
-              required
-            />
-            <.input
-              field={@form[:note]}
-              type="textarea"
-              label="Notes"
-              placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
-              rows="4"
-            />
-            <.input field={@form[:is_public]} type="checkbox" label="Public event" class="checkbox" />
+            <div class="grid w-full grid-cols-1">
+              <.input
+                field={@form[:type]}
+                type="select"
+                label="Type"
+                options={Enum.map(@event_types, &{&1.display_name, &1.id})}
+                required
+              />
+              <.input
+                field={@form[:occasion]}
+                type="text"
+                placeholder="Add the occasion"
+                label="Occasion"
+                required
+              />
+              <.event_time_fields form={@form} />
+              <.input
+                field={@form[:note]}
+                type="textarea"
+                label="Notes"
+                placeholder="Add any notes or requests, for example, requesting an evening or afternoon Langar"
+                rows="4"
+              />
+              <.input
+                field={@form[:is_public]}
+                type="checkbox"
+                label="Show it on the public calendar"
+              />
+            </div>
           </.modal_body>
 
           <.modal_footer>

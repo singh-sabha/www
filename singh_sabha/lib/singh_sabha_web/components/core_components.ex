@@ -212,7 +212,7 @@ defmodule SinghSabhaWeb.CoreComponents do
 
   def modal_footer(assigns) do
     ~H"""
-    <div class="flex items-center justify-end gap-2 border-t border-base-300 px-6 py-4">
+    <div class="sticky bottom-0 z-10 flex items-center justify-end gap-2 border-t border-base-300 bg-base-100 px-6 py-4">
       {render_slot(@inner_block)}
     </div>
     """
@@ -338,6 +338,7 @@ defmodule SinghSabhaWeb.CoreComponents do
   is driven by the form's `phx-change`.
   """
   attr :form, :any, required: true
+  attr :label, :string, default: "When"
 
   def event_time_fields(assigns) do
     all_day? = Phoenix.HTML.Form.normalize_value("checkbox", assigns.form[:all_day].value)
@@ -352,21 +353,34 @@ defmodule SinghSabhaWeb.CoreComponents do
       |> assign(:end_value, EventForm.input_value(assigns.form[:end].value, all_day?, "10:00"))
 
     ~H"""
-    <div class="space-y-2">
-      <.input field={@form[:all_day]} type="checkbox" label="All day" class="checkbox checkbox-sm" />
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div role="group" aria-label={@label} class="mb-2">
+      <div class="flex items-center justify-between gap-4">
+        <p class="text-sm font-semibold">{@label}</p>
+        <label class="flex cursor-pointer items-center gap-2 text-sm text-base-content/70">
+          <input type="hidden" name={@form[:all_day].name} value="false" />
+          <input
+            type="checkbox"
+            id={@form[:all_day].id}
+            name={@form[:all_day].name}
+            value="true"
+            checked={@all_day?}
+            class="checkbox checkbox-sm"
+          /> All day
+        </label>
+      </div>
+      <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
         <.input
           field={@form[:start]}
           type={if @all_day?, do: "date", else: "datetime-local"}
           value={@start_value}
-          label={if @all_day?, do: "Start Date", else: "Start Time"}
+          label={if @all_day?, do: "Start date", else: "Start time"}
           required
         />
         <.input
           field={@form[:end]}
           type={if @all_day?, do: "date", else: "datetime-local"}
           value={@end_value}
-          label={if @all_day?, do: "End Date", else: "End Time"}
+          label={if @all_day?, do: "End date", else: "End time"}
           required
         />
       </div>
