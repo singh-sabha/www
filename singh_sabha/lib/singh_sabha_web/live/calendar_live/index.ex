@@ -19,7 +19,8 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     Day,
     Week,
     Month,
-    Agenda
+    Agenda,
+    Year
   }
 
   alias SinghSabha.{Drafts, Events}
@@ -66,12 +67,14 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   def handle_params(params, _url, socket) do
     view = parse_view(params["view"])
     date = parse_date(params["date"])
+    filters = parse_filters(params, socket.assigns)
 
     socket =
       socket
       |> assign(:view_mode, view)
       |> assign(:current_date, date)
-      |> assign(:origin_path, %{view: view, date: date})
+      |> assign(:filters, filters)
+      |> assign(:origin_path, %{view: view, date: date, filters: filters})
       |> load_events()
 
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
@@ -88,6 +91,18 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     new_date = shift_date(socket.assigns.current_date, socket.assigns.view_mode, 1)
 
     {:noreply, push_patch(socket, to: Path.calendar(socket.assigns.origin_path, date: new_date))}
+  end
+
+  def handle_event("filter", %{"filters" => params}, socket) do
+    params = Map.new(params, fn {key, value} -> {key, join_param(value)} end)
+    filters = parse_filters(params, socket.assigns)
+
+    {:noreply,
+     push_patch(socket, to: Path.calendar(socket.assigns.origin_path, filters: filters))}
+  end
+
+  def handle_event("clear_filters", _params, socket) do
+    {:noreply, push_patch(socket, to: Path.calendar(socket.assigns.origin_path, filters: %{}))}
   end
 
   def handle_event("date-selected", %{"date" => date}, socket) do
@@ -261,7 +276,9 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     """
   end
 
-  defp parse_view(view) when view in ~w(day week month agenda), do: String.to_existing_atom(view)
+  defp parse_view(view) when view in ~w(day week month agenda year),
+    do: String.to_existing_atom(view)
+
   defp parse_view(_view), do: :month
 
   defp parse_date(nil), do: Date.utc_today()
@@ -314,7 +331,9 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
 
   defp apply_action(socket, :show, %{"id" => event_id}) do
     with event when not is_nil(event) <- Events.get_event(event_id),
-         true <- event.is_public or User.privileged?(socket.assigns.current_scope) do
+         true <-
+           event.is_public or User.privileged?(socket.assigns.current_scope) or
+             owns?(socket.assigns.current_scope, event) do
       assign(socket, :selected_event, event)
     else
       nil ->
@@ -404,12 +423,18 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     |> Enum.uniq_by(& &1.user_id)
   end
 
+  # Visibility comes from the role alone; filters only ever narrow it.
   defp load_events(socket) do
+    scope = socket.assigns.current_scope
+    filters = socket.assigns.filters
+
     events =
-      case User.privileged?(socket.assigns.current_scope) do
-        true -> Events.list_events(:all)
-        false -> Events.list_events(:public)
+      cond do
+        filters.mine -> Events.list_events({:owned_by, scope.user})
+        User.privileged?(scope) -> Events.list_events(:all)
+        true -> Events.list_events(:public)
       end
+      |> apply_filters(filters)
       |> Enum.map(fn event ->
         %{
           event
@@ -429,10 +454,197 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
     )
   end
 
+  @statuses ~w(pending awaiting confirmed)
+  @hosts ~w(gurdwara family)
+
+  @doc false
+  # Reads filters from URL params, dropping anything this viewer may not use:
+  # unknown or hidden event types, "mine" when signed out, and the staff-only
+  # status and host filters for everyone else ("mine" is for regular users only).
+  def parse_filters(params, %{current_scope: scope, event_types: event_types}) do
+    privileged = User.privileged?(scope)
+    type_ids = MapSet.new(event_types, & &1.id)
+
+    %{
+      types: params |> split_param("type") |> Enum.filter(&MapSet.member?(type_ids, &1)),
+      # "My events" is for regular users; staff filter by host instead.
+      mine:
+        not privileged and not is_nil(scope) and not is_nil(scope.user) and
+          params["host"] == "mine",
+      status:
+        if(privileged,
+          do: params |> split_param("status") |> Enum.filter(&(&1 in @statuses)),
+          else: []
+        ),
+      host: if(privileged and params["host"] in @hosts, do: params["host"])
+    }
+  end
+
+  defp split_param(params, key) do
+    case params[key] do
+      value when is_binary(value) -> value |> String.split(",", trim: true) |> Enum.uniq()
+      _ -> []
+    end
+  end
+
+  defp join_param(values) when is_list(values),
+    do: values |> Enum.reject(&(&1 == "")) |> Enum.join(",")
+
+  defp join_param(value), do: value
+
+  defp apply_filters(events, filters) do
+    events
+    |> filter_by(filters.types != [], &(&1.type in filters.types))
+    |> filter_by(filters.status != [], &(status_key(&1) in filters.status))
+    |> filter_by(filters.host == "gurdwara", &(&1.registrant_full_name in [nil, ""]))
+    |> filter_by(filters.host == "family", &(&1.registrant_full_name not in [nil, ""]))
+  end
+
+  defp filter_by(events, false, _keep?), do: events
+  defp filter_by(events, true, keep?), do: Enum.filter(events, keep?)
+
+  defp status_key(%{is_verified: false}), do: "pending"
+  defp status_key(%{is_deposit_paid: false}), do: "awaiting"
+  defp status_key(_event), do: "confirmed"
+
+  defp owns?(nil, _event), do: false
+  defp owns?(scope, event), do: Events.owned_by?(event, scope.user)
+
+  attr :filters, :map, required: true
+  attr :event_types, :list, required: true
+  attr :current_scope, :any, required: true
+
+  defp filter_menu(assigns) do
+    assigns =
+      assigns
+      |> assign(:active?, filters_active?(assigns.filters))
+      |> assign(:privileged, User.privileged?(assigns.current_scope))
+      |> assign(:host_options, host_options(assigns.current_scope))
+
+    ~H"""
+    <div id="calendar-filter" class="dropdown dropdown-end">
+      <div
+        tabindex="0"
+        role="button"
+        class={["btn relative border-base-300 px-3", @active? && "btn-active"]}
+        aria-label="Filter events"
+        title="Filter"
+      >
+        <.icon name="hero-funnel" class="size-5" />
+        <span
+          :if={@active?}
+          id="calendar-filter-dot"
+          class="absolute top-1.5 right-1.5 size-2 rounded-full bg-base-content ring-2 ring-base-100"
+        >
+        </span>
+      </div>
+      <div
+        tabindex="0"
+        class="dropdown-content z-30 mt-2 max-h-[70vh] w-72 overflow-y-auto rounded-box border border-base-300 bg-base-100 p-4 shadow"
+      >
+        <form id="calendar-filter-form" phx-change="filter" class="space-y-4 text-sm">
+          <fieldset class="space-y-2">
+            <legend class="mb-2 text-xs font-semibold text-base-content/60">Event type</legend>
+            <input type="hidden" name="filters[type][]" value="" />
+            <label :for={type <- @event_types} class="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                name="filters[type][]"
+                value={type.id}
+                checked={type.id in @filters.types}
+                class="checkbox checkbox-sm"
+              />
+              <span class={[
+                "size-2 shrink-0 rounded-full",
+                Colour.dot_colour(
+                  SinghSabhaWeb.Helpers.EventType.event_type_to_colour(type.display_name)
+                )
+              ]}>
+              </span>
+              {type.display_name}
+            </label>
+          </fieldset>
+
+          <fieldset :if={@privileged} class="space-y-2">
+            <legend class="mb-2 text-xs font-semibold text-base-content/60">Status</legend>
+            <input type="hidden" name="filters[status][]" value="" />
+            <label
+              :for={
+                {key, label, colour} <- [
+                  {"pending", "Pending approval", :red},
+                  {"awaiting", "Awaiting payment", :yellow},
+                  {"confirmed", "Confirmed", :green}
+                ]
+              }
+              class="flex cursor-pointer items-center gap-2"
+            >
+              <input
+                type="checkbox"
+                name="filters[status][]"
+                value={key}
+                checked={key in @filters.status}
+                class="checkbox checkbox-sm"
+              />
+              <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}></span>
+              {label}
+            </label>
+          </fieldset>
+
+          <fieldset :if={@host_options != []} class="space-y-2">
+            <legend class="mb-2 text-xs font-semibold text-base-content/60">Show</legend>
+            <label
+              :for={{value, label} <- @host_options}
+              class="flex cursor-pointer items-center gap-2"
+            >
+              <input
+                type="radio"
+                name="filters[host]"
+                value={value}
+                checked={current_host(@filters) == value}
+                class="radio radio-sm"
+              />
+              {label}
+            </label>
+          </fieldset>
+        </form>
+
+        <button
+          :if={@active?}
+          type="button"
+          phx-click="clear_filters"
+          class="btn btn-sm mt-4 w-full border-base-300"
+        >
+          Clear filters
+        </button>
+      </div>
+    </div>
+    """
+  end
+
+  defp host_options(scope) do
+    cond do
+      User.privileged?(scope) ->
+        [{"", "All events"}, {"gurdwara", "Gurdwara events"}, {"family", "Family events"}]
+
+      scope && scope.user ->
+        [{"", "All events"}, {"mine", "My events"}]
+
+      true ->
+        []
+    end
+  end
+
+  defp current_host(%{mine: true}), do: "mine"
+  defp current_host(filters), do: filters.host || ""
+
+  defp filters_active?(filters),
+    do: filters.types != [] or filters.mine or filters.status != [] or not is_nil(filters.host)
+
   defp shift_date(date, :month, offset), do: Date.shift(date, month: offset)
   defp shift_date(date, :week, offset), do: Date.add(date, offset * 7)
   defp shift_date(date, :day, offset), do: Date.add(date, offset)
   defp shift_date(date, :agenda, offset), do: Date.shift(date, month: offset)
+  defp shift_date(date, :year, offset), do: Date.shift(date, year: offset)
 
   defp period_label(date, :month), do: Calendar.strftime(date, "%B %Y")
 
@@ -455,6 +667,7 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   defp period_label(date, :day), do: Calendar.strftime(date, "%a, %b %-d, %Y")
   # The agenda lists the whole month, and its arrows move by month.
   defp period_label(date, :agenda), do: Calendar.strftime(date, "%B %Y")
+  defp period_label(date, :year), do: Integer.to_string(date.year)
 
   # `?type=<id>` pre-selects an event type (e.g. from a home page service card),
   # but only if it is one the current user is allowed to book.

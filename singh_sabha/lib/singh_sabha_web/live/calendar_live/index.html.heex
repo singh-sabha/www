@@ -85,75 +85,99 @@
         </div>
 
         <div class="space-y-2 xl:space-y-0 xl:space-x-4 xl:flex xl:items-center">
-          <div class="join w-full xl:w-auto">
-            <.link
-              patch={Path.calendar(@origin_path, view: "agenda")}
-              class="tooltip tooltip-bottom flex-1 xl:flex-none"
-              data-tip="Agenda"
-            >
-              <.button
-                class={[
-                  "btn join-item w-full border-base-300 px-3",
-                  @view_mode == :agenda && "btn-active"
-                ]}
-                aria-label="Agenda view"
-                title="Agenda"
-                aria-pressed={to_string(@view_mode == :agenda)}
+          <div class="flex w-full gap-2 xl:w-auto">
+            <div class="join flex-1 xl:flex-none">
+              <.link
+                patch={Path.calendar(@origin_path, view: "agenda")}
+                class="tooltip tooltip-bottom flex-1 xl:flex-none"
+                data-tip="Agenda"
               >
-                <.icon name="hero-list-bullet" class="size-5" />
-              </.button>
-            </.link>
-            <.link
-              patch={Path.calendar(@origin_path, view: "month")}
-              class="tooltip tooltip-bottom flex-1 xl:flex-none"
-              data-tip="Month"
-            >
-              <.button
-                class={[
-                  "btn join-item w-full border-base-300 px-3",
-                  @view_mode == :month && "btn-active"
-                ]}
-                aria-label="Month view"
-                title="Month"
-                aria-pressed={to_string(@view_mode == :month)}
+                <.button
+                  class={[
+                    "btn join-item w-full border-base-300 px-3",
+                    @view_mode == :agenda && "btn-active"
+                  ]}
+                  aria-label="Agenda view"
+                  title="Agenda"
+                  aria-pressed={to_string(@view_mode == :agenda)}
+                >
+                  <.icon name="hero-list-bullet" class="size-5" />
+                </.button>
+              </.link>
+              <.link
+                patch={Path.calendar(@origin_path, view: "month")}
+                class="tooltip tooltip-bottom flex-1 xl:flex-none"
+                data-tip="Month"
               >
-                <.icon name="hero-table-cells" class="size-5" />
-              </.button>
-            </.link>
-            <.link
-              patch={Path.calendar(@origin_path, view: "week")}
-              class="tooltip tooltip-bottom hidden flex-1 sm:block xl:flex-none"
-              data-tip="Week"
-            >
-              <.button
-                class={[
-                  "btn join-item w-full border-base-300 px-3",
-                  @view_mode == :week && "btn-active"
-                ]}
-                aria-label="Week view"
-                title="Week"
-                aria-pressed={to_string(@view_mode == :week)}
+                <.button
+                  class={[
+                    "btn join-item w-full border-base-300 px-3",
+                    @view_mode == :month && "btn-active"
+                  ]}
+                  aria-label="Month view"
+                  title="Month"
+                  aria-pressed={to_string(@view_mode == :month)}
+                >
+                  <.icon name="hero-table-cells" class="size-5" />
+                </.button>
+              </.link>
+              <.link
+                patch={Path.calendar(@origin_path, view: "week")}
+                class="tooltip tooltip-bottom hidden flex-1 sm:block xl:flex-none"
+                data-tip="Week"
               >
-                <.icon name="hero-view-columns" class="size-5" />
-              </.button>
-            </.link>
-            <.link
-              patch={Path.calendar(@origin_path, view: "day")}
-              class="tooltip tooltip-bottom flex-1 xl:flex-none"
-              data-tip="Day"
-            >
-              <.button
-                class={[
-                  "btn join-item w-full border-base-300 px-3",
-                  @view_mode == :day && "btn-active"
-                ]}
-                aria-label="Day view"
-                title="Day"
-                aria-pressed={to_string(@view_mode == :day)}
+                <.button
+                  class={[
+                    "btn join-item w-full border-base-300 px-3",
+                    @view_mode == :week && "btn-active"
+                  ]}
+                  aria-label="Week view"
+                  title="Week"
+                  aria-pressed={to_string(@view_mode == :week)}
+                >
+                  <.icon name="hero-view-columns" class="size-5" />
+                </.button>
+              </.link>
+              <.link
+                patch={Path.calendar(@origin_path, view: "day")}
+                class="tooltip tooltip-bottom flex-1 xl:flex-none"
+                data-tip="Day"
               >
-                <.icon name="hero-calendar" class="size-5" />
-              </.button>
-            </.link>
+                <.button
+                  class={[
+                    "btn join-item w-full border-base-300 px-3",
+                    @view_mode == :day && "btn-active"
+                  ]}
+                  aria-label="Day view"
+                  title="Day"
+                  aria-pressed={to_string(@view_mode == :day)}
+                >
+                  <.icon name="hero-calendar" class="size-5" />
+                </.button>
+              </.link>
+              <.link
+                patch={Path.calendar(@origin_path, view: "year")}
+                class="tooltip tooltip-bottom flex-1 xl:flex-none"
+                data-tip="Year"
+              >
+                <.button
+                  class={[
+                    "btn join-item w-full border-base-300 px-3",
+                    @view_mode == :year && "btn-active"
+                  ]}
+                  aria-label="Year view"
+                  title="Year"
+                  aria-pressed={to_string(@view_mode == :year)}
+                >
+                  <.icon name="hero-squares-2x2" class="size-5" />
+                </.button>
+              </.link>
+            </div>
+            <.filter_menu
+              filters={@filters}
+              event_types={@event_types}
+              current_scope={@current_scope}
+            />
           </div>
 
           <%= if User.privileged?(@current_scope) do %>
@@ -181,6 +205,15 @@
           current_date={@current_date}
           current_time={@current_time}
           current_scope={@current_scope}
+          events={@events}
+          origin_path={@origin_path}
+        />
+      <% end %>
+
+      <%= if @view_mode == :year do %>
+        <.year
+          current_date={@current_date}
+          current_time={@current_time}
           events={@events}
           origin_path={@origin_path}
         />

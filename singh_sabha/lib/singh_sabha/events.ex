@@ -27,6 +27,15 @@ defmodule SinghSabha.Events do
     |> Enum.map(&%{&1 | registrant_email: nil, registrant_phone_number: nil})
   end
 
+  # A signed-in user's own scheduled bookings, public or not. Uses the same
+  # ownership rule as My bookings.
+  def list_events({:owned_by, user}) do
+    base_query()
+    |> where([e], not is_nil(e.start) and not is_nil(e.end))
+    |> where(^owned_by(user))
+    |> Repo.all()
+  end
+
   def list_events(:pending) do
     base_query()
     |> where([e], not is_nil(e.requested) and is_nil(e.start) and is_nil(e.end))
@@ -87,6 +96,16 @@ defmodule SinghSabha.Events do
       select: e.registrant_phone_number
     )
     |> Repo.one()
+  end
+
+  @doc "Whether the booking belongs to the user, by the same rule as My bookings."
+  def owned_by?(_event, nil), do: false
+
+  def owned_by?(event, user) do
+    event.user_id == user.id or
+      (is_nil(event.user_id) and not is_nil(user.confirmed_at) and
+         is_binary(event.registrant_email) and
+         String.downcase(event.registrant_email) == String.downcase(user.email))
   end
 
   defp owned_by(user) do
