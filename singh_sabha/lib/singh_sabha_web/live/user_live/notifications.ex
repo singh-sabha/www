@@ -81,7 +81,7 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
         :if={@live_action == :review}
         phx-window-keydown={JS.patch(~p"/users/notifications")}
         phx-key="escape"
-        class="modal modal-open overflow-y-auto"
+        class="modal modal-open max-sm:modal-bottom overflow-y-auto"
       >
         <.live_component
           module={ReviewEvent}

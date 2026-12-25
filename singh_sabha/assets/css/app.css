@@ -2,7 +2,6 @@
    https://tailwindcss.com/docs/configuration */
 
 @import "tailwindcss" source(none);
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;700&display=swap");
 
 @source "../css";
 @source "../js";
@@ -180,6 +179,17 @@ body {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* iOS Safari zooms into any field under 16px when it's focused, so phones get 16px text */
+@media (max-width: 1023px) {
+  .input,
+  .select,
+  .textarea,
+  .input input,
+  .select select {
+    font-size: 16px;
   }
 }
 

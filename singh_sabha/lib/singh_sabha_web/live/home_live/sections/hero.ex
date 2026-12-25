@@ -13,7 +13,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Hero do
       style="background-image: url('/images/gurdwara.jpg')"
     >
       <div class="absolute inset-0 bg-black/50 backdrop-blur-md"></div>
-      <div class="relative mx-auto min-h-[calc(100vh-4rem)] p-4 flex flex-col justify-center items-center">
+      <div class="relative mx-auto min-h-[calc(100svh-4rem)] p-4 flex flex-col justify-center items-center">
         <div class="w-full max-w-4xl mx-auto text-center space-y-8">
           <p class="text-sm font-semibold uppercase tracking-widest text-white/70">
             Gurdwara Singh Sabha of Victoria
@@ -27,7 +27,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Hero do
                 "Come, O beloved Sikhs of the True Guru, and sing the True Word of His Bani."
               </p>
             </blockquote>
-            <figcaption class="text-sm text-white/60">
+            <figcaption class="text-sm text-balance text-white/60">
               Guru Amar Das Ji · Anand Sahib · Guru Granth Sahib Ji, Ang 920
             </figcaption>
           </figure>

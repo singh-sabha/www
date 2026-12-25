@@ -22,7 +22,18 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Year do
       |> assign(:by_day, events_by_day(assigns.events, year))
 
     ~H"""
-    <div class="h-full overflow-auto border-t border-base-300 p-4">
+    <div class="flex flex-col items-center justify-center gap-2 border-t border-base-300 py-24 text-base-content/60 sm:hidden">
+      <.icon name="hero-device-phone-mobile" class="size-10" />
+      <p class="text-sm">The year view needs a wider screen.</p>
+      <.link
+        patch={Path.calendar(%{@origin_path | view: :month})}
+        class="btn btn-sm mt-2"
+      >
+        Open the month view
+      </.link>
+    </div>
+
+    <div class="hidden h-full overflow-auto border-t border-base-300 p-4 sm:block">
       <div id="year-view" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         <.month_card
           :for={month <- 1..12}
