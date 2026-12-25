@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.7.1](https://github.com/singh-sabha/www/compare/v3.7.0...v3.7.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* anand karaj form, payment links and review history polish ([503633f](https://github.com/singh-sabha/www/commit/503633fef7da557fb43ebac8bcb6f6e9c2b140d9))
+
 ## [3.7.0](https://github.com/singh-sabha/www/compare/v3.6.0...v3.7.0) (2026-12-25)
 
 
