@@ -2,40 +2,27 @@ defmodule SinghSabhaWeb.UserLive.Login do
   use SinghSabhaWeb, :live_view
 
   alias SinghSabha.Accounts
-  alias SinghSabhaWeb.Helpers.Colour
 
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-sm space-y-4">
-      <div class="mb-8 text-center">
-        <.site_mark />
-      </div>
-      <div class="text-center">
-        <.header>
-          <p>Log in</p>
-          <:subtitle>
-            <%= if @current_scope do %>
-              You need to reauthenticate to perform sensitive actions on your account.
-            <% else %>
-              Don't have an account? <.link
-                navigate={~p"/users/register"}
-                class="font-semibold text-brand hover:underline"
-                phx-no-format
-              >Register</.link> for one.
-            <% end %>
-          </:subtitle>
-        </.header>
-      </div>
+    <.auth_card title={if @current_scope, do: "Confirm it's you", else: "Log in"}>
+      <:subtitle>
+        {cond do
+          @current_scope -> "Log in again before changing sensitive account settings."
+          @password? -> "Enter your email and password."
+          true -> "We'll email you a link to log in."
+        end}
+      </:subtitle>
 
-      <div :if={local_mail_adapter?()} class={["alert", Colour.alert_colour(:blue)]}>
-        <.icon name="hero-information-circle" class={["size-5 shrink-0", Colour.icon_colour(:blue)]} />
-        <div>
-          <p>You are running the local mail adapter.</p>
-          <p>
-            To see sent emails, visit <.link href="/dev/mailbox" class="underline">the mailbox page</.link>.
-          </p>
-        </div>
+      <div
+        :if={local_mail_adapter?()}
+        class="mb-5 flex gap-2 rounded-lg bg-base-200 p-3 text-xs text-base-content/70"
+      >
+        <.icon name="hero-information-circle" class="size-4 shrink-0" />
+        <p>
+          Dev mode: emails go to <.link href="/dev/mailbox" class="link">the local mailbox</.link>.
+        </p>
       </div>
 
       <.form
@@ -44,22 +31,22 @@ defmodule SinghSabhaWeb.UserLive.Login do
         id="login_form_magic"
         action={~p"/users/log-in"}
         phx-submit="submit_magic"
+        phx-change="update_email"
+        class={@password? && "hidden"}
       >
         <.input
           readonly={!!@current_scope}
           field={f[:email]}
           type="email"
-          label="Email address"
+          label="Email"
           autocomplete="email"
           required
           phx-mounted={JS.focus()}
         />
-        <.button class="btn btn-primary w-full">
-          Log in with email <.icon name="hero-arrow-right" />
+        <.button class="btn btn-primary mt-2 w-full">
+          Log in with email <.icon name="hero-arrow-right" class="size-4" />
         </.button>
       </.form>
-
-      <div class="divider text-sm text-base-content/70">or</div>
 
       <.form
         :let={f}
@@ -67,7 +54,9 @@ defmodule SinghSabhaWeb.UserLive.Login do
         id="login_form_password"
         action={~p"/users/log-in"}
         phx-submit="submit_password"
+        phx-change="update_email"
         phx-trigger-action={@trigger_submit}
+        class={!@password? && "hidden"}
       >
         <.input
           readonly={!!@current_scope}
@@ -83,14 +72,38 @@ defmodule SinghSabhaWeb.UserLive.Login do
           label="Password"
           autocomplete="current-password"
         />
-        <.button class="btn btn-primary w-full" name={@form[:remember_me].name} value="true">
-          Log in and stay logged in <.icon name="hero-arrow-right" />
-        </.button>
-        <.button class="btn border-base-300 w-full mt-2">
-          Log in only this time
+        <label class="mb-4 flex items-center gap-2 text-sm">
+          <input type="hidden" name={@form[:remember_me].name} value="false" />
+          <input
+            type="checkbox"
+            name={@form[:remember_me].name}
+            value="true"
+            checked
+            class="checkbox checkbox-sm"
+          /> Keep me logged in on this device
+        </label>
+        <.button class="btn btn-primary w-full">
+          Log in <.icon name="hero-arrow-right" class="size-4" />
         </.button>
       </.form>
-    </div>
+
+      <button
+        :if={!@current_scope}
+        type="button"
+        phx-click="set_mode"
+        phx-value-password={to_string(!@password?)}
+        class="mt-4 w-full text-center text-sm text-base-content/70 hover:text-base-content hover:underline"
+      >
+        {if @password?, do: "Email me a link instead", else: "Use a password instead"}
+      </button>
+
+      <:footer :if={!@current_scope}>
+        New here?
+        <.link navigate={~p"/users/register"} class="link font-medium text-base-content">
+          Register
+        </.link>
+      </:footer>
+    </.auth_card>
     """
   end
 
@@ -105,10 +118,19 @@ defmodule SinghSabhaWeb.UserLive.Login do
     {:ok,
      socket
      |> assign(:page_title, "Login")
-     |> assign(form: form, trigger_submit: false)}
+     |> assign(form: form, trigger_submit: false, password?: false)}
   end
 
   @impl true
+  def handle_event("set_mode", %{"password" => password}, socket) do
+    {:noreply, assign(socket, :password?, password == "true")}
+  end
+
+  # Both forms share one email, so switching modes never asks for it twice.
+  def handle_event("update_email", %{"user" => %{"email" => email}}, socket) do
+    {:noreply, assign(socket, :form, to_form(%{"email" => email}, as: "user"))}
+  end
+
   def handle_event("submit_password", _params, socket) do
     {:noreply, assign(socket, :trigger_submit, true)}
   end

@@ -6,13 +6,14 @@ defmodule SinghSabhaWeb.UserLive.Confirmation do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-sm">
-      <div class="mb-8 text-center">
-        <.site_mark />
-      </div>
-      <div class="text-center">
-        <.header>Welcome {@user.full_name || @user.email}</.header>
-      </div>
+    <.auth_card title={"Welcome, #{@user.full_name || @user.email}"}>
+      <:subtitle>
+        <%= if @user.confirmed_at do %>
+          Choose how long to stay logged in.
+        <% else %>
+          Confirm your account to finish setting it up.
+        <% end %>
+      </:subtitle>
 
       <.form
         :if={!@user.confirmed_at}
@@ -68,12 +69,11 @@ defmodule SinghSabhaWeb.UserLive.Confirmation do
 
       <p
         :if={!@user.confirmed_at}
-        class="flex items-center gap-2 rounded-lg border border-base-300 p-4 text-sm text-base-content/70 mt-4"
+        class="mt-5 text-center text-xs text-base-content/60"
       >
-        <.icon name="hero-light-bulb" class="size-4 shrink-0" />
-        Tip: If you prefer passwords, you can enable them in the user settings.
+        Prefer a password? You can add one in your account settings.
       </p>
-    </div>
+    </.auth_card>
     """
   end
 
