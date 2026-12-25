@@ -9,11 +9,16 @@ defmodule SinghSabhaWeb.Helpers.EventType do
   # Types added later (or in tests) fall back to the neutral dot.
   def event_type_to_colour(_name), do: :gray
 
-  def event_status_colour(is_verified, is_deposit_paid) do
-    cond do
-      !is_verified -> "border-l-4 border-l-red-500"
-      is_verified && !is_deposit_paid -> "border-l-4 border-l-yellow-500"
-      true -> "border-l-4 border-l-green-500"
-    end
-  end
+  @doc "A booking's status, as a label and dot colour."
+  def status(%{is_verified: false}), do: {"Pending approval", :red}
+  def status(%{is_deposit_paid: false}), do: {"Awaiting payment", :yellow}
+  def status(_event), do: {"Confirmed", :green}
+
+  @doc """
+  Staff-only treatment for calendar blocks: unconfirmed bookings get a dashed
+  outline, and ones still waiting on approval are also faded.
+  """
+  def status_class(%{is_verified: false}), do: "border-dashed opacity-60"
+  def status_class(%{is_deposit_paid: false}), do: "border-dashed"
+  def status_class(_event), do: nil
 end

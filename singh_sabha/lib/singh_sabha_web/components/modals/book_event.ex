@@ -14,7 +14,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
     ~H"""
     <div class="contents">
       <.modal_frame
-        title="Book Event"
+        title="Book an event"
         subtitle="Tell us about your event. We'll confirm the time by email once it's reviewed."
         on_close={JS.patch(@origin_path)}
         size="lg"

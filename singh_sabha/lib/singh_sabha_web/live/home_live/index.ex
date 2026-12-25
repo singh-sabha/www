@@ -59,7 +59,7 @@ defmodule SinghSabhaWeb.HomeLive.Index do
   defp section_wrapper(assigns) do
     ~H"""
     <div class={["border-t border-base-300", @tinted && "bg-base-200"]}>
-      <div class="container mx-auto px-4 py-12">
+      <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         {render_slot(@inner_block)}
       </div>
     </div>
@@ -114,13 +114,14 @@ defmodule SinghSabhaWeb.HomeLive.Index do
   end
 
   defp upcoming_events(socket) do
-    today = DateTime.to_date(socket.assigns.current_time)
+    now = socket.assigns.current_time
+    today = DateTime.to_date(now)
 
-    week_start = Date.beginning_of_week(today, :sunday)
-    week_end = Date.add(week_start, 6)
-
+    # The next few events over the coming month, so a quiet week still shows something.
     upcoming =
-      Events.list_events_between_dates(:public, today, week_end)
+      Events.list_events_between_dates(:public, today, Date.add(today, 30))
+      |> Enum.reject(&(DateTime.compare(&1.end, now) == :lt))
+      |> Enum.take(5)
       |> Enum.map(fn event ->
         %{
           event

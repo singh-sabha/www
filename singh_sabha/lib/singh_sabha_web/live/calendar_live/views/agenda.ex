@@ -27,7 +27,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Agenda do
       |> assign(:events_by_day, events_by_day)
 
     ~H"""
-    <div class="h-full overflow-auto">
+    <div class="h-full overflow-auto border-t border-base-300">
       <div class="flex min-h-full flex-col p-4">
         <%= if length(@events_by_day) > 0 do %>
           <div class="space-y-6">
@@ -44,7 +44,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Agenda do
         <% else %>
           <div class="flex flex-1 flex-col items-center justify-center gap-2 text-base-content/60">
             <.icon name="hero-calendar-days" class="size-10" />
-            <p class="text-sm md:text-base">No events scheduled for the selected month</p>
+            <p class="text-sm md:text-base">Nothing on the calendar this month</p>
           </div>
         <% end %>
       </div>
@@ -107,83 +107,51 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Agenda do
   attr :origin_path, :map, required: true
 
   defp event_card(assigns) do
+    assigns =
+      assigns
+      |> assign(:colour, EventType.event_type_to_colour(assigns.event.event_type.display_name))
+      |> assign(:status, EventType.status(assigns.event))
+      |> assign(:privileged, User.privileged?(assigns.current_scope))
+
     ~H"""
-    <% colour = EventType.event_type_to_colour(@event.event_type.display_name) %>
-
-    <.link patch={Path.calendar(@origin_path, action: {:show, @event.id})} class="block">
-      <div
-        class={[
-          "flex select-none items-center gap-3 rounded-md border p-3 text-sm transition-colors cursor-pointer",
-          Colour.event_colour(),
-          User.privileged?(@current_scope) &&
-            EventType.event_status_colour(
-              @event.is_verified,
-              @event.is_deposit_paid
-            )
-        ]}
-        role="button"
-        tabindex="0"
-      >
-        <div class="flex flex-1 flex-col gap-2">
-          <%= if User.privileged?(@current_scope) do %>
-            <div class="mb-1 flex items-center gap-1.5">
-              <%= cond do %>
-                <% !@event.is_verified -> %>
-                  <span class="badge badge-sm gap-1.5 border-base-300 bg-base-100">
-                    <.icon name="hero-exclamation-circle" class="size-3" /> Pending Approval
-                  </span>
-                <% @event.is_verified && !@event.is_deposit_paid -> %>
-                  <span class="badge badge-sm gap-1.5 border-base-300 bg-base-100">
-                    <.icon name="hero-currency-dollar" class="size-3" /> Awaiting Payment
-                  </span>
-                <% true -> %>
-                  <span class="badge badge-sm gap-1.5 border-base-300 bg-base-100">
-                    <.icon name="hero-check-circle" class="size-3" /> Confirmed
-                  </span>
-              <% end %>
-            </div>
-          <% end %>
-
-          <div class="flex items-center gap-1.5">
-            <p class="font-medium">
-              <%= if @event_current_day && @event_total_days && @event_total_days > 1 do %>
-                <span class="mr-1 text-xs text-base-content/70">
-                  Day {@event_current_day} of {@event_total_days} •
-                </span>
-              <% end %>
-              <span class="inline-flex items-center gap-1.5">
-                <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(colour)]}></span>
-                {@event.occasion}
-              </span>
-            </p>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <.icon name="hero-user" class="size-3 shrink-0 text-base-content/70" />
-            <p class="text-xs">
-              <%= if @event.registrant_full_name && (User.privileged?(@current_scope) or @event.is_public) do %>
-                {@event.registrant_full_name}
-              <% else %>
-                <span class="flex items-center gap-1">
-                  <.icon name="hero-check-badge" class="size-3 bg-info" /> Gurdwara Singh Sabha
-                </span>
-              <% end %>
-            </p>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <.icon name="hero-clock" class="size-3 shrink-0 text-base-content/70" />
-            <p class="text-xs">
-              {Timezone.time_range(@event)}
-            </p>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <.icon name="hero-tag" class="size-3 shrink-0 text-base-content/70" />
-            <p class="text-xs">{@event.event_type.display_name}</p>
-          </div>
-        </div>
+    <.link
+      patch={Path.calendar(@origin_path, action: {:show, @event.id})}
+      class={[
+        "flex items-center gap-4 rounded-md border px-4 py-3 text-sm",
+        Colour.event_colour(),
+        @privileged && EventType.status_class(@event)
+      ]}
+    >
+      <div class="w-16 shrink-0 text-xs tabular-nums sm:w-20">
+        <%= if @event.all_day or (@event_total_days || 1) > 1 do %>
+          <p class="font-medium">All day</p>
+        <% else %>
+          <p class="font-medium">{Timezone.format_time(@event.start)}</p>
+          <p class="text-base-content/60">{Timezone.format_time(@event.end)}</p>
+        <% end %>
       </div>
+
+      <div class="min-w-0 flex-1 space-y-0.5">
+        <p class="flex items-center gap-2 font-medium">
+          <span class={["size-2 shrink-0 rounded-full", Colour.dot_colour(@colour)]}></span>
+          <span class="truncate">{@event.occasion}</span>
+        </p>
+        <p class="flex min-w-0 items-center gap-1.5 text-xs text-base-content/60">
+          <span :if={(@event_total_days || 1) > 1} class="shrink-0">
+            Day {@event_current_day} of {@event_total_days} ·
+          </span>
+          <span class="shrink-0">{@event.event_type.display_name} ·</span>
+          <.event_host event={@event} scope={@current_scope} />
+        </p>
+      </div>
+
+      <span
+        :if={@privileged}
+        class={["badge badge-sm hidden shrink-0 gap-1.5 sm:inline-flex", Colour.neutral_colour()]}
+      >
+        <span class={["size-1.5 rounded-full", Colour.dot_colour(elem(@status, 1))]}></span>
+        {elem(@status, 0)}
+      </span>
     </.link>
     """
   end

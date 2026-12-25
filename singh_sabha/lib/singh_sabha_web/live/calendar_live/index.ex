@@ -103,6 +103,7 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   def handle_event("resend_payment_link", %{"event-id" => event_id}, socket) do
     with true <- User.privileged?(socket.assigns.current_scope),
          %{} = event <- Events.get_event(event_id),
+         false <- SinghSabha.AnandKaraj.form_due?(event),
          {:ok, _} <- EventNotifier.event_approved(event) do
       {:noreply, put_flash(socket, :success, "Payment link sent to #{event.registrant_email}.")}
     else
@@ -112,10 +113,11 @@ defmodule SinghSabhaWeb.CalendarLive.Index do
   end
 
   def handle_event("mark_deposit_paid", %{"event-id" => event_id}, socket) do
+    # Records it like an online payment: the family and staff get confirmation emails.
     with true <- User.privileged?(socket.assigns.current_scope),
          %{} = event <- Events.get_event(event_id),
-         {:ok, updated} <- Events.mark_deposit_paid(event) do
-      Phoenix.PubSub.broadcast(SinghSabha.PubSub, "events", {:event_updated, updated})
+         false <- SinghSabha.AnandKaraj.form_due?(event),
+         {:ok, _} <- SinghSabha.Payments.record_payment(event) do
       {:noreply, put_flash(socket, :success, "Deposit marked as paid.")}
     else
       _ -> {:noreply, put_flash(socket, :error, "Couldn't update the deposit. Please try again.")}

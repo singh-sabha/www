@@ -173,10 +173,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Month do
                     "hidden lg:flex h-6.5 items-center text-xs font-medium border cursor-pointer",
                     Colour.event_colour(),
                     User.privileged?(@current_scope) && segment.starts? &&
-                      EventType.event_status_colour(
-                        segment.event.is_verified,
-                        segment.event.is_deposit_paid
-                      ),
+                      EventType.status_class(segment.event),
                     segment.starts? && "rounded-l-md",
                     segment.ends? && "rounded-r-md",
                     !segment.starts? && "rounded-l-none border-l-0",

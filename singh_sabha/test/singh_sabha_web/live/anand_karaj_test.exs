@@ -326,4 +326,19 @@ defmodule SinghSabhaWeb.AnandKarajTest do
       assert html =~ "Waiting on the signed form · Overdue"
     end
   end
+
+  test "staff can't take the deposit while the form is due", %{event: event, staff: staff} do
+    {:ok, view, _html} = live(log_in_user(build_conn(), staff), ~p"/calendar/#{event.id}")
+
+    refute has_element?(view, "button[phx-click=mark_deposit_paid]")
+    refute has_element?(view, "button[phx-click=resend_payment_link]")
+
+    render_click(view, "mark_deposit_paid", %{"event-id" => event.id})
+    refute reload(event).is_deposit_paid
+  end
+
+  test "a booking paid before the online form doesn't ask for one", %{event: event} do
+    {:ok, paid} = Events.update_event(event, %{is_deposit_paid: true})
+    assert SinghSabha.AnandKaraj.stage(reload(paid)) == nil
+  end
 end

@@ -12,7 +12,7 @@ defmodule SinghSabhaWeb.Components.Modals.EditEvent do
     ~H"""
     <div class="contents">
       <.modal_frame
-        title="Edit Event"
+        title="Edit event"
         subtitle="Change the event's details, then save."
         on_close={JS.patch(@origin_path)}
       >

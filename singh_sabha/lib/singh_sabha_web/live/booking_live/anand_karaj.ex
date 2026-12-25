@@ -21,7 +21,7 @@ defmodule SinghSabhaWeb.BookingLive.AnandKaraj do
         >
           <.icon name="hero-arrow-left" class="size-4" /> Back to booking
         </.link>
-        <h1 class="text-3xl font-semibold tracking-tight">Anand Karaj Booking Form</h1>
+        <h1 class="text-3xl font-semibold tracking-tight">Anand Karaj booking form</h1>
         <p class="text-sm text-base-content/60">{@event.occasion} · {when_label(@event)}</p>
       </div>
 
@@ -29,9 +29,12 @@ defmodule SinghSabhaWeb.BookingLive.AnandKaraj do
         :if={@note}
         id="changes-note"
         role="alert"
-        class="flex gap-3 rounded-md border border-base-300 border-l-4 border-l-yellow-600 p-4"
+        class="flex gap-3 rounded-lg border border-base-300 p-4"
       >
-        <.icon name="hero-arrow-path" class="mt-0.5 size-5 shrink-0" />
+        <.icon
+          name="hero-arrow-path"
+          class="mt-0.5 size-5 shrink-0 text-yellow-600 dark:text-yellow-500"
+        />
         <div class="space-y-1 text-sm">
           <p class="font-medium">The Gurdwara asked for a new copy</p>
           <p class="whitespace-pre-line text-base-content/80">{@note}</p>

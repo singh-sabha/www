@@ -12,7 +12,7 @@ defmodule SinghSabhaWeb.UserLive.Bookings do
     ~H"""
     <div class="mx-auto max-w-3xl space-y-6">
       <div class="space-y-1">
-        <h1 class="text-3xl font-semibold tracking-tight">My Bookings</h1>
+        <h1 class="text-3xl font-semibold tracking-tight">My bookings</h1>
         <p class="text-sm text-base-content/60">
           Bookings you've requested, and where each one stands.
         </p>
@@ -69,7 +69,7 @@ defmodule SinghSabhaWeb.UserLive.Bookings do
   defp event_list(assigns) do
     ~H"""
     <section>
-      <ul id={@id} class="divide-y divide-base-300 overflow-hidden rounded-md border border-base-300">
+      <ul id={@id} class="divide-y divide-base-300 overflow-hidden rounded-lg border border-base-300">
         <li :for={event <- @events} id={"my-event-#{event.id}"}>
           <.link
             :if={link = event_link(event)}

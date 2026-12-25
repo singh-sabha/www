@@ -4,7 +4,7 @@ defmodule SinghSabhaWeb.AboutLive.Index do
 
   def render(assigns) do
     ~H"""
-    <div class="space-y-6">
+    <div class="mx-auto max-w-3xl space-y-6">
       <div class="space-y-1">
         <h1 class="text-3xl font-semibold tracking-tight">About</h1>
         <p class="text-sm text-base-content/60">
@@ -26,7 +26,7 @@ defmodule SinghSabhaWeb.AboutLive.Index do
         </p>
       </.section_card>
 
-      <.section_card title="Our History">
+      <.section_card title="Our history">
         <p class="text-sm text-base-content/70">
           For twenty five blessed years, Gurdwara Singh Sabha has stood as a lighthouse of Sikh
           discipline, unity, and unwavering devotion to Gurmat principles. What began in 1998 as a
@@ -67,7 +67,7 @@ defmodule SinghSabhaWeb.AboutLive.Index do
         </p>
       </.section_card>
 
-      <.section_card title="The Akal Takht Sahib Directive">
+      <.section_card title="The Akal Takht Sahib directive">
         <p class="text-sm text-base-content/70">
           On April 20, 1998, a significant meeting was held at the Akal Takht Sahib in Amritsar,
           led by Jathedar Bhai Ranjit Singh. This gathering resulted in a Hukamnama (official edict)
@@ -91,16 +91,16 @@ defmodule SinghSabhaWeb.AboutLive.Index do
         </p>
       </.section_card>
 
-      <.section_card title="Our Guiding Principles">
+      <.section_card title="Our guiding principles">
         <div class="join join-vertical w-full">
           <.principle_item
             icon="hero-heart"
-            title="Langar Tradition"
+            title="Langar tradition"
             description="Communal meals are served and eaten while seated on a matted floor. All participants must have their heads covered and shoes removed as a mark of respect."
           />
           <.principle_item
             icon="hero-document-text"
-            title="Authority and Code of Conduct"
+            title="Authority and code of conduct"
             description="We recognize the supreme authority of Akal Takht Sahib and adhere to the Panth-approved Sikh Rehat Maryada (Code of Conduct)."
           />
           <.principle_item
@@ -110,12 +110,12 @@ defmodule SinghSabhaWeb.AboutLive.Index do
           />
           <.principle_item
             icon="hero-bookmark"
-            title="Guidelines for Preaching"
+            title="Guidelines for preaching"
             description="All Katha, Kirtan, or teachings must be conducted by individuals who maintain Sikhi Saroop, with exceptions for youth educational programs."
           />
           <.principle_item
             icon="hero-clipboard-document-list"
-            title="Duties in Attendance of Guru Granth Sahib Ji"
+            title="Duties in attendance of Guru Granth Sahib Ji"
             description="Responsibilities such as performing Akhand Path or Sehaj Path must be carried out exclusively by Amritdhari Sikhs."
           />
         </div>
@@ -135,7 +135,7 @@ defmodule SinghSabhaWeb.AboutLive.Index do
 
   defp section_card(assigns) do
     ~H"""
-    <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4">
+    <div class="flex flex-col gap-3 rounded-lg border border-base-300 p-4">
       <h2 class="text-lg font-semibold">{@title}</h2>
       <div class="flex flex-col gap-3">
         {render_slot(@inner_block)}

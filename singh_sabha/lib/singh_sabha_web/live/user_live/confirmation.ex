@@ -7,6 +7,9 @@ defmodule SinghSabhaWeb.UserLive.Confirmation do
   def render(assigns) do
     ~H"""
     <div class="mx-auto max-w-sm">
+      <div class="mb-8 text-center">
+        <.site_mark />
+      </div>
       <div class="text-center">
         <.header>Welcome {@user.full_name || @user.email}</.header>
       </div>
@@ -29,7 +32,7 @@ defmodule SinghSabhaWeb.UserLive.Confirmation do
         >
           Confirm and stay logged in
         </.button>
-        <.button phx-disable-with="Confirming..." class="btn btn-primary btn-soft w-full mt-2">
+        <.button phx-disable-with="Confirming..." class="btn border-base-300 w-full mt-2">
           Confirm and log in only this time
         </.button>
       </.form>
@@ -57,7 +60,7 @@ defmodule SinghSabhaWeb.UserLive.Confirmation do
           >
             Keep me logged in on this device
           </.button>
-          <.button phx-disable-with="Logging in..." class="btn btn-primary btn-soft w-full mt-2">
+          <.button phx-disable-with="Logging in..." class="btn border-base-300 w-full mt-2">
             Log me in only this time
           </.button>
         <% end %>
@@ -65,7 +68,7 @@ defmodule SinghSabhaWeb.UserLive.Confirmation do
 
       <p
         :if={!@user.confirmed_at}
-        class="flex items-center gap-2 rounded-md border border-base-300 p-4 text-sm text-base-content/70 mt-4"
+        class="flex items-center gap-2 rounded-lg border border-base-300 p-4 text-sm text-base-content/70 mt-4"
       >
         <.icon name="hero-light-bulb" class="size-4 shrink-0" />
         Tip: If you prefer passwords, you can enable them in the user settings.

@@ -17,7 +17,7 @@ defmodule SinghSabhaWeb.Components.Modals.CreateEvent do
     <div class="contents">
       <.modal_frame on_close={JS.patch(@origin_path)}>
         <:header>
-          <h3 class="text-xl font-semibold leading-tight tracking-tight">Create Event</h3>
+          <h3 class="text-xl font-semibold leading-tight tracking-tight">Create event</h3>
           <p class="text-sm text-base-content/70">
             Add an event straight to the calendar. It's published as soon as you create it.
           </p>

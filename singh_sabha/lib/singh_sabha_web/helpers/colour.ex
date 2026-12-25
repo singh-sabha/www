@@ -4,11 +4,14 @@ defmodule SinghSabhaWeb.Helpers.Colour do
   # Shared neutral surface for badges, pills and alerts.
   def neutral_colour, do: @neutral
 
-  # Alerts stay neutral; the kind is conveyed by a coloured left accent.
-  def alert_colour(:green), do: @neutral <> " border-l-4 border-l-green-600"
-  def alert_colour(:blue), do: @neutral <> " border-l-4 border-l-blue-600"
-  def alert_colour(:red), do: @neutral <> " border-l-4 border-l-red-600"
-  def alert_colour(:yellow), do: @neutral <> " border-l-4 border-l-yellow-600"
+  # Alerts are a neutral card; the kind shows only in the icon's colour.
+  def alert_colour(_kind), do: @neutral
+
+  def icon_colour(:green), do: "text-green-600 dark:text-green-500"
+  def icon_colour(:blue), do: "text-blue-600 dark:text-blue-500"
+  def icon_colour(:red), do: "text-red-600 dark:text-red-500"
+  def icon_colour(:yellow), do: "text-yellow-600 dark:text-yellow-500"
+  def icon_colour(_kind), do: "text-base-content/60"
 
   def dot_colour(:gray), do: "bg-neutral-400 dark:bg-neutral-500"
   def dot_colour(:green), do: "bg-green-600 dark:bg-green-500"

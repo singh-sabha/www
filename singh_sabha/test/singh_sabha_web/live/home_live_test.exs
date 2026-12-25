@@ -59,12 +59,48 @@ defmodule SinghSabhaWeb.HomeLiveTest do
 
     assert has_element?(view, "#live-stream-card", "34 watching")
     assert has_element?(view, "#live-stream-card", "Started 25 min ago")
-    assert render(view) =~ "Currently Live"
+    assert render(view) =~ "Live now"
 
     navbar = find_live_child(view, "navbar")
     assert has_element?(navbar, "#navbar-live")
 
     LiveStreamPoller.put_status(%{})
     refute has_element?(navbar, "#navbar-live")
+  end
+
+  describe "coming up" do
+    import SinghSabha.EventsFixtures
+
+    defp public_event(occasion, start) do
+      event =
+        event_fixture(%{occasion: occasion, start: start, end: DateTime.add(start, 1, :hour)})
+
+      {:ok, event} =
+        SinghSabha.Events.update_event(event, %{
+          is_verified: true,
+          is_deposit_paid: true,
+          is_public: true
+        })
+
+      event
+    end
+
+    test "lists the next events over the coming month", %{conn: conn} do
+      now = DateTime.utc_now(:second)
+      public_event("Sukhmani Sahib this month", DateTime.add(now, 20, :day))
+      public_event("Too far out", DateTime.add(now, 45, :day))
+      public_event("Already over", DateTime.add(now, -3, :hour))
+
+      {:ok, view, _html} = live(conn, ~p"/")
+
+      assert has_element?(view, "#upcoming-list", "Sukhmani Sahib this month")
+      refute has_element?(view, "#upcoming-list", "Too far out")
+      refute has_element?(view, "#upcoming-list", "Already over")
+    end
+
+    test "says so when the month is empty", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/")
+      assert has_element?(view, "#upcoming-events", "Nothing on the calendar")
+    end
   end
 end

@@ -23,7 +23,8 @@ defmodule SinghSabha.AnandKaraj do
   @doc """
   Where an approved Anand Karaj booking's form stands: `:upload` (waiting on
   the family), `:review` (uploaded, waiting on staff) or `:complete`. `nil`
-  when the booking doesn't need one yet.
+  when the booking doesn't need one: not approved yet, or already paid without
+  one (bookings paid before the online form existed).
   """
   def stage(event) do
     form = form(event)
@@ -32,6 +33,7 @@ defmodule SinghSabha.AnandKaraj do
       not (applies?(event) and event.is_verified and is_nil(event.denied_at)) -> nil
       form && form.completed_at -> :complete
       form && form.uploaded_at -> :review
+      event.is_deposit_paid -> nil
       true -> :upload
     end
   end

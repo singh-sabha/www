@@ -152,10 +152,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
                       <div class={[
                         "h-full rounded-md border px-2 py-1 text-xs overflow-hidden cursor-pointer pointer-events-auto",
                         User.privileged?(@current_scope) &&
-                          EventType.event_status_colour(
-                            event.is_verified,
-                            event.is_deposit_paid
-                          ),
+                          EventType.status_class(event),
                         Colour.event_colour()
                       ]}>
                         <div class="flex items-center gap-1.5 font-medium">
@@ -221,7 +218,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
                 <div class={["status animate-ping", Colour.dot_colour(:red)]}></div>
                 <div class={["status", Colour.dot_colour(:red)]}></div>
               </div>
-              <p class="text-sm font-semibold">Happening Now</p>
+              <p class="text-sm font-semibold">Happening now</p>
             </div>
 
             <div class="mt-3 px-4">
@@ -231,26 +228,19 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
                     <p class="line-clamp-2 text-sm font-semibold">{event.occasion}</p>
 
                     <div class="flex items-center gap-1.5 text-base-content/70">
-                      <.icon name="hero-user" class="h-3.5 w-3.5" />
+                      <.icon name="hero-user" class="size-3.5" />
                       <span class="text-sm">
-                        <%= if event.registrant_full_name && (User.privileged?(@current_scope) or event.is_public) do %>
-                          {event.registrant_full_name}
-                        <% else %>
-                          <span class="flex items-center gap-1">
-                            <.icon name="hero-check-badge" class="h-3.5 w-3.5 bg-info" />
-                            Gurdwara Singh Sabha
-                          </span>
-                        <% end %>
+                        <.event_host event={event} scope={@current_scope} />
                       </span>
                     </div>
 
                     <div class="flex items-center gap-1.5 text-base-content/70">
-                      <.icon name="hero-calendar" class="h-3.5 w-3.5" />
+                      <.icon name="hero-calendar" class="size-3.5" />
                       <span class="text-sm">{Timezone.format_date(event.start)}</span>
                     </div>
 
                     <div class="flex items-center gap-1.5 text-base-content/70">
-                      <.icon name="hero-clock" class="h-3.5 w-3.5" />
+                      <.icon name="hero-clock" class="size-3.5" />
                       <span class="text-sm">
                         {Timezone.time_range(event)}
                       </span>
@@ -261,7 +251,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
             </div>
           <% else %>
             <p class="p-4 text-center text-sm text-base-content/60">
-              No events at the moment
+              Nothing happening right now
             </p>
           <% end %>
         </div>
@@ -361,7 +351,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Day do
       <div class={[
         "flex h-6.5 items-center text-xs font-medium px-2 rounded-md border",
         User.privileged?(@current_scope) &&
-          EventType.event_status_colour(@event.is_verified, @event.is_deposit_paid),
+          EventType.status_class(@event),
         Colour.event_colour()
       ]}>
         <div class="flex w-full items-center justify-between overflow-hidden whitespace-nowrap cursor-pointer">

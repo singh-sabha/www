@@ -20,25 +20,10 @@ defmodule SinghSabhaWeb.ErrorHTML do
     ~H"""
     <main id="main-content" class="flex flex-1 items-center justify-center px-6 py-16">
       <div class="w-full max-w-md text-center">
-        <a href={~p"/"} class="inline-flex items-center gap-2 text-sm font-semibold">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="size-5"
-            aria-hidden="true"
-          >
-            <path d="M18 22V2.8a.8.8 0 0 0-1.17-.71L5.45 7.78a.8.8 0 0 0 0 1.44L18 15.5" />
-          </svg>
-          Gurdwara Singh Sabha
-        </a>
+        <.site_mark />
 
         <p class="mt-12 text-sm font-medium tabular-nums text-base-content/50">{@code}</p>
-        <h1 class="mt-2 text-3xl font-bold tracking-tight">{@title}</h1>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight">{@title}</h1>
 
         {render_slot(@inner_block)}
       </div>

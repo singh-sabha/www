@@ -28,7 +28,7 @@ defmodule SinghSabhaWeb.BookingLive.Show do
       </div>
 
       <div class={["alert", Colour.alert_colour(elem(@status, 1))]}>
-        <.icon name={elem(@status, 2)} class="size-5" />
+        <.icon name={elem(@status, 2)} class={["size-5", Colour.icon_colour(elem(@status, 1))]} />
         <div>
           <p class="font-semibold">{elem(@status, 0)}</p>
           <p class="text-sm">{status_message(@event)}</p>
@@ -110,7 +110,7 @@ defmodule SinghSabhaWeb.BookingLive.Show do
             <.brand_icon name="google" class="size-4" /> Add to Google Calendar
           </a>
           <a href={~p"/bookings/#{@event.status_token}/event.ics"} class="btn border-base-300">
-            <.brand_icon name="apple" class="size-4" /> Apple / Outlook (.ics)
+            <.brand_icon name="apple" class="size-4" /> Apple or Outlook
           </a>
         <% end %>
       </div>
@@ -226,9 +226,11 @@ defmodule SinghSabhaWeb.BookingLive.Show do
         true -> {"Deposit", :todo}
       end
 
-    if AnandKaraj.applies?(event),
-      do: [{"Received", :done}, reviewed, form_step(event), paid],
-      else: [{"Received", :done}, reviewed, paid]
+    # Bookings paid before the online form existed skip the form step.
+    if AnandKaraj.applies?(event) and
+         not (event.is_deposit_paid and is_nil(AnandKaraj.stage(event))),
+       do: [{"Received", :done}, reviewed, form_step(event), paid],
+       else: [{"Received", :done}, reviewed, paid]
   end
 
   defp form_step(event) do
