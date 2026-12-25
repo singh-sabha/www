@@ -1,6 +1,6 @@
 defmodule SinghSabhaWeb.AnandKarajUploads do
   @moduledoc """
-  Upload fields for the signed Anand Karaj form and the couple's ID copies,
+  Upload fields for the completed Anand Karaj form and the couple's ID copies,
   shared by the family's page and the staff page (for paper copies).
 
   A LiveView using these calls `allow/1` in mount, renders `fields/1` inside
@@ -10,7 +10,7 @@ defmodule SinghSabhaWeb.AnandKarajUploads do
 
   @types ~w(.pdf .jpg .jpeg .png)
   @uploads [
-    {:signed_form, "Signed booking form", "Upload the signed booking form"},
+    {:signed_form, "Booking form", "Upload the booking form"},
     {:bride_id, "Bride's ID", "Upload a copy of the bride's ID"},
     {:groom_id, "Groom's ID", "Upload a copy of the groom's ID"}
   ]
@@ -61,13 +61,13 @@ defmodule SinghSabhaWeb.AnandKarajUploads do
   attr :uploads, :map, required: true
   attr :errors, :map, default: %{}
 
-  @doc "The signed form drop zone, then the two ID drop zones side by side."
+  @doc "The form drop zone, then the two ID drop zones side by side."
   def fields(assigns) do
     ~H"""
     <div class="space-y-5">
       <.zone
         upload={@uploads.signed_form}
-        label="Signed booking form"
+        label="Booking form"
         hint="The PDF, or a photo of each page (up to 6)"
         icon="hero-document-text"
         error={@errors[:signed_form]}

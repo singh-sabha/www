@@ -16,6 +16,21 @@ import Config
 #
 # Alternatively, you can use `mix phx.gen.release` to generate a `bin/server`
 # script that automatically sets the env var above.
+# In dev, read the repo's .env so a plain `mix phx.server` has the API keys
+# (Stripe, Resend, ...). Variables already set in the shell win.
+if config_env() == :dev do
+  env_file = Path.expand("../../.env", __DIR__)
+
+  if File.exists?(env_file) do
+    for line <- env_file |> File.read!() |> String.split("\n"),
+        [_, key, value] <-
+          [Regex.run(~r/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$/, line)],
+        System.get_env(key) in [nil, ""] do
+      System.put_env(key, value |> String.trim() |> String.trim("\"") |> String.trim("'"))
+    end
+  end
+end
+
 if System.get_env("PHX_SERVER") do
   config :singh_sabha, SinghSabhaWeb.Endpoint, server: true
 end

@@ -130,7 +130,7 @@ y -= 20
 c.setFont(REG, 10)
 c.setFillColor(MUTED)
 for line in [
-    "Fill in this form, read the guidelines on page 2 and sign it. Then upload it with copies of the",
+    "Fill in this form and read the guidelines on page 2. Then upload it with copies of the",
     "bride's and groom's ID from your booking page at singhsabha.net. Once we've checked it, you",
     "can pay the deposit online to confirm your booking.",
 ]:
@@ -141,19 +141,14 @@ full = W - 2 * M
 half = (full - 16) / 2
 
 y -= 18
-y = step(1, "Ceremony", y)
-field("requested_date", "Requested date", M, y, half)
-y = field("ceremony_time", "Time of ceremony", M + half + 16, y, half)
-
-y -= 4
-y = step(2, "The couple", y)
+y = step(1, "The couple", y)
 field("bride_name", "Bride's full name", M, y, half)
 y = field("groom_name", "Groom's full name", M + half + 16, y, half)
 field("bride_address", "Bride's address", M, y, half)
 y = field("groom_address", "Groom's address", M + half + 16, y, half)
 
 y -= 4
-y = step(3, "Contact person", y)
+y = step(2, "Contact person", y)
 c.setFont(REG, 9)
 c.setFillColor(MUTED)
 c.drawString(M, y + 6, "A family member we can reach about the day.")
@@ -164,7 +159,7 @@ field("contact_phone", "Phone number", M + third + 16, y, third)
 y = field("contact_email", "Email", M + 2 * (third + 16), y, third)
 
 y -= 4
-y = step(4, "Langar", y)
+y = step(3, "Langar", y)
 c.setFont(REG, 9)
 c.setFillColor(MUTED)
 c.drawString(M, y + 6, "Who will provide Langar? Tick one.")
@@ -173,7 +168,7 @@ checkbox("langar_gurdwara", "The Gurdwara (basic Langar)", M, y)
 checkbox("langar_family", "Our family", M + half + 16, y)
 y -= 34
 
-y = step(5, "Anything else?", y)
+y = step(4, "Anything else?", y)
 field("comments", "Additional comments (optional)", M, y, full, h=96, multiline=True)
 
 c.showPage()
@@ -181,7 +176,7 @@ c.showPage()
 # ---------------------------------------------------------------- page 2
 header(2)
 y = H - 112
-y = step(6, "Rules and guidelines", y)
+y = step(5, "Rules and guidelines", y)
 
 rules = [
     ("Eligibility and booking", [
@@ -189,6 +184,7 @@ rules = [
         "A consultation with Gurdwara representatives may be required.",
         "Bookings must be made at least 4 weeks in advance.",
         "Government-issued ID copies of both the bride and groom are required.",
+        "One parent or guardian from each family must be listed on this form.",
         "The deposit is paid online once we've accepted this form.",
     ]),
     ("Dress code", [
@@ -232,14 +228,16 @@ for title, items in rules:
     y -= 6
 
 y -= 10
-y = step(7, "Acknowledgement and signatures", y)
+y = step(6, "Acknowledgement", y)
 c.setFont(REG, 9.5)
 c.setFillColor(MUTED)
-c.drawString(M, y + 4, "We, the undersigned, agree to follow these rules and uphold the sanctity of the Gurdwara Sahib")
-c.drawString(M, y - 9, "during the Anand Karaj ceremony. The bride and groom must sign; parents or guardians are optional.")
+c.drawString(M, y + 4, "We agree to follow these rules and uphold the sanctity of the Gurdwara Sahib during the Anand")
+c.drawString(M, y - 9, "Karaj ceremony. List the bride, the groom and one parent or guardian from each family, with a")
+c.drawString(M, y - 22, "phone number we can reach each of them on.")
+y -= 13
 y -= 34
 
-cols = [("Role", 88), ("Full name", 150), ("Signature", 170), ("Date", full - 88 - 150 - 170)]
+cols = [("Role", 120), ("Full name", 190), ("Phone", 120), ("Date", full - 120 - 190 - 120)]
 row_h = 34
 c.setFont(BOLD, 8.5)
 c.setFillColor(MUTED)
@@ -254,30 +252,37 @@ c.roundRect(M, y - 4 * row_h, full, 4 * row_h, 4, stroke=1, fill=0)
 for i, (role, key) in enumerate([
     ("Bride", "bride"),
     ("Groom", "groom"),
-    ("Parent/Guardian", "guardian_1"),
-    ("Parent/Guardian", "guardian_2"),
+    ("Bride's parent or guardian", "bride_guardian"),
+    ("Groom's parent or guardian", "groom_guardian"),
 ]):
     top = y - i * row_h
     if i:
         c.line(M, top, M + full, top)
-    c.setFont(REG, 9.5)
+    c.setFont(REG, 9)
     c.setFillColor(INK)
-    c.drawString(M + 6, top - 21, role)
+    words = role.split(" ", 1)
+    if len(words) == 2 and "guardian" in role:
+        c.drawString(M + 6, top - 15, words[0] + " parent")
+        c.drawString(M + 6, top - 26, "or guardian")
+    else:
+        c.drawString(M + 6, top - 21, role)
     x = M + cols[0][1]
     form.textfield(name=f"{key}_signer_name", tooltip=f"{role}: full name", x=x + 4, y=top - row_h + 7,
                    width=cols[1][1] - 8, height=20, borderWidth=0, fillColor=FILL, textColor=INK,
                    fontName=REG, fontSize=10)
     x += cols[1][1]
-    # Signatures are drawn by hand or with a PDF app's signing tool, on this line.
-    c.setStrokeColor(LINE)
-    c.line(x + 8, top - 24, x + cols[2][1] - 8, top - 24)
+    form.textfield(name=f"{key}_phone", tooltip=f"{role}: phone number", x=x + 4, y=top - row_h + 7,
+                   width=cols[2][1] - 8, height=20, borderWidth=0, fillColor=FILL, textColor=INK,
+                   fontName=REG, fontSize=10)
     x += cols[2][1]
-    form.textfield(name=f"{key}_signed_on", tooltip=f"{role}: date signed", x=x + 4, y=top - row_h + 7,
+    form.textfield(name=f"{key}_date", tooltip=f"{role}: date", x=x + 4, y=top - row_h + 7,
                    width=cols[3][1] - 8, height=20, borderWidth=0, fillColor=FILL, textColor=INK,
                    fontName=REG, fontSize=10)
     c.setStrokeColor(LINE)
-for x in (M + cols[0][1], M + cols[0][1] + cols[1][1], M + cols[0][1] + cols[1][1] + cols[2][1]):
-    c.line(x, y, x, y - 4 * row_h)
+edge = M
+for _name, w in cols[:-1]:
+    edge += w
+    c.line(edge, y, edge, y - 4 * row_h)
 
 c.showPage()
 c.save()

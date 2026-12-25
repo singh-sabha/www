@@ -100,7 +100,7 @@ defmodule SinghSabhaWeb.AnandKarajTest do
 
     html = view |> form("#anand-karaj-form") |> render_submit()
 
-    assert html =~ "Upload the signed booking form"
+    assert html =~ "Upload the booking form"
     assert html =~ "Upload a copy of the groom&#39;s ID"
     refute html =~ "Upload a copy of the bride&#39;s ID"
     assert AnandKaraj.stage(reload(event)) == :upload
@@ -130,6 +130,14 @@ defmodule SinghSabhaWeb.AnandKarajTest do
     assert get(staff_conn, file).status == 200
     assert get(log_in_user(build_conn(), user_fixture()), file).status == 404
     assert get(build_conn(), file).status == 302
+
+    # Nor the staff page: a regular user is turned away, a visitor sent to log in.
+    staff_page = ~p"/users/anand-karaj/#{event.id}"
+
+    assert {:error, {:redirect, %{to: "/"}}} =
+             live(log_in_user(build_conn(), user_fixture()), staff_page)
+
+    assert {:error, {:redirect, %{to: "/users/log-in"}}} = live(build_conn(), staff_page)
 
     # Staff see it under Form due, ready to check, and mark it complete.
     {:ok, notifications, _} = live(staff_conn, ~p"/users/notifications?tab=form")
@@ -323,7 +331,7 @@ defmodule SinghSabhaWeb.AnandKarajTest do
       assert reload(event).form_overdue_at
 
       {:ok, _view, html} = conn |> log_in_user(staff) |> live(~p"/users/notifications?tab=form")
-      assert html =~ "Waiting on the signed form · Overdue"
+      assert html =~ "Waiting on the form · Overdue"
     end
   end
 

@@ -5,6 +5,8 @@ defmodule SinghSabhaWeb.BookingLive.Show do
   """
   use SinghSabhaWeb, :live_view
 
+  require Logger
+
   alias SinghSabha.{AnandKaraj, Events, Payments}
   alias SinghSabhaWeb.Helpers.{BookingStatus, CalendarLinks, Colour, EventType, Timezone}
 
@@ -34,6 +36,19 @@ defmodule SinghSabhaWeb.BookingLive.Show do
           <p class="text-sm">{status_message(@event)}</p>
         </div>
       </div>
+
+      <figure
+        :if={note = changes_note(@event)}
+        id="changes-note"
+        class="rounded-lg border border-base-300"
+      >
+        <figcaption class="flex items-center gap-2 border-b border-base-300 px-4 py-3 text-sm font-medium">
+          <.icon name="hero-arrow-path" class={["size-4", Colour.icon_colour(:yellow)]} /> What to fix
+        </figcaption>
+        <blockquote class="space-y-1 px-4 py-3 text-sm text-base-content/80">
+          <p :for={line <- String.split(note, ~r/\R+/, trim: true)}>{line}</p>
+        </blockquote>
+      </figure>
 
       <.detail_list>
         <.detail_item icon="hero-tag" label="Type">
@@ -88,7 +103,8 @@ defmodule SinghSabhaWeb.BookingLive.Show do
           navigate={~p"/bookings/#{@event.status_token}/anand-karaj"}
           class="btn btn-primary"
         >
-          <.icon name="hero-arrow-up-tray" class="size-4" /> Upload booking form
+          <.icon name="hero-arrow-up-tray" class="size-4" />
+          {if changes_note(@event), do: "Upload a new copy", else: "Upload booking form"}
         </.link>
         <button
           :if={awaiting_payment?(@event)}
@@ -151,7 +167,9 @@ defmodule SinghSabhaWeb.BookingLive.Show do
          {:ok, %{url: url}} <- Payments.create_checkout_session(event) do
       {:noreply, redirect(socket, external: url)}
     else
-      _ ->
+      result ->
+        Logger.error("Couldn't open checkout for event #{event.id}: #{inspect(result)}")
+
         {:noreply,
          put_flash(socket, :error, "We couldn't open the payment page. Please try again.")}
     end
@@ -190,16 +208,25 @@ defmodule SinghSabhaWeb.BookingLive.Show do
 
     case AnandKaraj.stage(event) do
       :upload when is_binary(form.changes_note) ->
-        "We need a new copy of your booking form: #{form.changes_note}"
+        "We need a new copy of your booking form. Here's what to fix."
 
       :upload ->
-        "Your date is approved. Upload the signed booking form and IDs, then pay the deposit."
+        "Your date is approved. Upload the completed booking form and IDs, then pay the deposit."
 
       :review ->
         "Thanks, we've received your booking form. We'll email you once it's checked."
 
       _ ->
         status_message_paid(event)
+    end
+  end
+
+  defp changes_note(event) do
+    with :upload <- AnandKaraj.stage(event),
+         %{changes_note: note} when is_binary(note) <- AnandKaraj.form(event) do
+      note
+    else
+      _ -> nil
     end
   end
 

@@ -1,6 +1,6 @@
 defmodule SinghSabha.AnandKaraj.Form do
   @moduledoc """
-  The signed Anand Karaj booking form and ID copies for a booking. File fields
+  The Anand Karaj booking form and ID copies for a booking. File fields
   hold private storage keys, never served publicly.
   """
   use SinghSabha.Schema

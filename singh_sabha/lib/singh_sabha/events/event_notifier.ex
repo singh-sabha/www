@@ -35,22 +35,18 @@ defmodule SinghSabha.Events.EventNotifier do
     |> Mailer.deliver()
   end
 
+  # Links to the booking page, which opens a fresh Stripe checkout on each
+  # click. A checkout link in the email itself would expire after 24 hours.
   defp approved_with_payment(event) do
-    with {:ok, session} <- Payments.create_checkout_session(event) do
-      new()
-      |> to(event.registrant_email)
-      |> from(@from)
-      |> subject("Event approved: #{event.occasion}")
-      |> render_body("event_approved.html", %{event: event, payment_url: session.url})
-      |> Mailer.deliver()
-    else
-      {:error, reason} ->
-        Logger.error(
-          "Failed to create checkout session for event #{event.id}: #{inspect(reason)}"
-        )
-
-        {:error, :checkout_session_failed}
-    end
+    new()
+    |> to(event.registrant_email)
+    |> from(@from)
+    |> subject("Event approved: #{event.occasion}")
+    |> render_body("event_approved.html", %{
+      event: event,
+      payment_url: SinghSabhaWeb.EmailView.status_url(event)
+    })
+    |> Mailer.deliver()
   end
 
   def anand_karaj_approved(event) do

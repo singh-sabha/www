@@ -94,7 +94,7 @@ defmodule SinghSabhaWeb.Components.Modals.BookEvent do
                   <ul class="mt-1 list-disc space-y-0.5 pl-4 text-base-content/70">
                     <li>Choose a date at least 4 weeks away.</li>
                     <li>
-                      Once we approve the date, you'll sign the
+                      Once we approve the date, you'll fill in the
                       <a href={SinghSabha.AnandKaraj.pdf_path()} target="_blank" class="link">
                         booking form
                       </a>

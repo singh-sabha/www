@@ -70,7 +70,7 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
                 class={["size-5 shrink-0", Colour.icon_colour(:yellow)]}
               />
               <span :if={AnandKaraj.stage(@selected_event) == :upload}>
-                Waiting on the signed booking form. The link was sent to {@selected_event.registrant_email}.
+                Waiting on the booking form. The link was sent to {@selected_event.registrant_email}.
               </span>
               <span :if={AnandKaraj.stage(@selected_event) == :review}>
                 The family uploaded their booking form. It needs checking before the deposit.

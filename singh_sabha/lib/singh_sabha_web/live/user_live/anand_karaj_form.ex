@@ -1,6 +1,6 @@
 defmodule SinghSabhaWeb.UserLive.AnandKarajForm do
   @moduledoc """
-  Staff page for an Anand Karaj booking's signed form: check what the family
+  Staff page for an Anand Karaj booking's form: check what the family
   uploaded and mark it complete or ask for a new copy, or attach paper copies.
   """
   use SinghSabhaWeb, :live_view
@@ -67,8 +67,8 @@ defmodule SinghSabhaWeb.UserLive.AnandKarajForm do
                 key={key}
                 label={
                   if length(@form.form_keys) > 1,
-                    do: "Signed form, page #{i}",
-                    else: "Signed form"
+                    do: "Form, page #{i}",
+                    else: "Booking form"
                 }
               />
               <.file_row id="bride-id" key={@form.bride_id_key} label="Bride's ID" />
@@ -83,7 +83,7 @@ defmodule SinghSabhaWeb.UserLive.AnandKarajForm do
             <div class="space-y-1">
               <h2 class="font-semibold">Is everything in order?</h2>
               <p class="text-sm text-base-content/70">
-                Check the form is filled in and signed, and both IDs are readable. Marking it complete
+                Check the form is filled in, with names and phone numbers for both families, and both IDs are readable. Marking it complete
                 lets the family pay the deposit.
               </p>
             </div>
@@ -125,10 +125,10 @@ defmodule SinghSabhaWeb.UserLive.AnandKarajForm do
             <div class="space-y-1 rounded-lg border border-base-300 p-4 text-sm sm:p-6">
               <p class="font-medium">Waiting on the family</p>
               <p :if={@form && @form.changes_note} class="text-base-content/70">
-                You asked for a new copy: “{@form.changes_note}”
+                You asked for a new copy. They haven't uploaded it yet. Your note is in the history.
               </p>
               <p :if={!(@form && @form.changes_note)} class="text-base-content/70">
-                They haven't uploaded the signed form yet.
+                They haven't uploaded the form yet.
               </p>
             </div>
 
@@ -152,7 +152,7 @@ defmodule SinghSabhaWeb.UserLive.AnandKarajForm do
                 class="space-y-4 border-t border-base-300 p-4 sm:p-6"
               >
                 <p class="text-sm text-base-content/70">
-                  If the family brought a signed form in, scan or photograph it with their IDs. It's
+                  If the family brought a paper form in, scan or photograph it with their IDs. It's
                   marked complete straight away.
                 </p>
                 <AnandKarajUploads.fields uploads={@uploads} errors={@errors} />
@@ -166,9 +166,18 @@ defmodule SinghSabhaWeb.UserLive.AnandKarajForm do
           <% end %>
         </div>
 
-        <aside :if={@history != []} class="lg:sticky lg:top-6 lg:self-start">
+        <aside class="lg:sticky lg:top-6 lg:self-start">
           <h2 class="mb-4 text-sm font-semibold">History</h2>
           <ol id="form-history" class="relative ml-3 border-l border-base-300">
+            <li :if={@event.approved_at} id="history-approved" class="relative pb-6 pl-6">
+              <span class="absolute -left-3 top-0 flex size-6 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content/70">
+                <.icon name="hero-calendar-days" class="size-3.5" />
+              </span>
+              <p class="text-sm leading-6">Date approved and booking form requested</p>
+              <time class="mt-0.5 block text-xs text-base-content/60">
+                {Timezone.format(@event.approved_at, "%b %-d, %Y · %-I:%M %p")}
+              </time>
+            </li>
             <li
               :for={entry <- @history}
               id={"history-#{entry.id}"}
@@ -190,6 +199,12 @@ defmodule SinghSabhaWeb.UserLive.AnandKarajForm do
               <time class="mt-0.5 block text-xs text-base-content/60">
                 {Timezone.format(entry.inserted_at, "%b %-d, %Y · %-I:%M %p")}
               </time>
+            </li>
+            <li :if={next = next_step(@stage)} id="history-next" class="relative pl-6">
+              <span class="absolute -left-3 top-0 flex size-6 items-center justify-center rounded-full border border-dashed border-base-content/30 bg-base-100">
+                <span class="size-1.5 animate-pulse rounded-full bg-base-content/40"></span>
+              </span>
+              <p class="text-sm leading-6 text-base-content/60">{next}</p>
             </li>
           </ol>
         </aside>
@@ -376,6 +391,11 @@ defmodule SinghSabhaWeb.UserLive.AnandKarajForm do
 
   defp back_tab(:complete), do: "awaiting"
   defp back_tab(_), do: "form"
+
+  # The step still to come, shown at the end of the timeline.
+  defp next_step(:upload), do: "Waiting for the family to upload the form"
+  defp next_step(:review), do: "Ready for you to check"
+  defp next_step(_stage), do: nil
 
   defp history_ring("completed"), do: "border-success/50 text-success"
   defp history_ring("attached"), do: "border-success/50 text-success"

@@ -160,13 +160,13 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
 
     case AnandKaraj.stage(event) do
       :review ->
-        "Signed form uploaded #{relative_time(form.uploaded_at)} · Ready to check"
+        "Form uploaded #{relative_time(form.uploaded_at)} · Ready to check"
 
       _ when form != nil and is_binary(form.changes_note) ->
         "New copy requested · Waiting on the family" <> overdue(event)
 
       _ ->
-        "Approved #{relative_time(event.approved_at || event.updated_at)} · Waiting on the signed form" <>
+        "Approved #{relative_time(event.approved_at || event.updated_at)} · Waiting on the form" <>
           overdue(event)
     end
   end
