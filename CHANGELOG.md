@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.7.0](https://github.com/singh-sabha/www/compare/v3.6.0...v3.7.0) (2026-12-25)
+
+
+### Features
+
+* anand karaj booking form uploads, staff review and notice period ([2ce558e](https://github.com/singh-sabha/www/commit/2ce558ecaa0db72d661172819d095693a6bda277))
+* calendar filters and a year view ([0d04d94](https://github.com/singh-sabha/www/commit/0d04d9434de32ad62660f07acc96f66e5e7705c5))
+* my bookings page tying bookings to user accounts ([6f7a19d](https://github.com/singh-sabha/www/commit/6f7a19daeea30d0921261d3ee9541e7476239c97))
+
+
+### Bug Fixes
+
+* restrict notifications to admins and mods ([4377322](https://github.com/singh-sabha/www/commit/437732214bb3a572eb7df726ab3d2b7aeb61f50f))
+
 ## [3.6.0](https://github.com/singh-sabha/www/compare/v3.5.1...v3.6.0) (2026-12-24)
 
 
