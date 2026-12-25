@@ -6,6 +6,9 @@ defmodule SinghSabha.YouTube do
   recent videos. Live and scheduled status comes from `videos.list`, which
   costs 1 quota unit per call (the old `search.list` approach cost 100).
   Without an API key we still return recordings, just no live status.
+
+  The feed sometimes fails for hours (YouTube returns 503). With a key we then
+  list the channel's uploads playlist through the API instead (1 quota unit).
   """
 
   import SweetXml
@@ -13,6 +16,8 @@ defmodule SinghSabha.YouTube do
   @channel_id "UCtMxxM3Lr4qf8_EzrQORhQg"
   @feed_url "https://www.youtube.com/feeds/videos.xml"
   @videos_url "https://www.googleapis.com/youtube/v3/videos"
+  @playlist_items_url "https://www.googleapis.com/youtube/v3/playlistItems"
+  @hidden_titles ["Private video", "Deleted video"]
   @title_prefix ~r/^\s*Gurdwara Singh Sabha \(Victoria\) is live!\s*[-–:|]?\s*/i
 
   def channel_id, do: @channel_id
@@ -23,7 +28,7 @@ defmodule SinghSabha.YouTube do
   def fetch_status(opts \\ []) do
     key = Keyword.get(opts, :api_key, Application.get_env(:singh_sabha, :youtube_api_key))
 
-    with {:ok, videos} <- fetch_feed() do
+    with {:ok, videos} <- fetch_videos(key) do
       videos =
         case fetch_details(Enum.map(videos, & &1.video_id), key) do
           {:ok, details} -> Enum.map(videos, &Map.merge(&1, Map.get(details, &1.video_id, %{})))
@@ -52,6 +57,51 @@ defmodule SinghSabha.YouTube do
       |> Enum.take(6)
 
     %{live: live, upcoming: upcoming, recent: recent}
+  end
+
+  defp fetch_videos(key) do
+    case fetch_feed() do
+      {:ok, videos} -> {:ok, videos}
+      {:error, _} = error when key in [nil, ""] -> error
+      {:error, _} -> fetch_uploads(key)
+    end
+  end
+
+  # Every channel's uploads playlist id is its channel id with "UC" swapped for "UU".
+  defp fetch_uploads(key) do
+    params = [
+      part: "snippet,contentDetails",
+      playlistId: "UU" <> String.slice(@channel_id, 2..-1//1),
+      maxResults: 15,
+      key: key
+    ]
+
+    case Req.get(@playlist_items_url, params: params, retry: false) do
+      {:ok, %Req.Response{status: 200, body: %{"items" => items}}} -> {:ok, parse_uploads(items)}
+      {:ok, %Req.Response{status: status}} -> {:error, "YouTube API returned status #{status}"}
+      {:error, reason} -> {:error, "Failed to list YouTube uploads: #{inspect(reason)}"}
+    end
+  end
+
+  @doc false
+  def parse_uploads(items) do
+    items
+    |> Enum.map(fn item ->
+      id = get_in(item, ["contentDetails", "videoId"]) || ""
+      title = get_in(item, ["snippet", "title"]) || ""
+
+      %{
+        video_id: id,
+        title: if(title in @hidden_titles, do: :hidden, else: clean_title(title)),
+        published:
+          parse_time(
+            get_in(item, ["contentDetails", "videoPublishedAt"]) ||
+              get_in(item, ["snippet", "publishedAt"])
+          ),
+        thumbnail: "https://i.ytimg.com/vi/#{id}/hqdefault.jpg"
+      }
+    end)
+    |> Enum.reject(&(&1.video_id == "" or &1.title == :hidden))
   end
 
   def fetch_feed do
