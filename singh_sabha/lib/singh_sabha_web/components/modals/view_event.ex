@@ -24,7 +24,7 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
     assigns =
       assigns
       |> assign(:type_colour, EventType.event_type_to_colour(event.event_type.display_name))
-      |> assign(:status, status(event))
+      |> assign(:status, EventType.status(event))
 
     ~H"""
     <div class="contents">
@@ -60,12 +60,15 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
           <div
             :if={@selected_event.is_verified && !@selected_event.is_deposit_paid}
             class={[
-              "alert flex flex-col items-stretch gap-3",
+              "alert flex flex-wrap items-center gap-3",
               Colour.alert_colour(:yellow)
             ]}
           >
-            <div class="flex items-start gap-3">
-              <.icon name="hero-currency-dollar" class="size-5 shrink-0" />
+            <div class="flex min-w-0 flex-1 items-start gap-3">
+              <.icon
+                name="hero-currency-dollar"
+                class={["size-5 shrink-0", Colour.icon_colour(:yellow)]}
+              />
               <span :if={AnandKaraj.stage(@selected_event) == :upload}>
                 Waiting on the signed booking form. The link was sent to {@selected_event.registrant_email}.
               </span>
@@ -78,7 +81,10 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
                 <% end %>
               </span>
             </div>
-            <div :if={User.privileged?(@current_scope)} class="flex flex-wrap gap-2 pl-8">
+            <div
+              :if={User.privileged?(@current_scope) && !AnandKaraj.form_due?(@selected_event)}
+              class="ml-auto flex shrink-0 gap-2"
+            >
               <button
                 :if={@selected_event.registrant_email && Payments.deposit_required?(@selected_event)}
                 type="button"
@@ -117,14 +123,8 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
           </.link>
 
           <.detail_list>
-            <.detail_item icon="hero-user" label="Organizer">
-              <%= if @selected_event.registrant_full_name && (User.privileged?(@current_scope) or @selected_event.is_public) do %>
-                {@selected_event.registrant_full_name}
-              <% else %>
-                <span class="inline-flex items-center gap-1">
-                  <.icon name="hero-check-badge" class="size-4" /> Gurdwara Singh Sabha
-                </span>
-              <% end %>
+            <.detail_item icon="hero-user" label="Hosted by">
+              <.event_host event={@selected_event} scope={@current_scope} />
             </.detail_item>
 
             <.detail_item
@@ -151,27 +151,31 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
             >
               <span class="whitespace-pre-line">{@selected_event.note}</span>
             </.detail_item>
-          </.detail_list>
 
-          <div :if={@selected_event.start} class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span class="text-base-content/60">Add to calendar:</span>
-            <a
-              href={
-                CalendarLinks.google_url(@selected_event, url(~p"/calendar/#{@selected_event.id}"))
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              class="link link-hover inline-flex items-center gap-1"
-            >
-              <.brand_icon name="google" class="size-3.5" /> Google
-            </a>
-            <a
-              href={~p"/calendar/#{@selected_event.id}/event.ics"}
-              class="link link-hover inline-flex items-center gap-1"
-            >
-              <.brand_icon name="apple" class="size-3.5" /> Apple / Outlook
-            </a>
-          </div>
+            <.detail_item :if={@selected_event.start} icon="hero-calendar-days" label="Save to">
+              <span class="flex flex-wrap gap-x-4 gap-y-1">
+                <a
+                  href={
+                    CalendarLinks.google_url(
+                      @selected_event,
+                      url(~p"/calendar/#{@selected_event.id}")
+                    )
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-hover inline-flex items-center gap-1.5"
+                >
+                  <.brand_icon name="google" class="size-3.5" /> Google Calendar
+                </a>
+                <a
+                  href={~p"/calendar/#{@selected_event.id}/event.ics"}
+                  class="link link-hover inline-flex items-center gap-1.5"
+                >
+                  <.brand_icon name="apple" class="size-3.5" /> Apple or Outlook
+                </a>
+              </span>
+            </.detail_item>
+          </.detail_list>
         </.modal_body>
 
         <.modal_footer :if={User.privileged?(@current_scope)}>
@@ -194,10 +198,6 @@ defmodule SinghSabhaWeb.Components.Modals.ViewEvent do
     </div>
     """
   end
-
-  defp status(%{is_verified: false}), do: {"Pending approval", :red}
-  defp status(%{is_deposit_paid: false}), do: {"Awaiting payment", :yellow}
-  defp status(_event), do: {"Confirmed", :green}
 
   @impl true
   def update(assigns, socket) do

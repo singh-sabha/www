@@ -179,15 +179,6 @@ defmodule SinghSabha.Events do
   end
 
   @doc """
-  Records a deposit paid outside Stripe (cash, e-transfer).
-  """
-  def mark_deposit_paid(%Event{} = event) do
-    event
-    |> Ecto.Changeset.change(is_deposit_paid: true)
-    |> Repo.update()
-  end
-
-  @doc """
   Gets a single event.
   """
   def get_event(id) do

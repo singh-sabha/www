@@ -8,6 +8,9 @@ defmodule SinghSabhaWeb.UserLive.Registration do
   def render(assigns) do
     ~H"""
     <div class="mx-auto max-w-sm">
+      <div class="mb-8 text-center">
+        <.site_mark />
+      </div>
       <div class="text-center">
         <.header>
           Register for an account

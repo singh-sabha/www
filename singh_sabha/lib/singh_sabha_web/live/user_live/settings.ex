@@ -10,16 +10,16 @@ defmodule SinghSabhaWeb.UserLive.Settings do
     ~H"""
     <div class="mx-auto max-w-lg space-y-6">
       <div class="space-y-1">
-        <h1 class="text-3xl font-semibold tracking-tight">Account Settings</h1>
+        <h1 class="text-3xl font-semibold tracking-tight">Account settings</h1>
         <p class="text-sm text-base-content/60">
           Manage your account email address and password settings.
         </p>
       </div>
 
-      <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4">
+      <div class="flex flex-col gap-3 rounded-lg border border-base-300 p-4">
         <div class="flex items-center gap-2">
           <.icon name="hero-envelope" class="size-4" />
-          <h4 class="font-semibold">Email Address</h4>
+          <h4 class="font-semibold">Email address</h4>
         </div>
         <.form
           for={@email_form}
@@ -41,7 +41,7 @@ defmodule SinghSabhaWeb.UserLive.Settings do
         </.form>
       </div>
 
-      <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4">
+      <div class="flex flex-col gap-3 rounded-lg border border-base-300 p-4">
         <div class="flex items-center gap-2">
           <.icon name="hero-lock-closed" class="size-4" />
           <h4 class="font-semibold">Password</h4>

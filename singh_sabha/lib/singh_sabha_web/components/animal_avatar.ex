@@ -47,14 +47,14 @@ defmodule SinghSabhaWeb.Components.AnimalAvatar do
     ~H"""
     <span
       class={[
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-base-300",
+        "inline-flex shrink-0 items-center justify-center rounded-full border border-base-300 bg-base-200",
         @class
       ]}
       role="img"
       aria-label={@animal}
       {@rest}
     >
-      <span class="block size-[76%] bg-base-content" style={@mask}></span>
+      <span class="block size-[62%] bg-base-content/75" style={@mask}></span>
     </span>
     """
   end

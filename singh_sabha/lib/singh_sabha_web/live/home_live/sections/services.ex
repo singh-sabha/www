@@ -11,7 +11,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Services do
     ~H"""
     <section class="space-y-8" id="services">
       <.section_header
-        title="Our Services"
+        title="Our services"
         description="Explore or book any of the various services we offer."
       />
 
@@ -37,7 +37,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Services do
       id={"service-#{@event_type.id}"}
       navigate={~p"/calendar/new?#{[type: @event_type.id]}"}
       class={[
-        "flex flex-col gap-3 rounded-md border border-base-300 bg-base-100 p-5 transition-colors hover:border-base-content/25"
+        "flex flex-col gap-3 rounded-lg border border-base-300 bg-base-100 p-5 transition-colors hover:border-base-content/25"
       ]}
     >
       <h4 class="flex items-center gap-2 font-semibold leading-tight">

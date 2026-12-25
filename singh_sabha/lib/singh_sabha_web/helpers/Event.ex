@@ -1,4 +1,16 @@
 defmodule SinghSabhaWeb.Helpers.Event do
+  alias SinghSabhaWeb.Helpers.User
+
+  @doc """
+  Who an event is for: the family's name when the viewer may see it,
+  `:gurdwara` for its own programmes, or `:private` when the name is hidden.
+  """
+  def host(%{registrant_full_name: name} = event, scope) when is_binary(name) and name != "" do
+    if User.privileged?(scope) or event.is_public, do: name, else: :private
+  end
+
+  def host(_event, _scope), do: :gurdwara
+
   def find_event(event_id, events) do
     Enum.find(events, &(&1.id == event_id))
   end

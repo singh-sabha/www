@@ -52,7 +52,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
         class="space-y-4"
         aria-labelledby={"album-title-#{album.id}"}
       >
-        <div class="flex flex-col gap-3 rounded-md border border-base-300 p-4 sm:flex-row sm:items-start">
+        <div class="flex flex-col gap-3 rounded-lg border border-base-300 p-4 sm:flex-row sm:items-start">
           <div class="min-w-0 flex-1 space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <h2 id={"album-title-#{album.id}"} class="text-lg font-semibold tracking-tight">
@@ -302,7 +302,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
   defp photo_form(assigns) do
     ~H"""
     <.modal_frame
-      title="Edit Caption"
+      title="Edit caption"
       subtitle="Shown in the photo viewer and read out by screen readers."
       on_close={JS.push("close_modal")}
     >
@@ -342,7 +342,7 @@ defmodule SinghSabhaWeb.GalleryLive.Index do
 
     ~H"""
     <.modal_frame
-      title="Upload Photos"
+      title="Upload photos"
       subtitle={"Add photos to “#{@album.title}”. They're resized in your browser before uploading."}
       on_close={JS.push("close_modal")}
       size="lg"

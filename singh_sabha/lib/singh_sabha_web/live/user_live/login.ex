@@ -8,6 +8,9 @@ defmodule SinghSabhaWeb.UserLive.Login do
   def render(assigns) do
     ~H"""
     <div class="mx-auto max-w-sm space-y-4">
+      <div class="mb-8 text-center">
+        <.site_mark />
+      </div>
       <div class="text-center">
         <.header>
           <p>Log in</p>
@@ -19,14 +22,14 @@ defmodule SinghSabhaWeb.UserLive.Login do
                 navigate={~p"/users/register"}
                 class="font-semibold text-brand hover:underline"
                 phx-no-format
-              >Sign up</.link> for an account now.
+              >Register</.link> for one.
             <% end %>
           </:subtitle>
         </.header>
       </div>
 
       <div :if={local_mail_adapter?()} class={["alert", Colour.alert_colour(:blue)]}>
-        <.icon name="hero-information-circle" class="size-6 shrink-0" />
+        <.icon name="hero-information-circle" class={["size-5 shrink-0", Colour.icon_colour(:blue)]} />
         <div>
           <p>You are running the local mail adapter.</p>
           <p>
@@ -83,7 +86,7 @@ defmodule SinghSabhaWeb.UserLive.Login do
         <.button class="btn btn-primary w-full" name={@form[:remember_me].name} value="true">
           Log in and stay logged in <.icon name="hero-arrow-right" />
         </.button>
-        <.button class="btn btn-primary btn-soft w-full mt-2">
+        <.button class="btn border-base-300 w-full mt-2">
           Log in only this time
         </.button>
       </.form>

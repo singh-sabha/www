@@ -15,7 +15,7 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
           </div>
           <ul
             tabindex="0"
-            class="menu menu-md dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
+            class="menu menu-md dropdown-content bg-base-100 rounded-box border border-base-300 z-1 mt-3 w-52 p-2 shadow"
           >
             <li><.link navigate={~p"/calendar"}>Calendar</.link></li>
             <li><.link navigate={~p"/about"}>About</.link></li>
@@ -64,38 +64,32 @@ defmodule SinghSabhaWeb.NavbarLive.Index do
                 <.animal_avatar
                   name={@current_scope.user.full_name}
                   seed={"user:#{@current_scope.user.id}"}
-                  class={[
-                    "size-10",
-                    User.privileged?(@current_scope) &&
-                      "ring-2 ring-base-content ring-offset-2 ring-offset-base-100"
-                  ]}
+                  class="size-9"
                 />
               </div>
-              <span
-                :if={User.privileged?(@current_scope)}
-                id="navbar-role-badge"
-                title={String.capitalize(@current_scope.user.role)}
-                class="pointer-events-none absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full border-2 border-base-100 bg-base-content text-base-100"
-              >
-                <.icon name="hero-shield-check-mini" class="size-3" />
-              </span>
               <%= if User.privileged?(@current_scope) && length(@pending_events) > 0 do %>
-                <span class="absolute top-0 right-0 size-3 rounded-full bg-red-500 border-2 border-base-100">
+                <span class={[
+                  "pointer-events-none absolute top-0.5 right-0.5 size-2.5 rounded-full ring-2 ring-base-100",
+                  SinghSabhaWeb.Helpers.Colour.dot_colour(:red)
+                ]}>
                 </span>
               <% end %>
             </div>
             <ul
               tabindex="0"
-              class="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-60 flex-nowrap p-2 shadow [&>li]:w-full [&>li]:min-w-0"
+              class="menu menu-sm dropdown-content bg-base-100 rounded-box border border-base-300 z-1 mt-3 w-60 flex-nowrap p-2 shadow [&>li]:w-full [&>li]:min-w-0"
             >
               <li class="menu-title border-b border-base-300">
                 <span class="flex min-w-0 items-center gap-2">
                   <span class="min-w-0 truncate">{@current_scope.user.email}</span>
                   <span
                     :if={User.privileged?(@current_scope)}
-                    class="ml-auto shrink-0 rounded-full border border-base-300 px-1.5 text-[10px] font-medium uppercase tracking-wide text-base-content/70"
+                    class={[
+                      "badge badge-xs ml-auto shrink-0",
+                      SinghSabhaWeb.Helpers.Colour.neutral_colour()
+                    ]}
                   >
-                    {@current_scope.user.role}
+                    {String.capitalize(@current_scope.user.role)}
                   </span>
                 </span>
               </li>

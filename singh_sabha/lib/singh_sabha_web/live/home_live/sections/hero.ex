@@ -15,22 +15,22 @@ defmodule SinghSabhaWeb.HomeLive.Sections.Hero do
       <div class="absolute inset-0 bg-black/50 backdrop-blur-md"></div>
       <div class="relative mx-auto min-h-[calc(100vh-4rem)] p-4 flex flex-col justify-center items-center">
         <div class="w-full max-w-4xl mx-auto text-center space-y-8">
-          <div class="relative">
-            <h2 class="text-2xl sm:text-3xl font-medium text-white mb-2">
-              Gurdwara Singh Sabha of Victoria
-            </h2>
-            <div class="h-1 w-20 bg-primary mx-auto rounded-full"></div>
-          </div>
-          <div>
-            <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white font-gurmukhi leading-[1.25]">
-              ਆਵਹੁ ਸਿਖ ਸਤਿਗੁਰੂ ਕੇ ਪਿਆਰਿਹੋ ਗਾਵਹੁ ਸਚੀ ਬਾਣੀ
-            </h1>
-          </div>
-          <div>
-            <p class="text-xl sm:text-2xl text-white">
-              Come, O beloved Sikhs of the True Guru, and sing the True Word of His Bani
-            </p>
-          </div>
+          <p class="text-sm font-semibold uppercase tracking-widest text-white/70">
+            Gurdwara Singh Sabha of Victoria
+          </p>
+          <figure class="space-y-6">
+            <blockquote class="space-y-5">
+              <h1 class="font-gurmukhi text-3xl font-semibold leading-[1.3] text-white sm:text-4xl md:text-5xl lg:text-6xl">
+                ਆਵਹੁ ਸਿਖ ਸਤਿਗੁਰੂ ਕੇ ਪਿਆਰਿਹੋ ਗਾਵਹੁ ਸਚੀ ਬਾਣੀ ॥
+              </h1>
+              <p class="mx-auto max-w-2xl text-lg text-white/90 sm:text-2xl">
+                "Come, O beloved Sikhs of the True Guru, and sing the True Word of His Bani."
+              </p>
+            </blockquote>
+            <figcaption class="text-sm text-white/60">
+              Guru Amar Das Ji · Anand Sahib · Guru Granth Sahib Ji, Ang 920
+            </figcaption>
+          </figure>
           <div class="flex flex-wrap justify-center gap-2">
             <.link
               phx-click={JS.dispatch("scroll-to-content", detail: %{target: "#services"})}

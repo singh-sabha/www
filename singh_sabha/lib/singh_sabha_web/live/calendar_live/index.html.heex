@@ -2,7 +2,7 @@
   "min-h-[calc(100vh-8.1rem)] lg:h-[calc(100vh-8.1rem)]",
   @view_mode != :agenda && "h-[calc(100vh-8.1rem)]"
 ]}>
-  <div class="border border-base-300 rounded-md h-full flex flex-col">
+  <div class="border border-base-300 rounded-lg h-full flex flex-col">
     <div class="p-4 space-y-4 xl:space-y-0 shrink-0">
       <div class="flex flex-col gap-4 xl:flex-row xl:justify-between xl:items-center">
         <div class="flex space-x-4 items-stretch">
@@ -86,63 +86,72 @@
 
         <div class="space-y-2 xl:space-y-0 xl:space-x-4 xl:flex xl:items-center">
           <div class="join w-full xl:w-auto">
-            <.link patch={Path.calendar(@origin_path, view: "agenda")} class="flex-1 xl:flex-none">
+            <.link
+              patch={Path.calendar(@origin_path, view: "agenda")}
+              class="tooltip tooltip-bottom flex-1 xl:flex-none"
+              data-tip="Agenda"
+            >
               <.button
                 class={[
-                  "btn join-item w-full border-base-300",
+                  "btn join-item w-full border-base-300 px-3",
                   @view_mode == :agenda && "btn-active"
                 ]}
                 aria-label="Agenda view"
                 title="Agenda"
                 aria-pressed={to_string(@view_mode == :agenda)}
               >
-                <.icon name="hero-list-bullet" class="size-4" />
-                <span>Agenda</span>
+                <.icon name="hero-list-bullet" class="size-5" />
               </.button>
             </.link>
-            <.link patch={Path.calendar(@origin_path, view: "month")} class="flex-1 xl:flex-none">
+            <.link
+              patch={Path.calendar(@origin_path, view: "month")}
+              class="tooltip tooltip-bottom flex-1 xl:flex-none"
+              data-tip="Month"
+            >
               <.button
                 class={[
-                  "btn join-item w-full border-base-300",
+                  "btn join-item w-full border-base-300 px-3",
                   @view_mode == :month && "btn-active"
                 ]}
                 aria-label="Month view"
                 title="Month"
                 aria-pressed={to_string(@view_mode == :month)}
               >
-                <.icon name="hero-calendar-days" class="size-4" />
-                <span>Month</span>
+                <.icon name="hero-table-cells" class="size-5" />
               </.button>
             </.link>
             <.link
               patch={Path.calendar(@origin_path, view: "week")}
-              class="hidden flex-1 sm:block xl:flex-none"
+              class="tooltip tooltip-bottom hidden flex-1 sm:block xl:flex-none"
+              data-tip="Week"
             >
               <.button
                 class={[
-                  "btn join-item w-full border-base-300",
+                  "btn join-item w-full border-base-300 px-3",
                   @view_mode == :week && "btn-active"
                 ]}
                 aria-label="Week view"
                 title="Week"
                 aria-pressed={to_string(@view_mode == :week)}
               >
-                <.icon name="hero-calendar-date-range" class="size-4" />
-                <span>Week</span>
+                <.icon name="hero-view-columns" class="size-5" />
               </.button>
             </.link>
-            <.link patch={Path.calendar(@origin_path, view: "day")} class="flex-1 xl:flex-none">
+            <.link
+              patch={Path.calendar(@origin_path, view: "day")}
+              class="tooltip tooltip-bottom flex-1 xl:flex-none"
+              data-tip="Day"
+            >
               <.button
                 class={[
-                  "btn join-item w-full border-base-300",
+                  "btn join-item w-full border-base-300 px-3",
                   @view_mode == :day && "btn-active"
                 ]}
                 aria-label="Day view"
                 title="Day"
                 aria-pressed={to_string(@view_mode == :day)}
               >
-                <.icon name="hero-calendar" class="size-4" />
-                <span>Day</span>
+                <.icon name="hero-calendar" class="size-5" />
               </.button>
             </.link>
           </div>

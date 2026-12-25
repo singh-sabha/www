@@ -78,10 +78,26 @@ defmodule SinghSabhaWeb.CoreComponents do
         @kind == :success && Colour.alert_colour(:green),
         @kind == :error && Colour.alert_colour(:red)
       ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :warning} name="hero-exclamation-triangle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :success} name="hero-check-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
+        <.icon
+          :if={@kind == :info}
+          name="hero-information-circle"
+          class={["size-5 shrink-0", Colour.icon_colour(:blue)]}
+        />
+        <.icon
+          :if={@kind == :warning}
+          name="hero-exclamation-triangle"
+          class={["size-5 shrink-0", Colour.icon_colour(:yellow)]}
+        />
+        <.icon
+          :if={@kind == :success}
+          name="hero-check-circle"
+          class={["size-5 shrink-0", Colour.icon_colour(:green)]}
+        />
+        <.icon
+          :if={@kind == :error}
+          name="hero-exclamation-circle"
+          class={["size-5 shrink-0", Colour.icon_colour(:red)]}
+        />
         <div>
           <p :if={@title} class="font-semibold">{@title}</p>
           <p>{msg}</p>
@@ -110,7 +126,7 @@ defmodule SinghSabhaWeb.CoreComponents do
 
   ## Examples
 
-      <.modal_frame title="Edit Event" subtitle="Change the details." on_close={JS.patch(~p"/calendar")}>
+      <.modal_frame title="Edit event" subtitle="Change the details." on_close={JS.patch(~p"/calendar")}>
         <.modal_body>...</.modal_body>
         <.modal_footer><.button class="btn btn-primary">Save</.button></.modal_footer>
       </.modal_frame>
@@ -209,7 +225,7 @@ defmodule SinghSabhaWeb.CoreComponents do
 
   def detail_list(assigns) do
     ~H"""
-    <dl class="divide-y divide-base-300 rounded-md border border-base-300 text-sm">
+    <dl class="divide-y divide-base-300 rounded-lg border border-base-300 text-sm">
       {render_slot(@inner_block)}
     </dl>
     """
@@ -295,7 +311,7 @@ defmodule SinghSabhaWeb.CoreComponents do
 
   ## Examples
 
-      <.section_header title="Our Services" description="Explore or book any service." />
+      <.section_header title="Our services" description="Explore or book any service." />
   """
   attr :title, :string, required: true
   attr :description, :string, default: nil
@@ -373,7 +389,7 @@ defmodule SinghSabhaWeb.CoreComponents do
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    variants = %{"primary" => "btn-primary", nil => "border-base-300"}
 
     assigns =
       assign_new(assigns, :class, fn ->
@@ -711,6 +727,67 @@ defmodule SinghSabhaWeb.CoreComponents do
     "apple" =>
       "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
   }
+
+  @doc "The Gurdwara's flag mark."
+  attr :class, :any, default: "size-4"
+
+  def flag_icon(assigns) do
+    ~H"""
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class={@class}
+      aria-hidden="true"
+    >
+      <path d="M18 22V2.8a.8.8 0 0 0-1.17-.71L5.45 7.78a.8.8 0 0 0 0 1.44L18 15.5" />
+    </svg>
+    """
+  end
+
+  @doc """
+  Who an event is for: the family's name, the Gurdwara (with its flag) for its
+  own programmes, or a muted "Private booking" when the name is hidden.
+  """
+  attr :event, :map, required: true
+  attr :scope, :any, default: nil
+
+  def event_host(assigns) do
+    assigns =
+      assign(assigns, :host, SinghSabhaWeb.Helpers.Event.host(assigns.event, assigns.scope))
+
+    ~H"""
+    <span class="inline-flex min-w-0 items-center gap-1.5">
+      <%= case @host do %>
+        <% :gurdwara -> %>
+          <.flag_icon class="size-3.5 shrink-0" />
+          <span class="truncate">The Gurdwara</span>
+        <% :private -> %>
+          <.icon name="hero-lock-closed" class="size-3.5 shrink-0 text-base-content/50" />
+          <span class="truncate text-base-content/60">Private booking</span>
+        <% name -> %>
+          <span class="truncate">{name}</span>
+      <% end %>
+    </span>
+    """
+  end
+
+  @doc "The flag and name, linking home. For standalone pages without the navbar."
+  def site_mark(assigns) do
+    ~H"""
+    <a
+      id="site-mark"
+      href="/"
+      class="inline-flex items-center gap-2 text-sm font-semibold transition-opacity hover:opacity-70"
+    >
+      <.flag_icon class="size-5" /> Gurdwara Singh Sabha
+    </a>
+    """
+  end
 
   @doc """
   Renders a monochrome brand logo (from Simple Icons) in the current text colour.

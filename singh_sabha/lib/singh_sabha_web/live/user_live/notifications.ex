@@ -52,7 +52,7 @@ defmodule SinghSabhaWeb.UserLive.Notifications do
       <% else %>
         <ul
           id={"#{@tab}-list"}
-          class="divide-y divide-base-300 overflow-hidden rounded-md border border-base-300"
+          class="divide-y divide-base-300 overflow-hidden rounded-lg border border-base-300"
         >
           <li :for={event <- @rows} id={"#{@tab}-#{event.id}"}>
             <.link

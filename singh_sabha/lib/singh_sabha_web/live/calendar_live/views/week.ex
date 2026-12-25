@@ -214,7 +214,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
             <div class={[
               "h-full rounded-md border px-2 py-1 text-xs overflow-hidden cursor-pointer pointer-events-auto",
               User.privileged?(@current_scope) &&
-                EventType.event_status_colour(event.is_verified, event.is_deposit_paid),
+                EventType.status_class(event),
               Colour.event_colour()
             ]}>
               <div class="flex items-center gap-1.5 font-medium">
@@ -304,7 +304,7 @@ defmodule SinghSabhaWeb.CalendarLive.Views.Week do
           "h-6.5 text-xs font-medium flex items-center border -mx-px cursor-pointer",
           Colour.event_colour(),
           User.privileged?(@current_scope) && @starts &&
-            EventType.event_status_colour(@event.is_verified, @event.is_deposit_paid),
+            EventType.status_class(@event),
           @starts && "rounded-l-md ml-1",
           @ends && "rounded-r-md mr-1",
           !@starts && "rounded-l-none border-l-0",

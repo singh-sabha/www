@@ -25,7 +25,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
     ~H"""
     <section class="space-y-8" id="live-stream">
       <.section_header
-        title={if @live, do: "Currently Live", else: "Live Stream"}
+        title={if @live, do: "Live now", else: "Live stream"}
         description="Join us virtually for our live services and events."
       >
         <:leading :if={@live}>
@@ -33,7 +33,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
         </:leading>
       </.section_header>
 
-      <div class="mx-auto max-w-4xl space-y-6">
+      <div class="space-y-6">
         <.live_card :if={@live} video={@live} now={@now} />
         <.upcoming_card :if={!@live && @upcoming} video={@upcoming} now={@now} />
         <.player_card :if={!@live && @playing_video} video={@playing_video} />
@@ -105,7 +105,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
     ~H"""
     <div
       id="live-stream-card"
-      class="flex flex-col overflow-hidden rounded-md border border-base-300 bg-base-100"
+      class="flex flex-col overflow-hidden rounded-lg border border-base-300 bg-base-100"
     >
       <div class="flex items-center gap-3 border-b border-base-300 p-4">
         <span class={["badge badge-sm shrink-0 gap-1.5 font-semibold", Colour.neutral_colour()]}>
@@ -136,7 +136,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
     ~H"""
     <div
       id="upcoming-stream"
-      class="flex items-center gap-4 rounded-md border border-base-300 bg-base-100 p-4"
+      class="flex items-center gap-4 rounded-lg border border-base-300 bg-base-100 p-4"
     >
       <div class="flex size-14 shrink-0 flex-col overflow-hidden rounded-lg border border-base-300">
         <span class="bg-primary py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-primary-content">
@@ -167,7 +167,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
     ~H"""
     <div
       id="recording-player"
-      class="flex flex-col overflow-hidden rounded-md border border-base-300 bg-base-100"
+      class="flex flex-col overflow-hidden rounded-lg border border-base-300 bg-base-100"
     >
       <div class="flex items-center gap-3 border-b border-base-300 p-4">
         <div class="min-w-0 flex-1">
@@ -202,7 +202,7 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
       phx-click="play_recording"
       phx-value-id={@video.video_id}
       aria-pressed={to_string(@active)}
-      class="group flex flex-col overflow-hidden rounded-md border border-base-300 bg-base-100 text-left transition hover:border-base-content/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content"
+      class="group flex flex-col overflow-hidden rounded-lg border border-base-300 bg-base-100 text-left transition hover:border-base-content/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content"
     >
       <div class="relative aspect-video overflow-hidden bg-base-300">
         <img
@@ -233,8 +233,8 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
         </span>
       </div>
       <div class="space-y-0.5 p-3">
-        <p class="line-clamp-1 text-sm font-medium">{@video.title || "Live stream"}</p>
-        <p class="text-xs text-base-content/60">{recorded_on(@video)}</p>
+        <p class="line-clamp-1 text-sm font-medium">{recording_title(@video)}</p>
+        <p class="text-xs text-base-content/60">{recording_subtitle(@video)}</p>
       </div>
     </button>
     """
@@ -311,6 +311,27 @@ defmodule SinghSabhaWeb.HomeLive.Sections.LiveStream do
   end
 
   defp recorded_on(_), do: nil
+
+  # Most streams keep YouTube's default "Live stream" title, which says nothing
+  # in a grid of them, so those lead with the day instead.
+  defp generic_title?(%{title: title}) when is_binary(title),
+    do: String.match?(String.trim(title), ~r/^(live\s*stream|untitled)?$/i)
+
+  defp generic_title?(_video), do: true
+
+  defp recording_title(%{published: %DateTime{} = published} = video) do
+    if generic_title?(video),
+      do: published |> Timezone.utc_to_local() |> Calendar.strftime("%A, %B %-d"),
+      else: video.title
+  end
+
+  defp recording_title(video), do: video[:title] || "Live stream"
+
+  defp recording_subtitle(%{published: %DateTime{}} = video) do
+    if generic_title?(video), do: "Live stream", else: recorded_on(video)
+  end
+
+  defp recording_subtitle(_video), do: nil
 
   @doc false
   def format_duration(seconds) do
