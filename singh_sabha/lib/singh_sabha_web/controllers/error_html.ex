@@ -20,10 +20,7 @@ defmodule SinghSabhaWeb.ErrorHTML do
     ~H"""
     <main id="main-content" class="flex flex-1 items-center justify-center px-6 py-16">
       <div class="w-full max-w-md text-center">
-        <.site_mark />
-
-        <p class="mt-12 text-sm font-medium tabular-nums text-base-content/50">{@code}</p>
-        <h1 class="mt-2 text-3xl font-semibold tracking-tight">{@title}</h1>
+        <h1 class="text-3xl font-semibold tracking-tight">{@title}</h1>
 
         {render_slot(@inner_block)}
       </div>
