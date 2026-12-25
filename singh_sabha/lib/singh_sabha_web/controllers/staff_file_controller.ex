@@ -1,6 +1,6 @@
 defmodule SinghSabhaWeb.StaffFileController do
   @moduledoc """
-  Serves private uploads (Anand Karaj ID copies and signatures) to admins and
+  Serves private uploads (Anand Karaj booking forms and ID copies) to admins and
   mods only. Never cached by shared caches.
   """
   use SinghSabhaWeb, :controller

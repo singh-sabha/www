@@ -1,6 +1,6 @@
 defmodule SinghSabhaWeb.BookingLive.AnandKaraj do
   @moduledoc """
-  Where an Anand Karaj family uploads their signed booking form and ID copies,
+  Where an Anand Karaj family uploads their completed booking form and ID copies,
   reached from the booking's status page. Like the status page, the
   unguessable token in the URL is the access check.
   """
@@ -25,29 +25,23 @@ defmodule SinghSabhaWeb.BookingLive.AnandKaraj do
         <p class="text-sm text-base-content/60">{@event.occasion} · {when_label(@event)}</p>
       </div>
 
-      <div
-        :if={@note}
-        id="changes-note"
-        role="alert"
-        class="flex gap-3 rounded-lg border border-base-300 p-4"
-      >
-        <.icon
-          name="hero-arrow-path"
-          class="mt-0.5 size-5 shrink-0 text-yellow-600 dark:text-yellow-500"
-        />
-        <div class="space-y-1 text-sm">
-          <p class="font-medium">The Gurdwara asked for a new copy</p>
-          <p class="whitespace-pre-line text-base-content/80">{@note}</p>
-        </div>
-      </div>
+      <figure :if={@note} id="changes-note" role="alert" class="rounded-lg border border-base-300">
+        <figcaption class="flex items-center gap-2 border-b border-base-300 px-4 py-3 text-sm font-medium">
+          <.icon name="hero-arrow-path" class="size-4 text-yellow-600 dark:text-yellow-500" />
+          The Gurdwara asked for a new copy
+        </figcaption>
+        <blockquote class="space-y-1 px-4 py-3 text-sm text-base-content/80">
+          <p :for={line <- String.split(@note, ~r/\R+/, trim: true)}>{line}</p>
+        </blockquote>
+      </figure>
 
       <.form for={@form} id="anand-karaj-form" phx-change="validate" phx-submit="submit">
         <div class="space-y-8">
-          <.step number={1} title="Fill in and sign the form">
+          <.step number={1} title="Fill in the form">
             <p class="text-sm text-base-content/70">
-              Download the booking form and read the guidelines with your family. Fill it in, and
-              have the bride, groom and their parents or guardians sign it. You can print it, or
-              fill it in and sign it in a PDF app on your phone or computer.
+              Download the booking form and read the guidelines with your family. Fill it in with the
+              names and phone numbers of the bride, the groom and one parent or guardian from each
+              family. You can print it, or fill it in in a PDF app on your phone or computer.
             </p>
             <a
               id="download-form"

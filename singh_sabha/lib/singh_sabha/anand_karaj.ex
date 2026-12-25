@@ -1,7 +1,7 @@
 defmodule SinghSabha.AnandKaraj do
   @moduledoc """
   The Anand Karaj booking form. Once staff approve an Anand Karaj date, the
-  family uploads the signed booking form and ID copies (or staff attach paper
+  family uploads the booking form and ID copies (or staff attach paper
   copies), staff mark it complete, and only then can the deposit be paid.
   """
   import Ecto.Query, warn: false
@@ -46,7 +46,7 @@ defmodule SinghSabha.AnandKaraj do
   def form(_event), do: nil
 
   @doc """
-  Stores the signed form and ID copies for a booking.
+  Stores the form and ID copies for a booking.
 
   `files` is `%{form: [file, ...], bride: file, groom: file}` where each file is
   `{binary, content_type, extension}`. A staff `user` attaching paper copies
@@ -102,7 +102,7 @@ defmodule SinghSabha.AnandKaraj do
     end
   end
 
-  @doc "Staff confirm the signed form and IDs are in order."
+  @doc "Staff confirm the form and IDs are in order."
   def complete(%Form{} = form, user) do
     with {:ok, form} <-
            form

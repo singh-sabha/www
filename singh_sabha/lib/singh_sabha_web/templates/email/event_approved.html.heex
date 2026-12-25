@@ -40,16 +40,10 @@
 
 <%= if @payment_url do %>
   <p class="text">
-    To complete your booking, please proceed with the payment by clicking the button below:
+    To confirm your booking, pay the deposit from your booking page:
   </p>
 
-  <a href={@payment_url} class="button">Complete Payment</a>
-
-  <%= if url = status_url(@event) do %>
-    <p class="small-text muted">
-      You can also pay, and add the event to your calendar, from <a href={url}>your booking page</a>.
-    </p>
-  <% end %>
+  <a href={@payment_url} class="button">Pay the Deposit</a>
 
   <div class="warning-box">
     <p class="warning-text">
