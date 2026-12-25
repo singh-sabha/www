@@ -7,22 +7,8 @@ defmodule SinghSabhaWeb.UserLive.Registration do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-sm">
-      <div class="mb-8 text-center">
-        <.site_mark />
-      </div>
-      <div class="text-center">
-        <.header>
-          Register for an account
-          <:subtitle>
-            Already registered?
-            <.link navigate={~p"/users/log-in"} class="font-semibold text-brand hover:underline">
-              Log in
-            </.link>
-            to your account now.
-          </:subtitle>
-        </.header>
-      </div>
+    <.auth_card title="Create an account">
+      <:subtitle>Book events and follow your bookings.</:subtitle>
 
       <.form for={@form} id="registration_form" phx-submit="save" phx-change="validate">
         <.input
@@ -44,8 +30,16 @@ defmodule SinghSabhaWeb.UserLive.Registration do
         <.button phx-disable-with="Creating account..." class="btn btn-primary mt-4 w-full">
           Create an account
         </.button>
+        <p class="mt-3 text-center text-xs text-base-content/60">
+          We'll email you a link to confirm your address.
+        </p>
       </.form>
-    </div>
+
+      <:footer>
+        Already have an account?
+        <.link navigate={~p"/users/log-in"} class="link font-medium text-base-content">Log in</.link>
+      </:footer>
+    </.auth_card>
     """
   end
 

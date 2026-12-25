@@ -790,16 +790,32 @@ defmodule SinghSabhaWeb.CoreComponents do
     """
   end
 
-  @doc "The flag and name, linking home. For standalone pages without the navbar."
-  def site_mark(assigns) do
+  @doc """
+  The frame for log-in, registration and confirmation: a centred title and
+  subtitle, the form, and an optional line under it.
+  """
+  attr :title, :string, required: true
+  attr :id, :string, default: nil
+  slot :subtitle
+  slot :inner_block, required: true
+  slot :footer
+
+  def auth_card(assigns) do
     ~H"""
-    <a
-      id="site-mark"
-      href="/"
-      class="inline-flex items-center gap-2 text-sm font-semibold transition-opacity hover:opacity-70"
-    >
-      <.flag_icon class="size-5" /> Gurdwara Singh Sabha
-    </a>
+    <div id={@id} class="flex flex-1 items-center justify-center px-6 py-16">
+      <div class="w-full max-w-sm">
+        <div class="text-center">
+          <h1 class="text-3xl font-semibold tracking-tight">{@title}</h1>
+          <p :if={@subtitle != []} class="mt-3 text-balance text-base-content/70">
+            {render_slot(@subtitle)}
+          </p>
+        </div>
+        <div class="mt-8 rounded-xl border border-base-300 p-6">{render_slot(@inner_block)}</div>
+        <p :if={@footer != []} class="mt-8 text-center text-sm text-base-content/70">
+          {render_slot(@footer)}
+        </p>
+      </div>
+    </div>
     """
   end
 

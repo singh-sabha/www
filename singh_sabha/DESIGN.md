@@ -37,7 +37,7 @@ Modelled on [big-calendar](https://github.com/lramos33/big-calendar)'s "dot" sty
 - Pages stack sections with `space-y-6`. Cards and other outer containers (the calendar frame, lists, panels) are `rounded-lg border
   border-base-300`; things inside them (event blocks, rows, file chips, inputs) are `rounded-md`; lists inside a
   card use `divide-y divide-base-300` rows with `px-4 py-3 sm:px-6`.
-- Log in and register are standalone: no navbar or footer, just `<.site_mark>` (logo linking home) on top, like the 404 page.
+- Log in, register and the error pages are standalone: no navbar, footer or logo. Just a heading, one line and the form or links.
 - Stay usable at 390px wide: no sideways scrolling, and long text truncates.
 
 ## Buttons
