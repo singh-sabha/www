@@ -193,6 +193,11 @@ body {
   }
 }
 
+/* A phrase to stress inside body copy */
+.key-phrase {
+  @apply font-medium text-base-content underline decoration-base-content/30 decoration-2 underline-offset-4;
+}
+
 /* Give modals an edge so they stand out from the page in dark mode */
 .modal-box {
   border: 1px solid var(--color-base-300);
